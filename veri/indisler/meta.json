@@ -1,0 +1,621 @@
+{
+ "version": 1,
+ "ncells": 10617,
+ "grid": {
+  "lat0": 42.5,
+  "lon0": 25.0,
+  "step": 0.1,
+  "nlat": 71,
+  "nlon": 201,
+  "note": "lat = 42.5 - 0.1*iy, lon = 25.0 + 0.1*ix; cell order = row-major over land cells, same as atlas grid.csv"
+ },
+ "years": {
+  "first": 1950,
+  "last": 2025,
+  "n": 76
+ },
+ "normal_period": [
+  1991,
+  2020
+ ],
+ "percentile_base_period": [
+  1961,
+  1990
+ ],
+ "files": {
+  "cells.bin": "ASCII IKC1, uint32 N, then uint8 iy[N], uint8 ix[N], uint8 turkiye_mask[N] (1 = inside Turkiye, lakes excluded)",
+  "IDX.bin": "int16 little-endian, shape [year][cell] (year-major), value = int16 * scale, -32768 = missing; years first..last",
+  "IDX_normal.bin": "int16 little-endian [cell], 1991-2020 mean, same scale as IDX.bin; anomaly = value - normal",
+  "IDX_trend.bin": "for each period in trend_periods, in order: int16 slope per decade [cell] (* slope_scale, -32768 missing); uint8 p [cell] (p = v/254, 255 = undefined); uint8 fdr [cell] (1 significant, 0 not, 255 not tested)"
+ },
+ "trend_periods": [
+  "1950-2025",
+  "1981-2025"
+ ],
+ "trend_method": "Theil-Sen slope per decade; Hamed & Rao (1998) modified Mann-Kendall p-value; Benjamini-Hochberg FDR alpha=0.10 over Turkiye-mask cells",
+ "clock": "Turkiye local day (UTC+3)",
+ "source": "ERA5-Land hourly 2 m temperature (doi:10.24381/cds.e2161bac) -> IklimAnaliz daily archive Gunluk/t2m (UTC+3 local days); grid-cell values, not station observations",
+ "test_subset": false,
+ "indices": {
+  "TR": {
+   "group": "counts",
+   "unit": "days",
+   "label": "Tropical nights: days with Tmin > 20 degC",
+   "scale": 1,
+   "slope_scale": 0.01,
+   "file": "TR.bin",
+   "normal_file": "TR_normal.bin",
+   "trend_file": "TR_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.07951456553789171,
+     "n_cells_tested_in_mask": 7042
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.08386134151952107,
+     "n_cells_tested_in_mask": 7023
+    }
+   }
+  },
+  "SU": {
+   "group": "counts",
+   "unit": "days",
+   "label": "Summer days: days with Tmax > 25 degC",
+   "scale": 1,
+   "slope_scale": 0.01,
+   "file": "SU.bin",
+   "normal_file": "SU_normal.bin",
+   "trend_file": "SU_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.09315376879766535,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.09554352073596895,
+     "n_cells_tested_in_mask": 7954
+    }
+   }
+  },
+  "TX30": {
+   "group": "counts",
+   "unit": "days",
+   "label": "Days with Tmax >= 30 degC",
+   "scale": 1,
+   "slope_scale": 0.01,
+   "file": "TX30.bin",
+   "normal_file": "TX30_normal.bin",
+   "trend_file": "TX30_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.08516793183337024,
+     "n_cells_tested_in_mask": 7770
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.09467318890260423,
+     "n_cells_tested_in_mask": 7736
+    }
+   }
+  },
+  "TX35": {
+   "group": "counts",
+   "unit": "days",
+   "label": "Days with Tmax >= 35 degC",
+   "scale": 1,
+   "slope_scale": 0.01,
+   "file": "TX35.bin",
+   "normal_file": "TX35_normal.bin",
+   "trend_file": "TX35_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.05446342034643559,
+     "n_cells_tested_in_mask": 6042
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.07899549029684283,
+     "n_cells_tested_in_mask": 5980
+    }
+   }
+  },
+  "FD": {
+   "group": "counts",
+   "unit": "days",
+   "label": "Frost days: days with Tmin < 0 degC",
+   "scale": 1,
+   "slope_scale": 0.01,
+   "file": "FD.bin",
+   "normal_file": "FD_normal.bin",
+   "trend_file": "FD_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.050426698480036336,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.09769750640267749,
+     "n_cells_tested_in_mask": 7948
+    }
+   }
+  },
+  "ID": {
+   "group": "counts",
+   "unit": "days",
+   "label": "Ice days: days with Tmax < 0 degC",
+   "scale": 1,
+   "slope_scale": 0.01,
+   "file": "ID.bin",
+   "normal_file": "ID_normal.bin",
+   "trend_file": "ID_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.0693784544046796,
+     "n_cells_tested_in_mask": 7814
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.05824710846009484,
+     "n_cells_tested_in_mask": 7664
+    }
+   }
+  },
+  "HDWN": {
+   "group": "counts",
+   "unit": "days",
+   "label": "Hot days (Tmax 09-18 local >= 35 degC) followed by a warm night (21-05 local all > 20 degC)",
+   "scale": 1,
+   "slope_scale": 0.01,
+   "file": "HDWN.bin",
+   "normal_file": "HDWN_normal.bin",
+   "trend_file": "HDWN_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.056681982848980184,
+     "n_cells_tested_in_mask": 5688
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.07551698061637424,
+     "n_cells_tested_in_mask": 5649
+    }
+   }
+  },
+  "TXx": {
+   "group": "extremes",
+   "unit": "degC",
+   "label": "Annual maximum of daily maximum temperature",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "TXx.bin",
+   "normal_file": "TXx_normal.bin",
+   "trend_file": "TXx_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.06878320099824053,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.08906778769636015,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "TXn": {
+   "group": "extremes",
+   "unit": "degC",
+   "label": "Annual minimum of daily maximum temperature",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "TXn.bin",
+   "normal_file": "TXn_normal.bin",
+   "trend_file": "TXn_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.028157229267584905,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.002300217950810479,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "TNx": {
+   "group": "extremes",
+   "unit": "degC",
+   "label": "Annual maximum of daily minimum temperature",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "TNx.bin",
+   "normal_file": "TNx_normal.bin",
+   "trend_file": "TNx_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.09367132882899432,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.09881173107308805,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "TNn": {
+   "group": "extremes",
+   "unit": "degC",
+   "label": "Annual minimum of daily minimum temperature",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "TNn.bin",
+   "normal_file": "TNn_normal.bin",
+   "trend_file": "TNn_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.05010649811797574,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.010374502744425751,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "TMEAN": {
+   "group": "means",
+   "unit": "degC",
+   "label": "Annual mean of daily mean temperature",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "TMEAN.bin",
+   "normal_file": "TMEAN_normal.bin",
+   "trend_file": "TMEAN_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.09766479189212873,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.00026346270671462335,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "TXMEAN": {
+   "group": "means",
+   "unit": "degC",
+   "label": "Annual mean of daily maximum temperature",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "TXMEAN.bin",
+   "normal_file": "TXMEAN_normal.bin",
+   "trend_file": "TXMEAN_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.09795234007180853,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.00036451855247543463,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "TNMEAN": {
+   "group": "means",
+   "unit": "degC",
+   "label": "Annual mean of daily minimum temperature",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "TNMEAN.bin",
+   "normal_file": "TNMEAN_normal.bin",
+   "trend_file": "TNMEAN_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.09349892572788931,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.0018426637483897057,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "DTR": {
+   "group": "means",
+   "unit": "degC",
+   "label": "Annual mean diurnal temperature range (Tmax - Tmin)",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "DTR.bin",
+   "normal_file": "DTR_normal.bin",
+   "trend_file": "DTR_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.048268142468370856,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.07352605865372386,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "TX90p": {
+   "group": "percentile",
+   "unit": "% of days",
+   "label": "Warm days: % of days with Tmax > calendar-day 90th percentile (1961-1990)",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "TX90p.bin",
+   "normal_file": "TX90p_normal.bin",
+   "trend_file": "TX90p_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.09498889696919455,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.0034554079454038877,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "TN90p": {
+   "group": "percentile",
+   "unit": "% of days",
+   "label": "Warm nights: % of days with Tmin > calendar-day 90th percentile (1961-1990)",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "TN90p.bin",
+   "normal_file": "TN90p_normal.bin",
+   "trend_file": "TN90p_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.09502054926664316,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.007992629034183185,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "TX10p": {
+   "group": "percentile",
+   "unit": "% of days",
+   "label": "Cool days: % of days with Tmax < calendar-day 10th percentile (1961-1990)",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "TX10p.bin",
+   "normal_file": "TX10p_normal.bin",
+   "trend_file": "TX10p_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.09595132312943777,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.004984043655962722,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "TN10p": {
+   "group": "percentile",
+   "unit": "% of days",
+   "label": "Cool nights: % of days with Tmin < calendar-day 10th percentile (1961-1990)",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "TN10p.bin",
+   "normal_file": "TN10p_normal.bin",
+   "trend_file": "TN10p_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.09624073741053918,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.04632722973420744,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "WSDI": {
+   "group": "percentile",
+   "unit": "days",
+   "label": "Warm spell duration index: days in spells of >= 6 days with Tmax > 90th percentile",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "WSDI.bin",
+   "normal_file": "WSDI_normal.bin",
+   "trend_file": "WSDI_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.0904759998760889,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.09232218773965761,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "CSDI": {
+   "group": "percentile",
+   "unit": "days",
+   "label": "Cold spell duration index: days in spells of >= 6 days with Tmin < 10th percentile",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "CSDI.bin",
+   "normal_file": "CSDI_normal.bin",
+   "trend_file": "CSDI_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.015994923459826227,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.05600224569581713,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "HDD": {
+   "group": "degreedays",
+   "unit": "degC day",
+   "label": "Heating degree days (Eurostat): sum(18 - Tm) over days with Tm <= 15 degC",
+   "scale": 0.5,
+   "slope_scale": 0.05,
+   "file": "HDD.bin",
+   "normal_file": "HDD_normal.bin",
+   "trend_file": "HDD_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.0944596579926349,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.02079233926205104,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "CDD": {
+   "group": "degreedays",
+   "unit": "degC day",
+   "label": "Cooling degree days (Eurostat): sum(Tm - 21) over days with Tm >= 24 degC",
+   "scale": 0.5,
+   "slope_scale": 0.05,
+   "file": "CDD.bin",
+   "normal_file": "CDD_normal.bin",
+   "trend_file": "CDD_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.08949714700764866,
+     "n_cells_tested_in_mask": 7583
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.0954980176521798,
+     "n_cells_tested_in_mask": 7583
+    }
+   }
+  },
+  "JJA_TXMEAN": {
+   "group": "seasonal",
+   "unit": "degC",
+   "label": "June-August mean of daily maximum temperature",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "JJA_TXMEAN.bin",
+   "normal_file": "JJA_TXMEAN_normal.bin",
+   "trend_file": "JJA_TXMEAN_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.09754688060114103,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.08691400050346454,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "JJA_TNMEAN": {
+   "group": "seasonal",
+   "unit": "degC",
+   "label": "June-August mean of daily minimum temperature",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "JJA_TNMEAN.bin",
+   "normal_file": "JJA_TNMEAN_normal.bin",
+   "trend_file": "JJA_TNMEAN_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.09972094201132653,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.011289081608673479,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "JJA_TMEAN": {
+   "group": "seasonal",
+   "unit": "degC",
+   "label": "June-August mean of daily mean temperature",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "JJA_TMEAN.bin",
+   "normal_file": "JJA_TMEAN_normal.bin",
+   "trend_file": "JJA_TMEAN_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.0990917821075501,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.026378975197504317,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "DJF_TXMEAN": {
+   "group": "seasonal",
+   "unit": "degC",
+   "label": "December-February mean of daily maximum temperature (year of January)",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "DJF_TXMEAN.bin",
+   "normal_file": "DJF_TXMEAN_normal.bin",
+   "trend_file": "DJF_TXMEAN_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.09064801512749932,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.09890263525144527,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "DJF_TNMEAN": {
+   "group": "seasonal",
+   "unit": "degC",
+   "label": "December-February mean of daily minimum temperature (year of January)",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "DJF_TNMEAN.bin",
+   "normal_file": "DJF_TNMEAN_normal.bin",
+   "trend_file": "DJF_TNMEAN_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.03576209467929803,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.09071858425472201,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "DJF_TMEAN": {
+   "group": "seasonal",
+   "unit": "degC",
+   "label": "December-February mean of daily mean temperature (year of January)",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "DJF_TMEAN.bin",
+   "normal_file": "DJF_TMEAN_normal.bin",
+   "trend_file": "DJF_TMEAN_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.05903933865414368,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.096142695576789,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Türkiye sıcaklık atlası, 1950–2025 · İklimAnaliz</title>
+<meta name="description" content="ERA5-Land verisiyle 0,1° çözünürlükte Türkiye’nin 1950–2025 yıllık sıcaklık göstergeleri: yıllık değerler, 1991–2020 normali, anomali, eğilim ve dönem farkı; hücre ve il düzeyinde.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fcfcfa">
+<link rel="icon" href="../anasayfa/assets/logo-mark.svg" type="image/svg+xml">
+<link rel="preload" href="../anasayfa/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../anasayfa/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="css/atlas2.css?v=1">
+</head>
+<body>
+<a class="skip" href="#harita">Haritaya geç</a>
+
+<header class="top">
+  <a class="logo" href="../anasayfa/" aria-label="İklimAnaliz, ana sayfa"><img src="../anasayfa/assets/logo-light.svg" alt="İklimAnaliz" width="190" height="60"></a>
+  <nav aria-label="Ana gezinme">
+    <a href="./" aria-current="page">Sıcaklık atlası</a>
+    <a href="../gelecek.html">Projeksiyonlar</a>
+    <a href="#yontem">Yöntem</a>
+    <a href="../">Güncel atlas (2025–2026)</a>
+  </nav>
+</header>
+
+<main id="icerik">
+  <section class="intro" aria-labelledby="baslik">
+    <h1 id="baslik">Türkiye’nin sıcaklık göstergeleri, 1950–2025</h1>
+    <p class="lede">ERA5-Land yeniden analizinden 0,1° çözünürlükte (hücre başına yaklaşık 9 × 11 km) 29 gösterge. Yıllık değer, 1991–2020 normali, anomali, eğilim ve iki dönem arasındaki fark; hücre ya da il için.</p>
+  </section>
+
+  <form class="controls" id="denetim" aria-label="Harita denetimleri" autocomplete="off">
+    <div class="ctl ctl-ind">
+      <label class="ctl-l" for="gosterge">Gösterge</label>
+      <select id="gosterge"></select>
+    </div>
+    <div class="ctl ctl-mode">
+      <span class="ctl-l" id="lMod">Gösterim</span>
+      <div class="seg" role="group" aria-labelledby="lMod" id="modlar"></div>
+    </div>
+    <div class="ctl ctl-sub" id="altYil">
+      <label class="ctl-l" for="yil">Yıl</label>
+      <div class="yearrow">
+        <button type="button" class="play" id="oynat" aria-pressed="false" aria-label="Yılları sırayla oynat">Oynat</button>
+        <input type="range" id="yil" min="1950" max="2025" step="1" value="2025">
+        <output id="yilOut" for="yil">2025</output>
+      </div>
+    </div>
+    <div class="ctl ctl-sub" id="altEgilim" hidden>
+      <span class="ctl-l" id="lDonem">Eğim dönemi</span>
+      <div class="seg" role="group" aria-labelledby="lDonem">
+        <button type="button" data-d="1950-2025" aria-pressed="false">1950–2025</button>
+        <button type="button" data-d="1981-2025" aria-pressed="true">1981–2025</button>
+      </div>
+    </div>
+    <div class="ctl ctl-sub ctl-fark" id="altFark" hidden>
+      <label class="ctl-l" for="donemA">Karşılaştırılan 30 yıl</label>
+      <div class="farkrow">
+        <span>Dönem B</span><select id="donemB" aria-label="Dönem B başlangıç yılı"></select>
+        <span>eksi dönem A</span><select id="donemA" aria-label="Dönem A başlangıç yılı"></select>
+      </div>
+    </div>
+  </form>
+  <p class="def" id="tanim"></p>
+
+  <section class="stage" id="harita" aria-label="Harita ve seçili konum">
+    <div class="mapcol">
+      <div class="plate"><div id="map" aria-label="Türkiye’nin 0,1° hücrelerle gösterildiği harita. Odaktayken oklar kaydırır, Enter harita ortasındaki hücreyi seçer."></div></div>
+      <div class="legend" id="legend" aria-live="polite"></div>
+      <div class="layers">
+        <label><input type="checkbox" id="kRelief" checked> Kabartma</label>
+        <label><input type="checkbox" id="kIl" checked> İl sınırları</label>
+        <label><input type="checkbox" id="kKent" checked> İl merkezleri</label>
+        <label><input type="checkbox" id="kKomsu"> Komşu ülke hücreleri</label>
+        <span class="credit">Yakınlaştırma: düğmeler, çift tıklama ya da Ctrl + tekerlek. Sınırlar © <a href="https://www.naturalearthdata.com/">Natural Earth</a>; kabartma © <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Tilezen / Mapzen</a>; <a href="https://leafletjs.com/">Leaflet</a></span>
+      </div>
+      <p class="notice" id="bildirim" role="status"></p>
+    </div>
+
+    <aside class="panel" id="panel" aria-labelledby="pBaslik">
+      <h2 id="pBaslik">Konum seçin</h2>
+      <p class="p-sub" id="pAlt">Haritada bir hücreye dokunun ya da il seçin.</p>
+      <div class="pickrow">
+        <label for="ilSec">İl özeti</label>
+        <select id="ilSec"></select>
+      </div>
+      <div id="pGovde" hidden>
+        <dl class="keys" id="anahtar"></dl>
+        <p class="readout" id="okuma" aria-live="polite"></p>
+        <div class="chart" id="grafik"></div>
+        <p class="chartkey" id="grafikAnahtar"></p>
+        <div class="trends" id="egilimler"></div>
+        <div class="acts">
+          <button type="button" class="btn" id="csv">CSV indir</button>
+          <button type="button" class="btn ghost" id="ilBtn" hidden></button>
+          <div class="nudge" id="itme" role="group" aria-label="Seçili hücreyi bir hücre kaydır"></div>
+        </div>
+        <ul class="caveats">
+          <li id="uyari1"></li>
+          <li>1979 öncesinde ERA5-Land daha belirsizdir; 1981–2025 eğilimleri daha güvenilirdir.</li>
+        </ul>
+      </div>
+    </aside>
+  </section>
+
+  <section class="strip" id="turkiye" aria-labelledby="sBaslik">
+    <div class="wrap">
+      <div class="strip-head"><h2 id="sBaslik">Türkiye ortalaması</h2><p class="p-sub" id="sAlt"></p></div>
+      <div class="strip-grid">
+        <div>
+          <p class="readout" id="sOkuma" aria-live="polite"></p>
+          <div class="chart" id="sGrafik"></div>
+        </div>
+        <dl class="keys keys-wide" id="sAnahtar"></dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="method" id="yontem" aria-labelledby="yBaslik">
+    <div class="wrap">
+      <h2 id="yBaslik">Yöntem</h2>
+      <div class="method-grid">
+        <div>
+          <h3>Veri</h3>
+          <p>ERA5-Land saatlik 2 m hava sıcaklığı (Muñoz-Sabater ve ark. 2021, <a href="https://doi.org/10.24381/cds.e2161bac">doi:10.24381/cds.e2161bac</a>), 0,1° ızgara; 10.617 kara hücresi, 7.958’i Türkiye sınırı içinde (göller hariç). Değerler yeniden analiz ızgara hücresi değeridir, istasyon ölçümü değildir.</p>
+          <p>Günlük en düşük, en yüksek ve ortalama sıcaklık, <b>Türkiye yerel günü (sabit UTC+3)</b> için 24 saatlik değerlerden hesaplanır. Günün 24 saati eksiksiz değilse gün geçersizdir; geçerli günü %95’in altında olan yıl ya da mevsim eksik sayılır. Arşiv 1 Ocak 1950 saat 01 UTC’de başlar; 1950 yılı 364 günden hesaplanır. Kış (Aralık–Şubat) Ocak’ın yılına yazılır, 1950 kışı yoktur.</p>
+          <h3>Göstergeler</h3>
+          <p>Tanımlar ETCCDI’ye uyar (Zhang ve ark. 2011): sabit eşikli gün sayıları, yıllık uç değerler, ortalamalar, persantil göstergeleri ve süre indisleri. Isıtma ve soğutma derece-günü Eurostat tanımıyla, günün 24 saatlik ortalaması kullanılarak hesaplanır; bu, istasyon uygulamasındaki (Tmaks + Tmin) / 2’den farklıdır. “Sıcak gün ve izleyen sıcak gece” bu çalışmaya özgü bir bileşik göstergedir.</p>
+        </div>
+        <div>
+          <h3>Persantil göstergeleri</h3>
+          <p>Taban dönem 1961–1990. Her takvim günü için, günün ± 2 gün penceresinden 30 yılın 150 değerinin 90. ve 10. persantili alınır. Taban dönemindeki yıllar için Zhang ve ark. (2005) bootstrap yöntemi uygulanır; böylece taban dönemi ile sonrası arasında yapay bir süreksizlik oluşmaz.</p>
+          <h3>Normal ve anomali</h3>
+          <p>Normal, 1991–2020 yıllık değerlerinin aritmetik ortalamasıdır (DMO standart normali). Anomali, yıllık değer eksi normaldir. Persantil göstergelerinde bu, 1961–1990 tabanına göre hesaplanan göstergenin 1991–2020 ortalamasından sapmasıdır.</p>
+          <h3>Eğilim ve anlamlılık</h3>
+          <p>Eğim Theil–Sen yöntemiyle, on yıl başına; anlamlılık Hamed ve Rao (1998) değiştirilmiş Mann–Kendall sınamasıyla (otokorelasyon düzeltmeli, iki yönlü) bulunur. Alan anlamlılığı için her gösterge ve dönemde Türkiye hücreleri üzerinde Benjamini–Hochberg yanlış keşif oranı denetimi (α<sub>FDR</sub> = 0,10; Wilks 2016) uygulanır. Haritada anlamlı olmayan hücreler soluk ve noktalıdır. İl ve Türkiye ortalaması eğimlerinin p değeri aynı sınamayla tarayıcıda hesaplanır, FDR’ye girmez.</p>
+          <h3>Sınırlılıklar</h3>
+          <p>ERA5-Land bir yeniden analizdir. 1979 öncesinde (uydu öncesi dönem) kuvvetleme verisi daha belirsizdir ve gözlem sistemi değişiklikleri sahte eğilim ya da basamak üretebilir. 1981–2025 eğilimleri daha güvenilirdir. Yükseklik model ızgarasına düzleştirilmiştir, dağlık hücreler istasyon değerlerinden farklıdır, sapma düzeltmesi yapılmamıştır. Günlük değerler 0,01 °C basamaklıdır. Saatlik değerlerden türetilen günlük uçlar istasyon termometresine göre birkaç onda bir derece düşüktür. Komşu hücrelerin ilişkisi giderilmemiştir. Basamak değişimleri sınanmamıştır.</p>
+          <p><a href="../veri/indisler/METHODS.md">Yöntemin tam metni (METHODS.md)</a> · <a href="../veri/indisler/SANITY.md">Doğrulama notları</a> · <a href="../veri/indisler/meta.json">meta.json</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>İklimAnaliz · Doç. Dr. Doğukan Doğu Yavaşlı</p>
+    <p>Veri: Copernicus Climate Change Service, ERA5-Land. Copernicus verilerinden türetilmiştir. Önizleme sürümü.</p>
+  </div>
+</footer>
+
+<script src="vendor/leaflet.js"></script>
+<script type="module" src="js/app.js?v=1"></script>
+</body>
+</html>
