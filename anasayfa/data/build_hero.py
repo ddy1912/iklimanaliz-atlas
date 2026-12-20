@@ -1,92 +1,103 @@
 #!/usr/bin/env python3
-"""hero.bin / hero.json üretici (önizleme sürümü).
+"""hero.bin / hero.json üretici (uzun kayıt sürümü, 1950–2025).
 
-Girdi : ../../base.js, ../../series.js, ../../coverage.json  (atlas dosyaları, değiştirilmez)
+Girdi : ../../veri/indisler/ (cells.bin, TMEAN*, TR*; doğrulanmış 1950–2025 indis paketi),
+        ../../base.js (sınır çizgileri), ../../v2/data/iller.json (il MERKEZİ koordinatları, v2/tools/build_provinces.py)
 Çıktı : hero.bin, hero.json
-Kullanım: python3 build_hero.py   (anasayfa/data/ içinde)
+Kullanım: python3 build_hero.py   (anasayfa/data/ içinde; numpy gerekir)
 
-Yeni 1950–2026 arşivi hazır olduğunda yalnızca `frames` kısmı değişir; biçim aynıdır (README'ye bakın).
+hero.bin ('IKH1', küçük uç): uint16 N, uint16 F, N × uint8 ix, N × uint8 iy, sonra F × N × int8.
+Her çerçeve bir yılın, 1991–2020 normalinden anomalisidir; gerçek değer = ham × `indicators[ind].scale`.
+Çerçeve sırası hero.json `frames` ile aynıdır (önce tmean 1950…2025, sonra tr 1950…2025).
+Hücreler: Türkiye maskesi içindeki 7.958 hücre (cells.bin sırası).
 """
-import json, re, gzip, base64, struct, pathlib
+import json, re, struct, pathlib
 import numpy as np
-from matplotlib.path import Path
 
 HERE = pathlib.Path(__file__).resolve().parent
-ATLAS = HERE.parent.parent
-geo = json.loads((ATLAS/'base.js').read_text().split('=', 1)[1].rstrip().rstrip(';'))
-enc = re.search(r'encoded="([^"]+)"', (ATLAS/'series.js').read_text()).group(1)
-nums = np.frombuffer(gzip.decompress(base64.b64decode(enc)), dtype='<f4')
-L = 10617
-a = nums.reshape(25, 2, 7, L)          # [slot, mod(0=UTC+3), gösterge, hücre]; slot = yıl*12+ay, 24 = 2025 Aralık 1–14
-cov = json.loads((ATLAS/'coverage.json').read_text())
+ROOT = HERE.parent.parent
+DATA = ROOT/'veri/indisler'
+meta = json.loads((DATA/'meta.json').read_text())
+d = (DATA/'cells.bin').read_bytes(); assert d[:4] == b'IKC1'
+L = struct.unpack('<I', d[4:8])[0]
+iy_all = np.frombuffer(d, np.uint8, L, 8); ix_all = np.frombuffer(d, np.uint8, L, 8+L); mask = np.frombuffer(d, np.uint8, L, 8+2*L).astype(bool)
+idx = np.where(mask)[0]; N = len(idx); assert N == 7958
+ix, iy = ix_all[idx], iy_all[idx]
+lat = 42.5 - 0.1*iy
+w = np.cos(np.radians(lat))
+NY = meta['years']['n']; Y0 = meta['years']['first']; years = list(range(Y0, Y0+NY))
 
-# hücre ızgarası: grid.csv ile aynı sıra (lat 42,5'ten güneye, lon 25,0'dan doğuya)
-import csv
-rows = list(csv.DictReader(open(ATLAS/'grid.csv')))
-assert len(rows) == L
-lon = np.array([float(r['lon']) for r in rows]); lat = np.array([float(r['lat']) for r in rows])
-assert (a[12:24, 0, 0, :].sum(0) == np.array([int(r['TR_UTCplus3']) for r in rows])).all(), 'series.js ile grid.csv uyuşmuyor'
+def load(code):
+    e = meta['indices'][code]; sc = e['scale']
+    a = np.fromfile(DATA/e['file'], '<i2').reshape(NY, L)[:, idx].astype(float)
+    n = np.fromfile(DATA/e['normal_file'], '<i2')[idx].astype(float)
+    a[a == -32768] = np.nan; n[n == -32768] = np.nan
+    t = np.fromfile(DATA/e['trend_file'], np.uint8)
+    per = {}
+    for k, p in enumerate(meta['trend_periods']):
+        o = k*4*L
+        sl = np.frombuffer(t[o:o+2*L].tobytes(), '<i2')[idx].astype(float)
+        per[p] = dict(slope=np.where(sl == -32768, np.nan, sl*e['slope_scale']), fdr=t[o+3*L:o+4*L][idx])
+    return a*sc, n*sc, per
 
-pts = np.c_[lon, lat]
-inside = np.zeros(L, bool)
-for r in geo['tr']:
-    inside |= Path(np.array(r)).contains_points(pts)
-for r in geo['lakes']:
-    inside &= ~Path(np.array(r)).contains_points(pts)
-idx = np.where(inside)[0]
-N = len(idx)
-ix = np.rint((lon[idx]-25.0)*10).astype(np.uint8)
-iy = np.rint((42.5-lat[idx])*10).astype(np.uint8)
+def sen(x, y):
+    s = [(y[j]-y[i])/(x[j]-x[i]) for i in range(len(x)) for j in range(i+1, len(x))]
+    return float(np.median(s))
 
-inds = [('tn', 'Tropikal gece', 0), ('ev', 'Sıcak gün ve izleyen gece', 6)]
-months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık']
-frames, blobs = [], []
-for key, _, m in inds:
-    for y in (2025, 2026):
-        for mo in range(12):
-            slot = 24 if (y == 2025 and mo == 11) else (y-2025)*12+mo
-            v = a[slot, 0, m, idx]
-            assert v.max() <= 31 and (v == np.floor(v)).all()
-            blobs.append(v.astype(np.uint8).tobytes())
-            frames.append({'ind': key, 'year': y, 'month': mo+1})
+INDS = {'tmean': dict(code='TMEAN', scale=0.05, label='Sıcaklık anomalisi', unit='°C',
+                      long='Yıllık ortalama sıcaklığın 1991–2020 normalinden farkı', step=0.5),
+        'tr': dict(code='TR', scale=0.5, label='Tropikal gece anomalisi', unit='gün',
+                   long='Günlük en düşük sıcaklığın 20 °C’yi aştığı gece sayısının 1991–2020 normalinden farkı', step=10)}
+frames, blobs, indicators = [], [], {}
+for key, o in INDS.items():
+    a, n, per = load(o['code'])
+    an = a - n[None, :]
+    ser = (np.nansum(an*w, 1)/np.sum(w*~np.isnan(an), 1))
+    for yi, y in enumerate(years):
+        v = np.where(np.isnan(an[yi]), 0, np.rint(an[yi]/o['scale'])).clip(-127, 127).astype(np.int8)
+        blobs.append(v.tobytes()); frames.append({'ind': key, 'year': y})
+    ok = ~np.isnan(ser)
+    ys = np.array(years)
+    def sl(a0): m = ok & (ys >= a0); return sen(ys[m], ser[m])*10
+    fac = {}
+    for p, pd in per.items():
+        f = pd['fdr']; tested = int((f != 255).sum()); sig = int((f == 1).sum())
+        fac[p] = {'tested': tested, 'sig': sig, 'up': int(((f == 1) & (pd['slope'] > 0)).sum()), 'down': int(((f == 1) & (pd['slope'] < 0)).sum()),
+                  'median_slope': round(float(np.nanmedian(pd['slope'])), 3)}
+    order = np.argsort(-np.where(ok, ser, -9))[:5]
+    indicators[key] = {'label': o['label'], 'unit': o['unit'], 'long': o['long'], 'scale': o['scale'], 'step': o['step'],
+                       'series': [None if np.isnan(v) else round(float(v), 3) for v in ser],
+                       'slope1981': round(sl(1981), 3), 'slope1950': round(sl(1950), 3),
+                       'warmest': [int(years[i]) for i in order], 'cells': fac}
+    print(key, 'eğim 1981–2025', round(sl(1981), 3), '1950–2025', round(sl(1950), 3), 'en sıcak', [years[i] for i in order], fac['1981-2025'])
 
 def dp(pts, tol):
-    """Douglas–Peucker (özyinelemesiz)."""
     pts = np.asarray(pts, float); keep = np.zeros(len(pts), bool); keep[0] = keep[-1] = True
     stack = [(0, len(pts)-1)]
     while stack:
         i, j = stack.pop()
         if j <= i+1: continue
-        p, q = pts[i], pts[j]; d = q-p; n = np.hypot(*d) or 1e-12
-        dist = np.abs(d[0]*(pts[i+1:j, 1]-p[1]) - d[1]*(pts[i+1:j, 0]-p[0]))/n
+        p, q = pts[i], pts[j]; dd = q-p; nn = np.hypot(*dd) or 1e-12
+        dist = np.abs(dd[0]*(pts[i+1:j, 1]-p[1]) - dd[1]*(pts[i+1:j, 0]-p[0]))/nn
         k = int(dist.argmax())
         if dist[k] > tol:
             k += i+1; keep[k] = True; stack += [(i, k), (k, j)]
     return pts[keep]
-
-def simp(ring, tol):
-    return [[int(round(x*100)), int(round(y*100))] for x, y in dp(ring, tol)]
-
+simp = lambda ring, tol: [[int(round(x*100)), int(round(y*100))] for x, y in dp(ring, tol)]
+geo = json.loads((ROOT/'base.js').read_text().split('=', 1)[1].rstrip().rstrip(';'))
 outline = [simp(r, .015) for r in geo['tr'] if len(r) > 12]
 prov = [simp(r, .02) for r in geo['provinces'] if len(r) > 6]
-cities = [[c[0], round(c[1], 3), round(c[2], 3)] for c in geo['cities']]
+# il MERKEZLERİ (il ağırlık merkezleri değil): v2/data/iller.json
+iller = json.loads((ROOT/'v2/data/iller.json').read_text())
+cities = [[c['ad'], c['lon'], c['lat']] for c in iller]
 
-# hücre koordinatları: önce N adet ix, sonra N adet iy (bayt dizileri), ardından çerçeveler
 with open(HERE/'hero.bin', 'wb') as f:
     f.write(b'IKH1'); f.write(struct.pack('<HH', N, len(frames)))
     f.write(ix.tobytes()); f.write(iy.tobytes())
     for b in blobs: f.write(b)
-
-meta = {
-  'format': 'IKH1', 'dtype': 'uint8', 'scale': 1, 'cells': N, 'origin': {'lon': 25.0, 'lat': 42.5, 'step': 0.1},
-  'source': 'Copernicus Climate Change Service, ERA5-Land (doi:10.24381/cds.e2161bac), 0,1°',
-  'through': cov['through'], 'clock': 'Türkiye saati (UTC+3)',
-  'indicators': {
-    'tn': {'label': 'Tropikal gece', 'unit': 'gece', 'long': 'Gün içi en düşük sıcaklığın 20 °C’yi aştığı geceler'},
-    'ev': {'label': 'Sıcak gün ve izleyen gece', 'unit': 'olay', 'long': 'Gündüz 35 °C’ye ulaşıp gece boyunca 20 °C’nin altına inilmeyen günler'}},
-  'months': months,
-  'frames': frames,
-  'cities': cities, 'outline': outline, 'provinces': prov,
-}
-(HERE/'hero.json').write_text(json.dumps(meta, ensure_ascii=False, separators=(',', ':')))
+out = {'format': 'IKH1', 'dtype': 'int8', 'cells': N, 'origin': {'lon': 25.0, 'lat': 42.5, 'step': 0.1},
+       'source': 'Copernicus Climate Change Service, ERA5-Land (doi:10.24381/cds.e2161bac), 0,1°',
+       'years': [years[0], years[-1]], 'normal': '1991–2020', 'clock': 'Türkiye saati (UTC+3)',
+       'indicators': indicators, 'frames': frames, 'cities': cities, 'outline': outline, 'provinces': prov}
+(HERE/'hero.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
 print(N, len(frames), (HERE/'hero.bin').stat().st_size, (HERE/'hero.json').stat().st_size)

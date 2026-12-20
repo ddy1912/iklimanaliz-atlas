@@ -1,9 +1,9 @@
 // three.js ile sütunlu Türkiye haritası: her hücre bir sütun (örneklenmiş kutu), yükseklik ve renk gerçek değerden.
-import { COS, RAMPS, hex } from './data.js';
+import { COS, hex } from './data.js';
 
 const VERT = /* glsl */`
 attribute vec2 aCell; attribute float aFrom; attribute float aTo;
-uniform float uMix, uScale, uWX, uWZ, uCuts[7]; uniform vec3 uCols[8];
+uniform float uMix, uScale, uWX, uWZ, uCuts[9]; uniform vec3 uCols[10];
 varying vec3 vCol;
 void main(){
   float v = mix(aFrom, aTo, uMix);
@@ -11,9 +11,9 @@ void main(){
   float a = abs(h); if (a < 0.012) h = 0.012;
   vec3 p = vec3(position.x * uWX + aCell.x, position.y * h, position.z * uWZ + aCell.y);
   int k = 0;
-  for (int i = 0; i < 7; i++) { if (v >= uCuts[i]) k++; }
+  for (int i = 0; i < 9; i++) { if (v >= uCuts[i]) k++; }
   vec3 c = uCols[0];
-  for (int i = 1; i < 8; i++) { if (i == k) c = uCols[i]; }
+  for (int i = 1; i < 10; i++) { if (i == k) c = uCols[i]; }
   vec3 L = normalize(vec3(-0.4, 0.8, 0.45));
   float l = 0.68 + 0.32 * clamp(dot(normal, L) / 0.8, 0.0, 1.0);
   vCol = c * l;
@@ -51,10 +51,10 @@ export function createGL(host, hero, THREE, opts = {}) {
   geo.setAttribute('aCell', new THREE.InstancedBufferAttribute(cell, 2));
   geo.setAttribute('aFrom', aFrom); geo.setAttribute('aTo', aTo);
   geo.instanceCount = N;
-  const cuts = new Array(7).fill(1e9), cols = Array.from({ length: 8 }, () => new THREE.Vector3());
+  const cuts = new Array(9).fill(1e9), cols = Array.from({ length: 10 }, () => new THREE.Vector3());
   const mat = new THREE.ShaderMaterial({
-    vertexShader: VERT, fragmentShader: FRAG,
-    uniforms: { uMix: { value: 1 }, uScale: { value: .0078 }, uWX: { value: .1 * COS * .86 }, uWZ: { value: .1 * .86 }, uCuts: { value: cuts }, uCols: { value: cols } },
+    vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide,
+    uniforms: { uMix: { value: 1 }, uScale: { value: .02 }, uWX: { value: .1 * COS * .95 }, uWZ: { value: .1 * .95 }, uCuts: { value: cuts }, uCols: { value: cols } },
   });
   const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; scene.add(mesh);
 
@@ -80,15 +80,15 @@ export function createGL(host, hero, THREE, opts = {}) {
   const dot = new THREE.Points(dg, new THREE.PointsMaterial({ color: 0xa7311d, size: 9, sizeAttenuation: false, depthTest: false })); dot.renderOrder = 6; dot.visible = false; scene.add(dot);
 
   // durum
-  let mode = 'seq', t0 = 0, dur = 0, mixV = 1, tweening = false, selCell = -1, dirty = true;
+  let mode = null, t0 = 0, dur = 0, mixV = 1, tweening = false, selCell = -1, dirty = true;
   let az = 0, el = 60, azU = 0, elU = 0, interacting = false;
   const target = new THREE.Vector3(0, .35, .1);
   let W = 1, H = 1, running = false, visible = true, raf = 0, lastT = 0;
 
-  function applyRamp(m) {
-    const r = RAMPS[m]; mode = m;
-    for (let i = 0; i < 7; i++) cuts[i] = i < r.cuts.length ? r.cuts[i] : 1e9;
-    for (let i = 0; i < 8; i++) { const h = r.cols[Math.min(i, r.cols.length - 1)]; const c = hex(h); cols[i].set(c[0], c[1], c[2]); }
+  function applyRamp(r) {
+    mode = r;
+    for (let i = 0; i < 9; i++) cuts[i] = i < r.cuts.length ? r.cuts[i] : 1e9;
+    for (let i = 0; i < 10; i++) { const h = r.cols[Math.min(i, r.cols.length - 1)]; const c = hex(h); cols[i].set(c[0], c[1], c[2]); }
   }
   const cur = i => from[i] + (to[i] - from[i]) * (tweening ? ease(mixV) : 1);
 
@@ -101,7 +101,7 @@ export function createGL(host, hero, THREE, opts = {}) {
     const d = reduce ? 0 : (o.duration ?? 700);
     if (d <= 0) { mixV = 1; tweening = false; for (let i = 0; i < N; i++) from[i] = to[i]; aFrom.needsUpdate = true; mat.uniforms.uMix.value = 1; }
     else { mixV = 0; dur = d; t0 = performance.now(); tweening = true; mat.uniforms.uMix.value = 0; }
-    mat.uniforms.uScale.value = m === 'diff' ? .011 : .0078;
+    mat.uniforms.uScale.value = m.hscale;
     dirty = true; kick();
   }
 
@@ -117,7 +117,7 @@ export function createGL(host, hero, THREE, opts = {}) {
     const sway = reduce || interacting ? 0 : Math.sin(time / 1000 / 9 * Math.PI * 2) * 3.2;
     const a = (az + azU + sway) * Math.PI / 180, e = Math.max(28, Math.min(80, el + elU)) * Math.PI / 180;
     const vt = Math.tan(camera.fov * Math.PI / 360);
-    const halfW = 7.7, halfH = 3.5 * Math.sin(e) + 1.5 * Math.cos(e) + .2;
+    const halfW = 7.7, halfH = 3.5 * Math.sin(e) + 2.1 * Math.cos(e) + .3;
     const dist = Math.max(halfW * 1.16 / (vt * camera.aspect), halfH * 1.12 / vt);
     camera.position.set(target.x + dist * Math.cos(e) * Math.sin(a), target.y + dist * Math.sin(e), target.z + dist * Math.cos(e) * Math.cos(a));
     camera.lookAt(target);
@@ -196,7 +196,7 @@ export function createGL(host, hero, THREE, opts = {}) {
   const io = new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) kick(); }); io.observe(host);
   const vis = () => { if (!document.hidden) kick(); }; document.addEventListener('visibilitychange', vis);
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); opts.onLost && opts.onLost(); });
-  applyRamp('seq'); layoutCamera(); kick();
+  layoutCamera(); kick();
 
   return {
     kind: 'gl',

@@ -207,7 +207,7 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
         else if (t.fdr === 0) w = `Anlamlı değil (${fmtP(t.p)}).`;
         else w = 'Sınanamadı: seri neredeyse sabit.';
       } else w = t.p < 0.05 ? `Anlamlı ${dir} (${fmtP(t.p)}).` : `Anlamlı değil (${fmtP(t.p)}).`;
-      return `<p><b>${t.per.replace('-', '–')}</b> <span class="sl">${sgn(t.slope10, dec)} ${u}</span> <span class="ci">%90 aralığı ${sgn(t.lo10, dec)} … ${sgn(t.hi10, dec)}</span><br>${w}</p>`;
+      return `<p><b>${t.per.replace('-', '–')}</b> <span class="sl">${sgn(t.slope10, dec)} ${u}</span> <span class="ci">%90 aralığı ${sgn(t.lo10, dec)} … ${sgn(t.hi10, dec)}</span>${w}</p>`;
     }).join('');
   }
   function buildModel(ix, series, normal, tr, dec, areaMode) {
@@ -218,7 +218,7 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
     const sel = (st.m === 'yil' || st.m === 'anomali') ? st.y : null;
     const aria = `${ind.ad}, ${Y0}–${Y1} yıllık seri. En düşük ${fmt(lo, dec)} ${ind.birim} (${yLo}), en yüksek ${fmt(hi, dec)} ${ind.birim} (${yHi}).` + tr.filter(t => !t.none).map(t => ` ${t.per.replace('-', '–')} eğilimi ${sgn(t.slope10, 2)} ${ind.birim} / 10 yıl.`).join('');
     return {
-      years, values: series, normal, run: core.runningMean(series, 10), dir: ind.dir, dec, sel, aria,
+      zeroFloor: ind.birim !== '°C', years, values: series, normal, run: core.runningMean(series, 10), dir: ind.dir, dec, sel, aria,
       trends: tr.filter(t => !t.none).map((t, i) => ({ from: t.from, to: t.to, slope: t.slope, intercept: t.intercept, dash: i ? '' : '7 4' })),
       idle: sel != null ? '' : 'Grafikte bir yılın üzerine gelin.', stats: { lo, hi, yLo, yHi },
     };
@@ -277,7 +277,7 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
       const tt = ix.trend[t.per]; let tested = 0, sig = 0, up = 0, down = 0;
       for (const c of maskList) { const f = tt.fdr[c]; if (f !== 255) tested++; if (f === 1) { sig++; if (tt.slope[c] > 0) up++; else if (tt.slope[c] < 0) down++; } }
       h += row('Eğilim ' + t.per.replace('-', '–'), `${sgn(t.slope10, 2)} ${ind.birim} / 10 yıl<small>%90 aralığı ${sgn(t.lo10, 2)} … ${sgn(t.hi10, 2)} · ${fmtP(t.p)}</small>`);
-      h += row('Anlamlı hücre ' + t.per.replace('-', '–'), tested ? `${fmt(sig * 100 / tested, 0)}% (${fmt(sig, 0).replace(/,/g, '.')} / ${fmt(tested, 0).replace(/,/g, '.')})<small>${fmt(up, 0).replace(/,/g, '.')} artış, ${fmt(down, 0).replace(/,/g, '.')} azalış · FDR α = 0,10</small>` : 'sınanabilen hücre yok');
+      h += row('Anlamlı hücre ' + t.per.replace('-', '–'), tested ? `${fmt(sig * 100 / tested, 0)}% (${fmt(sig, 0).replace(/,/g, '.')} / ${fmt(tested, 0).replace(/,/g, '.')})<small>${fmt(up, 0).replace(/,/g, '.')} artış, ${fmt(down, 0).replace(/,/g, '.')} azalış${sig - up - down ? ', ' + fmt(sig - up - down, 0).replace(/,/g, '.') + ' hücrede eğim sıfıra yuvarlanıyor (çoğu yıl değer sıfır)' : ''} · FDR α = 0,10</small>` : 'sınanabilen hücre yok');
     }
     $('sAnahtar').innerHTML = h;
   }

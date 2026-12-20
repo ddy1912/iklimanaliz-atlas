@@ -19,7 +19,7 @@ export function createChart(host, { height = 220, compact = false, onHover = () 
     const take = v => { if (Number.isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } };
     for (const v of values) take(v);
     take(normal);
-    for (const t of trends) { take(t.intercept + t.slope * t.from); take(t.intercept + t.slope * t.to); }
+    if (!model.zeroFloor) for (const t of trends) { take(t.intercept + t.slope * t.from); take(t.intercept + t.slope * t.to); }
     if (!(hi > lo)) { lo = (Number.isFinite(lo) ? lo : 0) - 1; hi = lo + 2; }
     const step = niceStep((hi - lo) / 4);
     let y0 = Math.floor((lo - (hi - lo) * .04) / step) * step, y1 = Math.ceil((hi + (hi - lo) * .04) / step) * step;
@@ -44,11 +44,13 @@ export function createChart(host, { height = 220, compact = false, onHover = () 
     // kayan ortalama
     let d = ''; run.forEach((v, i) => { if (Number.isFinite(v)) d += (d ? 'L' : 'M') + xs(years[i]).toFixed(1) + ' ' + ys(v).toFixed(1); });
     if (d) s += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    // eğimler
+    // eğimler (çizim alanına kırpılır)
+    s += `<clipPath id="cp"><rect x="${M.l}" y="${M.t}" width="${pw}" height="${ph}"/></clipPath><g clip-path="url(#cp)">`;
     for (const t of trends) {
       const a = t.intercept + t.slope * t.from, b = t.intercept + t.slope * t.to;
       s += `<line x1="${xs(t.from)}" x2="${xs(t.to)}" y1="${ys(a)}" y2="${ys(b)}" stroke="#fff" stroke-width="4.2" stroke-linecap="round"/><line x1="${xs(t.from)}" x2="${xs(t.to)}" y1="${ys(a)}" y2="${ys(b)}" stroke="${INK}" stroke-width="1.5" stroke-dasharray="${t.dash}" stroke-linecap="butt"/>`;
     }
+    s += '</g>';
     // seçili yıl / imleç
     const mark = (yr, cls) => { const i = yr - years[0]; if (i < 0 || i >= n) return ''; const v = values[i]; let o = `<line x1="${xs(yr)}" x2="${xs(yr)}" y1="${M.t}" y2="${M.t + ph}" stroke="${cls === 'sel' ? '#a7311d' : INK}" stroke-width="1" ${cls === 'sel' ? '' : 'stroke-dasharray="2 3"'}/>`; if (Number.isFinite(v)) o += `<circle cx="${xs(yr)}" cy="${ys(v)}" r="3.6" fill="#fff" stroke="${cls === 'sel' ? '#a7311d' : INK}" stroke-width="1.8"/>`; return o; };
     if (sel != null) s += mark(sel, 'sel');

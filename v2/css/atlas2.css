@@ -113,7 +113,7 @@ output{font:420 24px/1 var(--serif);min-width:2.6em;letter-spacing:-.01em}
 .k-t1{height:0!important;border-top:2px dashed var(--ink);vertical-align:3px!important}.k-t2{height:0!important;border-top:2px solid var(--ink);vertical-align:3px!important}
 .trends p{margin:0 0 10px;font-size:14.5px;line-height:1.45}
 .trends .sl{font:500 17px var(--serif);margin-left:6px}
-.trends .ci{display:block;font-size:12.5px;color:var(--muted)}
+.trends .ci{display:block;font-size:12.5px;color:var(--muted);margin:0 0 2px}
 .acts{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:14px 0 6px}
 .btn{font:600 14px var(--sans);min-height:40px;padding:0 16px;background:var(--ink);color:#fff;border:2px solid var(--ink);cursor:pointer}
 .btn:hover{background:var(--paper);color:var(--ink)}

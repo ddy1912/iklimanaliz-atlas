@@ -1,5 +1,5 @@
 // Düz harita (WebGL yok / hareket azaltma / düşük donanım): aynı veri, aynı arayüz.
-import { COS, RAMPS, classOf } from './data.js';
+import { COS, classOf } from './data.js';
 
 export function create2D(host, hero) {
   const canvas = document.createElement('canvas');
@@ -9,7 +9,7 @@ export function create2D(host, hero) {
   host.prepend(canvas);
   const ctx = canvas.getContext('2d');
   const { N, lon, lat, meta } = hero;
-  let values = new Int16Array(N), mode = 'seq', sel = -1, W = 0, H = 0, dpr = 1, sc = 1, ox = 0, oy = 0;
+  let values = new Int16Array(N), mode = null, sel = -1, W = 0, H = 0, dpr = 1, sc = 1, ox = 0, oy = 0;
   const cbs = { hover() {}, select() {} };
   const LON0 = 25.6, LON1 = 44.95, LAT0 = 42.3, LAT1 = 35.75;
 
@@ -27,7 +27,8 @@ export function create2D(host, hero) {
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    const ramp = RAMPS[mode], cw = .1 * COS * sc, ch = .1 * sc;
+    if (!mode) return;
+    const ramp = mode, cw = .1 * COS * sc, ch = .1 * sc;
     for (let i = 0; i < N; i++) {
       ctx.fillStyle = ramp.cols[classOf(ramp, values[i])];
       ctx.fillRect(Math.round(X(lon[i] - .05)), Math.round(Y(lat[i] + .05)), Math.ceil(cw) + .5, Math.ceil(ch) + .5);

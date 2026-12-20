@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/anasayfa.css?v=5">
+<link rel="stylesheet" href="css/anasayfa.css?v=6">
 </head>
 <body>
 <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -18,7 +18,7 @@
 <header class="top">
   <a class="logo" href="./" aria-label="İklimAnaliz, ana sayfa"><img src="assets/logo-light.svg" alt="İklimAnaliz" width="190" height="60"></a>
   <nav aria-label="Ana gezinme">
-    <a href="https://atlas.iklimanaliz.com.tr/">Atlas</a>
+    <a href="../v2/">Atlas</a>
     <a href="#moduller">Modüller</a>
     <a href="#kurumsal">Kurumsal</a>
     <a href="#yontem">Yöntem</a>
@@ -31,10 +31,10 @@
 <!-- ============ HERO ============ -->
 <section class="hero" aria-labelledby="baslik">
   <div class="hero-text">
-    <h1 id="baslik">Türkiye’nin iklimi, 7.958 hücrede ve her gün güncel.</h1>
-    <p class="lede">ERA5-Land yeniden analiz verisinden, 0,1° çözünürlükte (hücre başına yaklaşık 9 × 11 km) günlük sıcaklık göstergeleri. Atlasta şu an 2025 ve 2026 var. 1950’den başlayan arşiv hazırlanıyor.</p>
+    <h1 id="baslik">Türkiye’nin iklimi, 1950’den bugüne, 0,1° çözünürlükte.</h1>
+    <p class="lede">ERA5-Land yeniden analizinden, Türkiye’nin 7.958 hücresinde 76 yıllık sıcaklık kaydı (hücre başına yaklaşık 9 × 11 km). Atlasta 29 gösterge; her hücre için yıllık değer, 1991–2020 normali, anomali ve eğilim.</p>
     <p class="actions">
-      <a class="btn" href="https://atlas.iklimanaliz.com.tr/">Atlası aç</a>
+      <a class="btn" href="../v2/">Atlası aç</a>
       <a class="textlink" href="#kurumsal">Kurumsal analiz</a>
     </p>
     <p class="def" id="indDef"></p>
@@ -54,16 +54,8 @@
       <div class="ctl">
         <span class="ctl-l" id="lInd">Gösterge</span>
         <div class="seg" role="group" aria-labelledby="lInd">
-          <button type="button" data-ind="tn" aria-pressed="true">Tropikal gece</button>
-          <button type="button" data-ind="ev" aria-pressed="false">Sıcak gün, izleyen gece</button>
-        </div>
-      </div>
-      <div class="ctl">
-        <span class="ctl-l" id="lView">Yıl</span>
-        <div class="seg" role="group" aria-labelledby="lView">
-          <button type="button" data-view="2025" aria-pressed="false">2025</button>
-          <button type="button" data-view="2026" aria-pressed="true">2026</button>
-          <button type="button" data-view="diff" aria-pressed="false">2026 − 2025</button>
+          <button type="button" data-ind="tmean" aria-pressed="true">Sıcaklık anomalisi</button>
+          <button type="button" data-ind="tr" aria-pressed="false">Tropikal gece anomalisi</button>
         </div>
       </div>
       <div class="ctl ctl-city">
@@ -71,47 +63,36 @@
         <select id="city" aria-describedby="readout"></select>
       </div>
       <div class="ctl ctl-time">
-        <button type="button" id="play" class="play" aria-label="Ayları sırayla oynat">Oynat</button>
-        <label class="ctl-l" for="month">Dönem sonu</label>
-        <input type="range" id="month" min="1" max="12" step="1" value="12" aria-describedby="monthOut">
+        <button type="button" id="play" class="play" aria-label="Yılları sırayla oynat">Oynat</button>
+        <label class="ctl-l" for="month">Yıl</label>
+        <input type="range" id="month" min="1950" max="2025" step="1" value="2025" aria-describedby="monthOut">
         <output id="monthOut" for="month"></output>
       </div>
     </div>
 
+    <div class="spark" id="sparkWrap">
+      <p class="spark-l" id="sparkL"></p>
+      <div id="spark" role="img" aria-label="Türkiye ortalaması anomali serisi"></div>
+    </div>
+
     <p class="readout" id="readout" aria-live="polite"></p>
-    <p class="caption" id="caption">ERA5-Land, 0,1°. Her sütun bir hücredir; yükseklik ve renk seçili değeri gösterir. Sürükleyerek döndürün.</p>
+    <p class="caption" id="caption"></p>
   </div>
 </section>
 
-<!-- ============ BUGÜNÜN VERİSİ ============ -->
+<!-- ============ UZUN KAYIT ============ -->
 <section class="strip" aria-labelledby="bugun">
   <div class="wrap">
     <div class="strip-head">
-      <h2 id="bugun">Bugünün verisi</h2>
-      <p class="strip-sub" id="stripSub">Atlasın verisinden, tarayıcınızda hesaplanır.</p>
+      <h2 id="bugun">1950–2025 kaydından</h2>
+      <p class="strip-sub" id="stripSub">Atlasın verisinden, tarayıcınızda hesaplanır. Yeniden analiz değerleridir, istasyon ölçümü değildir.</p>
     </div>
-    <div class="facts">
-      <article class="fact" id="fact1" aria-live="polite">
-        <label class="fact-pick" for="city2">Konum
-          <select id="city2"></select>
-        </label>
-        <p class="fact-big" id="f1big">…</p>
-        <p class="fact-txt" id="f1txt"></p>
-        <p class="fact-cav">Tek ızgara hücresidir, il ortalaması değildir.</p>
-      </article>
-      <article class="fact" id="fact2">
-        <p class="fact-q">En az 60 sıcak gün ve izleyen gece olayı sayılan hücre</p>
-        <p class="fact-big" id="f2big">…</p>
-        <p class="fact-txt" id="f2txt"></p>
-        <p class="fact-cav">Olay: gündüz en az 35 °C, ardından gece boyunca 20 °C’nin üstü. Fizyolojik toparlanmayı ölçmez.</p>
-      </article>
-      <article class="fact" id="fact3">
-        <p class="fact-q">Hücre başına ortalama tropikal gece</p>
-        <p class="fact-big" id="f3big">…</p>
-        <p class="fact-txt" id="f3txt"></p>
-        <p class="fact-cav">Hücrelerin alan ağırlıksız ortalamasıdır. Tek yıl karşılaştırması, iklim eğilimi değildir.</p>
-      </article>
-    </div>
+    <dl class="rows">
+      <div><dt>Türkiye’de ısınma hızı, 1981–2025</dt><dd id="r1v">…</dd><dd class="note" id="r1n"></dd></div>
+      <div><dt>Ortalaması en sıcak yıllar</dt><dd id="r2v">…</dd><dd class="note" id="r2n"></dd></div>
+      <div><dt>Isınması anlamlı hücre payı, 1981–2025</dt><dd id="r3v">…</dd><dd class="note" id="r3n"></dd></div>
+      <div class="row-pick"><dt><label for="city2">Konum</label><select id="city2"></select></dt><dd id="r4v">…</dd><dd class="note" id="r4n"></dd></div>
+    </dl>
   </div>
 </section>
 
@@ -122,8 +103,13 @@
     <p class="sec-lede">Hangi modülün hazır, hangisinin yolda olduğunu açıkça yazıyoruz.</p>
     <ul class="mods">
       <li>
-        <div class="mod-name"><a href="https://atlas.iklimanaliz.com.tr/">Sıcaklık atlası</a></div>
-        <div class="mod-desc">Tropikal gece, sıcak gün, don günü, ortalama sıcaklık ve birleşik sıcak gün–sıcak gece olayı. Her hücre için aylık değerler ve CSV indirme.</div>
+        <div class="mod-name"><a href="../v2/">Sıcaklık atlası, 1950–2025</a></div>
+        <div class="mod-desc">29 gösterge: tropikal gece, sıcak gün, don günü, ortalamalar, persantil indisleri, derece-günler. Yıl, anomali, normal, eğilim ve dönem farkı; hücre ve il özeti; CSV indirme.</div>
+        <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>Önizleme</div>
+      </li>
+      <li>
+        <div class="mod-name"><a href="https://atlas.iklimanaliz.com.tr/">Güncel atlas, 2025–2026</a></div>
+        <div class="mod-desc">Her gün güncellenen aylık değerler: tropikal gece, sıcak gün, don günü, ortalama sıcaklık ve birleşik sıcak gün–sıcak gece olayı. Her hücre için CSV indirme.</div>
         <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg>Yayında</div>
       </li>
       <li>
@@ -210,9 +196,9 @@
         <dt>Sınırlar</dt>
         <dd><a href="https://www.naturalearthdata.com/">Natural Earth</a> 1:10m. Ülke sınırı yaklaşıktır.</dd>
         <dt>Güncelleme</dt>
-        <dd id="updateNote">Otomatik bir işlem hattı veriyi her gün yeniler. ERA5-Land’in yayın gecikmesi nedeniyle son veri birkaç gün geridedir.</dd>
+        <dd id="updateNote">1950–2025 kaydı yıllıktır ve 2025 sonunda kapanmıştır. Güncel atlas (2025–2026) otomatik bir işlem hattıyla her gün yenilenir; ERA5-Land’in yayın gecikmesi nedeniyle son veri birkaç gün geridedir.</dd>
       </dl>
-      <p class="small">Yöntem notları <a href="https://atlas.iklimanaliz.com.tr/">atlasın</a> “Veri, yöntem ve sınırlılıklar” bölümünde açık. Bu sayfadaki hiçbir sayı sentetik değildir; hepsi atlasın verisinden gelir.</p>
+      <p class="small">Yöntem notları <a href="../v2/#yontem">atlasın yöntem bölümünde</a> ve <a href="../veri/indisler/METHODS.md">METHODS.md</a> dosyasında açık. Bu sayfadaki hiçbir sayı sentetik değildir; hepsi atlasın verisinden gelir.</p>
     </div>
   </div>
 </section>
