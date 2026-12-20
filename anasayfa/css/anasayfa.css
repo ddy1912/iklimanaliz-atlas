@@ -53,11 +53,11 @@ h1,h2,h3{font-family:var(--serif);font-weight:420;margin:0;letter-spacing:-.02em
 .plate-tip b{font-weight:600}
 .plate-fallback{position:absolute;left:18px;top:62px;font-size:12.5px;color:var(--muted);background:var(--paper);padding:4px 8px;border:1px solid var(--rule-soft)}
 
-.controls{display:grid;grid-template-columns:auto auto 1fr;gap:10px 28px;padding:12px 18px 6px 18px;align-items:end}
+.controls{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px 28px;padding:12px 18px 6px 18px;align-items:end}
 .ctl{display:flex;flex-direction:column;gap:4px;min-width:0}
 .ctl-l{font-size:13px;color:var(--muted);font-weight:500}
 .ctl-time{grid-column:1/-1;display:grid;grid-template-columns:auto auto minmax(120px,1fr) auto;align-items:center;gap:6px 14px;border-top:1px solid var(--rule-soft);padding-top:10px}
-.ctl-city{align-items:flex-start}
+.ctl-city{align-items:flex-start;min-width:0}.ctl-city select{width:100%;max-width:100%;min-width:0}
 .seg{display:inline-flex;border:1px solid var(--ink)}
 .seg button{font:500 14.5px var(--sans);background:var(--paper);color:var(--ink);border:0;padding:0 13px;min-height:40px;cursor:pointer}
 .seg button+button{border-left:1px solid var(--ink)}
