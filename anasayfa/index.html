@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>İklimAnaliz · Türkiye için iklim veri analitiği</title>
+<meta name="description" content="ERA5-Land verisiyle 0,1° çözünürlükte, her gün güncellenen Türkiye iklim atlası; fiziksel iklim riski, yerel iklim analizi ve özel veri çözümleri.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fcfcfa">
+<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/anasayfa.css">
+</head>
+<body>
+<a class="skip" href="#icerik">İçeriğe geç</a>
+
+<header class="top">
+  <a class="logo" href="./" aria-label="İklimAnaliz, ana sayfa"><img src="assets/logo-light.svg" alt="İklimAnaliz" width="190" height="60"></a>
+  <nav aria-label="Ana gezinme">
+    <a href="https://atlas.iklimanaliz.com.tr/">Atlas</a>
+    <a href="#moduller">Modüller</a>
+    <a href="#kurumsal">Kurumsal</a>
+    <a href="#yontem">Yöntem</a>
+    <a href="#iletisim">İletişim</a>
+  </nav>
+</header>
+
+<main id="icerik">
+
+<!-- ============ HERO ============ -->
+<section class="hero" aria-labelledby="baslik">
+  <div class="hero-text">
+    <h1 id="baslik">Türkiye’nin iklimi, 7.958 hücrede ve her gün güncel.</h1>
+    <p class="lede">ERA5-Land yeniden analiz verisinden, 0,1° çözünürlükte (hücre başına yaklaşık 9 × 11 km) günlük sıcaklık göstergeleri. Atlasta şu an 2025 ve 2026 var. 1950’den başlayan arşiv hazırlanıyor.</p>
+    <p class="actions">
+      <a class="btn" href="https://atlas.iklimanaliz.com.tr/">Atlası aç</a>
+      <a class="textlink" href="#kurumsal">Kurumsal analiz</a>
+    </p>
+    <p class="def" id="indDef"></p>
+    <noscript><p class="note">Etkileşimli görsel için JavaScript gerekir. Atlasın kendisi <a href="https://atlas.iklimanaliz.com.tr/">burada</a>.</p></noscript>
+  </div>
+
+  <div class="hero-plate">
+    <div class="plate" id="plate">
+      <div class="plate-title" id="plateTitle" aria-hidden="true"></div>
+      <div class="plate-tip" id="tip" hidden></div>
+      <div class="plate-fallback" id="fallbackMsg" hidden></div>
+      <button type="button" id="flat" class="quiet" aria-pressed="false">Düz harita</button>
+      <div class="legend" id="legend" aria-hidden="true"></div>
+    </div>
+
+    <div class="controls" role="group" aria-label="Harita denetimleri">
+      <div class="ctl">
+        <span class="ctl-l" id="lInd">Gösterge</span>
+        <div class="seg" role="group" aria-labelledby="lInd">
+          <button type="button" data-ind="tn" aria-pressed="true">Tropikal gece</button>
+          <button type="button" data-ind="ev" aria-pressed="false">Sıcak gün, izleyen gece</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <span class="ctl-l" id="lView">Yıl</span>
+        <div class="seg" role="group" aria-labelledby="lView">
+          <button type="button" data-view="2025" aria-pressed="false">2025</button>
+          <button type="button" data-view="2026" aria-pressed="true">2026</button>
+          <button type="button" data-view="diff" aria-pressed="false">2026 − 2025</button>
+        </div>
+      </div>
+      <div class="ctl ctl-city">
+        <label class="ctl-l" for="city">Konum</label>
+        <select id="city" aria-describedby="readout"></select>
+      </div>
+      <div class="ctl ctl-time">
+        <button type="button" id="play" class="play" aria-label="Ayları sırayla oynat">Oynat</button>
+        <label class="ctl-l" for="month">Dönem sonu</label>
+        <input type="range" id="month" min="1" max="12" step="1" value="12" aria-describedby="monthOut">
+        <output id="monthOut" for="month"></output>
+      </div>
+    </div>
+
+    <p class="readout" id="readout" aria-live="polite"></p>
+    <p class="caption" id="caption">ERA5-Land, 0,1°. Her sütun bir hücredir; yükseklik ve renk seçili değeri gösterir. Sürükleyerek döndürün.</p>
+  </div>
+</section>
+
+<!-- ============ BUGÜNÜN VERİSİ ============ -->
+<section class="strip" aria-labelledby="bugun">
+  <div class="wrap">
+    <div class="strip-head">
+      <h2 id="bugun">Bugünün verisi</h2>
+      <p class="strip-sub" id="stripSub">Atlasın verisinden, tarayıcınızda hesaplanır.</p>
+    </div>
+    <div class="facts">
+      <article class="fact" id="fact1" aria-live="polite">
+        <label class="fact-pick" for="city2">Konum
+          <select id="city2"></select>
+        </label>
+        <p class="fact-big" id="f1big">…</p>
+        <p class="fact-txt" id="f1txt"></p>
+        <p class="fact-cav">Tek ızgara hücresidir, il ortalaması değildir.</p>
+      </article>
+      <article class="fact" id="fact2">
+        <p class="fact-q">En az 60 sıcak gün ve izleyen gece olayı sayılan hücre</p>
+        <p class="fact-big" id="f2big">…</p>
+        <p class="fact-txt" id="f2txt"></p>
+        <p class="fact-cav">Olay: gündüz en az 35 °C, ardından gece boyunca 20 °C’nin üstü. Fizyolojik toparlanmayı ölçmez.</p>
+      </article>
+      <article class="fact" id="fact3">
+        <p class="fact-q">Hücre başına ortalama tropikal gece</p>
+        <p class="fact-big" id="f3big">…</p>
+        <p class="fact-txt" id="f3txt"></p>
+        <p class="fact-cav">Hücrelerin alan ağırlıksız ortalamasıdır. Tek yıl karşılaştırması, iklim eğilimi değildir.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ATLAS MODÜLLERİ ============ -->
+<section class="sec" id="moduller" aria-labelledby="h-moduller">
+  <div class="wrap">
+    <h2 id="h-moduller">Atlas modülleri</h2>
+    <p class="sec-lede">Hangi modülün hazır, hangisinin yolda olduğunu açıkça yazıyoruz.</p>
+    <ul class="mods">
+      <li>
+        <div class="mod-name"><a href="https://atlas.iklimanaliz.com.tr/">Sıcaklık atlası</a></div>
+        <div class="mod-desc">Tropikal gece, sıcak gün, don günü, ortalama sıcaklık ve birleşik sıcak gün–sıcak gece olayı. Her hücre için aylık değerler ve CSV indirme.</div>
+        <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg>Yayında</div>
+      </li>
+      <li>
+        <div class="mod-name"><a href="https://atlas.iklimanaliz.com.tr/gelecek.html">Gelecek projeksiyonları</a></div>
+        <div class="mod-desc">CMIP6’dan yaz sıcaklığı değişimi; beş model, dört senaryo.</div>
+        <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>Pilot</div>
+      </li>
+      <li>
+        <div class="mod-name">Termal konfor (UTCI)</div>
+        <div class="mod-desc">0,1° çözünürlükte UTCI; ışınım terimleri açık yöntem notlarıyla hesaplanıyor.</div>
+        <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Geliştiriliyor</div>
+      </li>
+      <li>
+        <div class="mod-name">Kuraklık</div>
+        <div class="mod-desc">Yağış ve toprak nemi tabanlı kuraklık göstergeleri.</div>
+        <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2.4"/></svg>Planlandı</div>
+      </li>
+      <li>
+        <div class="mod-name">Saatlik veri gezgini</div>
+        <div class="mod-desc">Seçilen hücre ve tarih için saatlik değerler; 1950’den başlayan arşiv üzerinde.</div>
+        <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2.4"/></svg>Planlandı</div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ KURUMSAL ============ -->
+<section class="sec sec-tint" id="kurumsal" aria-labelledby="h-kurumsal">
+  <div class="wrap two">
+    <div class="two-a">
+      <h2 id="h-kurumsal">Kurumsal analiz</h2>
+      <dl class="services">
+        <div>
+          <dt>Fiziksel iklim riski</dt>
+          <dd>Sıcaklık, ısı stresi, kuraklık ve aşırı yağış göstergeleriyle yerleşim ve varlık bazlı risk profilleri. TSRS 2 raporlaması için teknik iklim girdileri hazırlıyoruz. Kurumlar, OSB’ler ve tesisler için.
+            <span class="small">Raporlama uyumu ve finansal önemlilik değerlendirmesi ilgili uzman ekiplerin işidir.</span></dd>
+        </div>
+        <div>
+          <dt>Yerel iklim analizi</dt>
+          <dd>YİDEP ve yerel iklim eylem planları için geçmiş eğilimler, senaryolar, tehlike analizi ve önceliklendirme. Belediyeler ve danışmanlık firmaları için.</dd>
+        </div>
+        <div>
+          <dt>Özel veri çözümleri</dt>
+          <dd>Araştırma, proje ve eğitim için seçilen bölge, gösterge ve döneme göre hazırlanmış veri ve analizler.</dd>
+        </div>
+      </dl>
+      <p class="actions"><a class="btn" href="mailto:bilgi@iklimanaliz.com.tr?subject=Kurumsal%20analiz">Analiz talep et</a></p>
+    </div>
+    <figure class="sample two-b">
+      <a class="sample-img" href="https://www.iklimanaliz.com.tr/assets/iklimanaliz-ornek-analiz.pdf" aria-describedby="sampleCap">
+        <img src="https://www.iklimanaliz.com.tr/assets/iklimanaliz-ornek-analiz.png" alt="Örnek analiz raporunun ilk sayfası: kurgusal bir tekstil tesisi için fiziksel iklim riski özeti" loading="lazy" decoding="async">
+      </a>
+      <figcaption id="sampleCap"><strong>Örnek analiz (PDF).</strong> Kurgusal bir tekstil tesisi için hazırlanmış, temsilî bir çalışmadır; gerçek bir müşteriye ait değildir.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ YÖNTEM ============ -->
+<section class="sec" id="yontem" aria-labelledby="h-yontem">
+  <div class="wrap">
+    <h2 id="h-yontem">Yöntem ve veri</h2>
+    <ol class="flow">
+      <li>
+        <h3>Güvenilir veriyi topla</h3>
+        <p>Gözlem, yeniden analiz ve senaryo verisi; kaynağı ve sürümü belli.</p>
+      </li>
+      <li>
+        <h3>Yerel bağlamda çöz</h3>
+        <p>Küresel veriyi hücre ve yerleşim ölçeğine indir; sınırlılıkları yaz.</p>
+      </li>
+      <li>
+        <h3>Karar çıktısına çevir</h3>
+        <p>Risk profili, tablo, harita ve açık yöntem notu; her sayının izi sürülebilir.</p>
+      </li>
+    </ol>
+
+    <div class="sources">
+      <h3>Kaynaklar</h3>
+      <dl>
+        <dt>ERA5-Land</dt>
+        <dd>Copernicus Climate Change Service, saatlik 2 m hava sıcaklığı, 0,1°. <a href="https://doi.org/10.24381/cds.e2161bac">doi:10.24381/cds.e2161bac</a></dd>
+        <dt>CMIP6</dt>
+        <dd>WCRP; Google Cloud CMIP6 arşivinden beş model ve dört senaryo (pilot).</dd>
+        <dt>Sınırlar</dt>
+        <dd><a href="https://www.naturalearthdata.com/">Natural Earth</a> 1:10m. Ülke sınırı yaklaşıktır.</dd>
+        <dt>Güncelleme</dt>
+        <dd id="updateNote">Otomatik bir işlem hattı veriyi her gün yeniler. ERA5-Land’in yayın gecikmesi nedeniyle son veri birkaç gün geridedir.</dd>
+      </dl>
+      <p class="small">Yöntem notları <a href="https://atlas.iklimanaliz.com.tr/">atlasın</a> “Veri, yöntem ve sınırlılıklar” bölümünde açık. Bu sayfadaki hiçbir sayı sentetik değildir; hepsi atlasın verisinden gelir.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ KİM YAPIYOR ============ -->
+<section class="sec sec-tint" id="kim" aria-labelledby="h-kim">
+  <div class="wrap two two-bio">
+    <div class="two-a">
+      <h2 id="h-kim">Kim yapıyor</h2>
+      <!-- KURUCU BİYOGRAFİSİ: Doğu dolduracak -->
+      <p class="placeholder">[Taslak metin] Kurucunun kısa biyografisi buraya gelecek: unvan, kurum, çalışma alanı ve iklim verisiyle ilgili deneyimi. Bu paragraf sayfa sahibi tarafından yazılacaktır.</p>
+    </div>
+    <div class="two-b">
+      <div class="photo-ph" role="img" aria-label="Fotoğraf yeri; sayfa sahibi ekleyecek">Fotoğraf eklenecek</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ İLETİŞİM ============ -->
+<section class="sec" id="iletisim" aria-labelledby="h-iletisim">
+  <div class="wrap">
+    <h2 id="h-iletisim">İletişim</h2>
+    <p class="sec-lede">Kurumunuz için bir analiz, bir veri seti ya da atlasla ilgili bir soru için yazın.</p>
+    <p class="mail"><a href="mailto:bilgi@iklimanaliz.com.tr">bilgi@iklimanaliz.com.tr</a></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>İklimAnaliz · Türkiye için iklim veri analitiği</p>
+    <p>Veri: Copernicus Climate Change Service, ERA5-Land (<a href="https://doi.org/10.24381/cds.e2161bac">doi:10.24381/cds.e2161bac</a>). Copernicus verilerinden türetilmiştir. CMIP6: WCRP. Sınırlar: Natural Earth. Harita ve grafikler: three.js.</p>
+    <p class="small">Önizleme sürümü. Canlı site değildir.</p>
+  </div>
+</footer>
+
+<script type="module" src="js/anasayfa.js"></script>
+</body>
+</html>
