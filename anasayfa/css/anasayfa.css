@@ -193,3 +193,8 @@ select{font:500 15px var(--sans);color:var(--ink);background:var(--paper);border
   .sec{padding:44px 0 48px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.bio{max-width:38em;font-size:17px;line-height:1.6;margin:14px 0 0}
+.pubs-h{font-family:inherit;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:6px 0 10px}
+.pubs{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule-soft)}
+.pubs li{padding:10px 0;border-bottom:1px solid var(--rule-soft);font-size:15px;line-height:1.45}
