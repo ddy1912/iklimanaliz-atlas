@@ -10,7 +10,7 @@
 <link rel="preload" href="kurumsal/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="kurumsal/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="v2/vendor/leaflet.css">
-<link rel="stylesheet" href="v2/css/atlas2.css?v=5">
+<link rel="stylesheet" href="v2/css/atlas2.css?v=6">
 </head>
 <body>
 <a class="skip" href="#harita">Haritaya geç</a>
@@ -29,8 +29,8 @@
 
 <main id="icerik">
   <section class="intro" aria-labelledby="baslik">
-    <h1 id="baslik">Türkiye’nin sıcaklık göstergeleri, 1950–2025</h1>
-    <p class="lede">ERA5-Land yeniden analizinden 0,1° çözünürlükte (hücre başına yaklaşık 9 × 11 km) 29 gösterge. Yıllık değer, 1991–2020 normali, anomali, eğilim ve iki dönem arasındaki fark; hücre ya da il için.</p>
+    <h1 id="baslik" data-eski="Türkiye’nin sıcaklık göstergeleri, 1950–2025">Türkiye’nin sıcaklık göstergeleri, 1950–2025</h1>
+    <p class="lede">ERA5-Land yeniden analizinden 0,1° çözünürlükte (hücre başına yaklaşık 9 × 11 km) 29 gösterge. Yıllık değer, 1991–2020 normali, anomali, eğilim ve iki dönem arasındaki fark; hücre ya da il için. 2025–2026 için ayrıca saatlik UTCI’den türetilmiş beş termal konfor göstergesi (aylık ve yıllık).</p>
   </section>
 
   <form class="controls" id="denetim" aria-label="Harita denetimleri" autocomplete="off">
@@ -64,8 +64,21 @@
         <span>eksi dönem A</span><select id="donemA" aria-label="Dönem A başlangıç yılı"></select>
       </div>
     </div>
+    <div class="ctl ctl-sub ctl-termal" id="altTermal" hidden>
+      <span class="ctl-l" id="lTerm">Dönem</span>
+      <div class="termrow">
+        <div class="seg" role="group" aria-labelledby="lTerm" id="termDonem"></div>
+        <div class="yearrow" id="termAyRow">
+          <button type="button" class="play" id="termOynat" aria-pressed="false" aria-label="Ayları sırayla oynat">Oynat</button>
+          <input type="range" id="termAy" min="0" max="23" step="1" value="6" aria-label="Ay" aria-describedby="termNot">
+          <output id="termAyOut" for="termAy">Temmuz 2025</output>
+        </div>
+        <div class="seg" role="group" aria-label="Yıl" id="termYil" hidden></div>
+      </div>
+    </div>
   </form>
   <p class="def" id="tanim"></p>
+  <p class="def cur-note term-note" id="termNot" hidden></p>
   <p class="def cur-note" id="curBilgi" hidden></p>
 
   <section class="stage" id="harita" aria-label="Harita ve seçili konum">
@@ -93,7 +106,13 @@
         <dl class="keys" id="anahtar"></dl>
         <p class="readout" id="okuma" aria-live="polite"></p>
         <div class="chart" id="grafik"></div>
+        <div class="chart" id="grafikT" hidden></div>
         <p class="chartkey" id="grafikAnahtar"></p>
+        <div class="tinfo" id="termalBilgi" hidden>
+          <h3>UTCI ne söyler?</h3>
+          <p>UTCI (evrensel termal iklim indeksi), sıcaklık, nem, rüzgâr ve güneş ile yer ışınımını birlikte hesaba katarak havanın insan üzerindeki etkisini °C olarak anlatır. Sınıflar: <b>26 °C ve üstü</b> orta, <b>32 °C</b> kuvvetli, <b>38 °C</b> çok kuvvetli, <b>46 °C</b> aşırı ısı stresi.</p>
+          <p><b>Rahatlamasız gece:</b> gündüz (saat 09–18) en az bir saat UTCI 32 °C’ye ulaşmış ve izleyen gecede (21–05) UTCI’si 26 °C’nin altına inen saat sayısı 3’ten az kalmış gece. Vücut, geceleyin serinleyerek dinlenemiyor.</p>
+        </div>
         <div class="trends" id="egilimler"></div>
         <div class="acts">
           <button type="button" class="btn" id="csv">CSV indir</button>
@@ -102,7 +121,10 @@
         </div>
         <ul class="caveats">
           <li id="uyari1"></li>
-          <li>1979 öncesinde ERA5-Land daha belirsizdir; 1981–2025 eğilimleri daha güvenilirdir.</li>
+          <li class="th" hidden>Yöntem sürüm 1.0. ERA5-HEAT ile (Temmuz 2025) karşılaştırmada UTCI sapması +0,40 °C, RMSE 1,34 °C; açıklanamayan yaklaşık +0,4 °C’lik bir kayma vardır. Ölçümle doğrulanmamıştır.</li>
+          <li class="th" hidden>Rüzgâr 0,5–17 m/s aralığına sıkıştırılır; kara hücre-saatlerinin %5,1’inde rüzgâr alttan sıkıştırılmıştır. Ayrıntı: Yöntem bölümü.</li>
+          <li class="th" hidden>Işınım 0,25° çözünürlükten ara değerlenir; hücre içi gölge ve bulut yapısı yoktur. Aralık 2026 ve 2026 yıllığı 14 Aralık’a kadardır, kesin değil.</li>
+          <li id="uyariEski">1979 öncesinde ERA5-Land daha belirsizdir; 1981–2025 eğilimleri daha güvenilirdir.</li>
         </ul>
       </div>
     </aside>
@@ -115,6 +137,7 @@
         <div>
           <p class="readout" id="sOkuma" aria-live="polite"></p>
           <div class="chart" id="sGrafik"></div>
+          <div class="chart" id="sGrafikT" hidden></div>
         </div>
         <dl class="keys keys-wide" id="sAnahtar"></dl>
       </div>
@@ -144,6 +167,26 @@
           <p><a href="veri/indisler/METHODS.md">Yöntemin tam metni (METHODS.md)</a> · <a href="veri/indisler/SANITY.md">Doğrulama notları</a> · <a href="veri/indisler/meta.json">meta.json</a></p>
         </div>
       </div>
+      <div class="method-th" id="yontem-termal">
+        <h3 class="mh">Termal konfor (UTCI), 2025–2026</h3>
+        <div class="method-grid">
+          <div>
+            <h3>Girdiler (H4 melezi)</h3>
+            <p>Saatlik UTCI, 0,1° ızgarada iki kaynaktan melezlenir. Hava sıcaklığı, çiy noktası, 10 m rüzgâr ve yer yüzeyinden yansıyan kısa dalga ERA5-Land’den gelir. Gelen kısa dalga, doğrudan ışın, gelen ve yukarı yönlü uzun dalga ışınımı ERA5’ten (0,25°) 0,1°’ye çift doğrusal ara değerlenir. Sebep: ERA5-Land’in yukarı uzun dalga alanı ERA5’e göre yaklaşık bir saat gecikmiş davranır ve ortalama ışınım sıcaklığında (MRT) gün içi ±2 K’lik yapay salınım üretirdi.</p>
+            <p>Hesap ECMWF thermofeel 2.3 ile yapılır. MRT için güneş zenit açısının kosinüsü, ışınımın biriktiği saat boyunca ortalanır; doğrudan ışın, kosinüsün 0,01’den büyük olduğu saatlerde hesaplanır (varsayılan 0,1 gün doğumu ve batımında MRT’yi yaklaşık 2 K düşük bırakırdı).</p>
+            <p>Gün, Türkiye yerel günüdür (sabit UTC+3). Veri 14 Aralık 2026’ya kadardır; 1 Ocak 2025 eksiktir (yerel ilk saatler arşivden önceye düşer).</p>
+          </div>
+          <div>
+            <h3>Eşikler ve bayraklar</h3>
+            <p>Stres sınıfları: orta ısı stresi 26, kuvvetli 32, çok kuvvetli 38, aşırı 46 °C ve üstü. Rüzgâr 0,5–17 m/s aralığına sıkıştırılır: 0,5’in altı yukarı çekilir (kara hücre-saatlerinin yaklaşık %5,1’i), 17’nin üstü aşağı çekilir (çok seyrek). Sıcaklık, MRT farkı ya da buhar basıncı UTCI’nin geçerlilik sınırını aşıyorsa saat işaretlenir ama değer saklanır. Bir dönemin değeri, o dönemde kullanılabilir günlerin en az %95’i eksiksizse hesaplanır.</p>
+            <h3>Doğrulama ve bilinen sapma</h3>
+            <p>ERA5-HEAT ile karşılaştırma (Temmuz 2025): UTCI sapması +0,40 °C, RMSE 1,34 °C; MRT sapması +0,25 K, RMSE 1,20 K. Yaklaşık +0,4 °C’lik UTCI kayması ERA5-HEAT’in kendi MRT’si kullanıldığında da sürer ve nedeni bilinmiyor. ERA5-HEAT de bir model ürünüdür; bu bir doğruluk beyanı değil, tutarlılık denetimidir.</p>
+            <h3>Sınırlılıklar</h3>
+            <p>Değerler yeniden analiz hücresi değeridir, istasyon ölçümü değildir; ölçümle doğrulama yapılmamıştır. Işınım 0,25°’den gelir, hücre içi bulut ve gölge yoktur. Son aylar ERA5T (ön) verisine dayanır ve ECMWF tarafından düzeltilebilir. Kayıt yalnızca 2025’ten başlar; Normal, Eğilim ve Dönem farkı bu yüzden termal göstergeler için kapalıdır.</p>
+            <p><a href="veri/termal/METHOD.md">Termal yöntemin tam metni (METHOD.md)</a> · <a href="veri/termal/meta.json">meta.json</a></p>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -156,6 +199,6 @@
 </footer>
 
 <script src="v2/vendor/leaflet.js"></script>
-<script type="module" src="v2/js/app.js?v=3"></script>
+<script type="module" src="v2/js/app.js?v=4"></script>
 </body>
 </html>

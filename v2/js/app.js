@@ -1,20 +1,22 @@
-import * as core from './core.js?v=3';
-import { INDICES, GROUPS, MODES } from './indices.js?v=3';
-import { RAMPS, sequentialEdges, divergingEdges, classify, decimalsFor } from './colors.js?v=3';
-import { createMap } from './map.js?v=3';
-import { createChart } from './chart.js?v=3';
+import * as core from './core.js?v=4';
+import { INDICES, GROUPS, MODES, THERMAL, THERMAL_STRESS } from './indices.js?v=4';
+import { RAMPS, sequentialEdges, divergingEdges, classify, decimalsFor } from './colors.js?v=4';
+import { createMap } from './map.js?v=4';
+import { createChart, createMonthChart } from './chart.js?v=4';
 
 const HERE = new URL('../', import.meta.url); // v2/ klasörü; sayfa kökten de yüklenebilir
 const BASE = new URL('../veri/indisler/', HERE).href;
+const TBASE = new URL('../veri/termal/', HERE).href;
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 1) => v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const sgn = (v, d = 1) => { const r = +v.toFixed(d); return (r > 0 ? '+' : r < 0 ? '−' : '') + fmt(Math.abs(r), d); };
 const fmtP = p => (p < 0.001 ? 'p < 0,001' : 'p = ' + fmt(p, p < 0.01 ? 4 : 3));
 const slug = s => s.replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase().replace(/[âî]/g, m => (m === 'â' ? 'a' : 'i')).replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u');
-const UNIT_ASCII = { 'gün': 'gun', '°C': 'C', '% gün': 'yuzde', '°C gün': 'C_gun' };
+const UNIT_ASCII = { 'saat': 'saat', 'gece': 'gece', 'gün': 'gun', '°C': 'C', '% gün': 'yuzde', '°C gün': 'C_gun' };
 const PRIORITY = ['İstanbul', 'Ankara', 'İzmir', 'Diyarbakır', 'Samsun', 'Antalya', 'Erzurum', 'Van', 'Adana', 'Trabzon', 'Kırşehir', 'Bursa', 'Şanlıurfa', 'Muğla', 'Mersin', 'Konya', 'Sivas', 'Kayseri', 'Edirne', 'Eskişehir', 'Malatya', 'Kars', 'Gaziantep', 'Çanakkale'];
 const PERIODS = ['1950-2025', '1981-2025'];
 const AY = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const dayTr = iso => { const [, m, d] = iso.split('-').map(Number); return d + ' ' + AY[m - 1]; };
 // Türkçe ek: “14 Ara’a kadar” gibi kaynaştırma yapmamak için ek kullanılmaz: “1 Oca–14 Ara”
 
@@ -28,6 +30,8 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
     [meta, cb, pb, geo, iller] = await Promise.all([getJSON(BASE + 'meta.json'), getBuf(BASE + 'cells.bin'), getBuf(BASE + 'province_of_cell.bin'), getJSON(new URL('data/geo.json', HERE).href), getJSON(new URL('data/iller.json', HERE).href)]);
     cells = core.parseCells(cb); provOf = core.parseProvinces(pb, cells.N);
   } catch (e) { console.error(e); $('bildirim').textContent = 'Veri dosyaları açılamadı. Sayfayı yenileyin; sorun sürerse güncel atlasa gidin.'; return; }
+  let tmeta = null;
+  try { tmeta = await getJSON(TBASE + 'meta.json'); } catch (e) { console.warn('termal meta yok', e); }
   const N = cells.N, Y0 = meta.years.first, Y1 = meta.years.last, NY = meta.years.n;
   // ---- güncel yıl (yıl içi, kesin değil): günlük işlem hattı veri/indisler/guncel/ altına yazar; yoksa atlas 1950–2025 çalışır
   let mcur = null;
@@ -46,19 +50,37 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
   // ---- durum + adres ----
   const q = new URLSearchParams(location.search);
   const st = {
-    g: INDICES[q.get('g')] && meta.indices[q.get('g')] ? q.get('g') : 'TMEAN',
+    g: THERMAL[q.get('g')] || (INDICES[q.get('g')] && meta.indices[q.get('g')]) ? q.get('g') : 'TMEAN',
+    tp: 'ay', tl: 6, ty: 2025,
     m: MODES.some(m => m.id === q.get('m')) ? q.get('m') : 'anomali',
     y: Math.max(Y0, Math.min(YMAX, +q.get('y') || Y1)),
     d: PERIODS.includes(q.get('d')) ? q.get('d') : '1981-2025',
     a: Math.max(Y0, Math.min(Y1 - 29, +q.get('a') || 1961)), b: Math.max(Y0, Math.min(Y1 - 29, +q.get('b') || 1996)),
     nb: q.get('nb') === '1', cell: -1, il: -1,
   };
+  { // termal dönem: t=2025-07 (ay) | 2025-yil | 2025-jja
+    const mt = /^(2025|2026)-(\d\d|yil|jja)$/.exec(q.get('t') || '');
+    if (mt) { st.ty = +mt[1]; if (mt[2] === 'yil' || mt[2] === 'jja') st.tp = mt[2]; else if (+mt[2] >= 1 && +mt[2] <= 12) st.tl = (st.ty - 2025) * 12 + +mt[2] - 1; }
+  }
   if (q.get('il') && provSlug.includes(q.get('il'))) st.il = provSlug.indexOf(q.get('il'));
   else if (q.get('h') != null && +q.get('h') >= 0 && +q.get('h') < N) st.cell = +q.get('h');
   else st.cell = core.cellAt(cells, 32.9, 39.9); // Ankara
+  const isTh = () => !!THERMAL[st.g];
+  const thMY = L => ({ y: core.TH_Y0 + Math.floor(L / 12), m: L % 12 + 1 });
+  const thPer = () => (st.tp === 'ay' ? { k: 'ay', ...thMY(st.tl) } : { k: st.tp, y: st.ty });
+  const thThrough = (tmeta && tmeta.data_through_local_date) || '2026-12-14';
+  const thPart = per => per.y === +thThrough.slice(0, 4) && (per.k === 'yil' || (per.k === 'ay' && per.m === +thThrough.slice(5, 7)));
+  const thPartTxt = '1–' + dayTr(thThrough) + ', kesin değil';
+  const thName = per => per.k === 'ay' ? AYLAR[per.m - 1] + ' ' + per.y : per.k === 'yil' ? per.y + ' yıllık' : per.y + ' yazı (HAZ–AĞU)';
+  const thNameP = per => thName(per) + (thPart(per) ? ' (' + thPartTxt + ')' : '');
+  const thUnit = () => THERMAL[st.g].birim;
+  const thDec = areaMode => (THERMAL[st.g].birim === '°C' || areaMode ? 1 : 0);
+  function normTh() { if (THERMAL[st.g] && THERMAL[st.g].jja === 'file' && st.tp === 'yil') st.tp = 'jja'; }
   function syncUrl() {
-    const p = new URLSearchParams({ g: st.g, m: st.m });
-    if (st.m === 'yil' || st.m === 'anomali') p.set('y', st.y);
+    const p = new URLSearchParams({ g: st.g });
+    if (isTh()) { normTh(); p.set('t', st.tp === 'ay' ? thPer().y + '-' + String(thPer().m).padStart(2, '0') : st.ty + '-' + st.tp); }
+    else p.set('m', st.m);
+    if (isTh()) { /* mod yok */ } else if (st.m === 'yil' || st.m === 'anomali') p.set('y', st.y);
     if (st.m === 'egilim') p.set('d', st.d);
     if (st.m === 'fark') { p.set('a', st.a); p.set('b', st.b); }
     if (st.nb) p.set('nb', 1);
@@ -88,10 +110,11 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
   const selG = $('gosterge');
   for (const g of GROUPS) {
     const og = document.createElement('optgroup'); og.label = g.ad;
-    for (const k of g.kodlar) { if (!meta.indices[k]) continue; const o = new Option(INDICES[k].ad + ' (' + k.replace('_', ' ') + ') · ' + INDICES[k].birim, k); og.append(o); }
+    for (const k of g.kodlar) { if (!meta.indices[k] && !THERMAL[k]) continue; const o = new Option(INDICES[k].ad + (THERMAL[k] ? '' : ' (' + k.replace('_', ' ') + ')') + ' · ' + INDICES[k].birim, k); og.append(o); }
     selG.append(og);
   }
   selG.value = st.g;
+  $('termAy').max = 23;
   $('modlar').innerHTML = MODES.map(m => `<button type="button" data-m="${m.id}" aria-pressed="false">${m.ad}</button>`).join('');
   const yrOpts = Array.from({ length: Y1 - 29 - Y0 + 1 }, (_, i) => Y0 + i);
   for (const [id, v] of [['donemA', st.a], ['donemB', st.b]]) { const s = $(id); for (const y of yrOpts) s.append(new Option(y + '–' + (y + 29), y)); s.value = v; }
@@ -101,7 +124,7 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
   $('uyari1').textContent = 'Yeniden analiz hücresi, istasyon ölçümü değildir.';
   $('yil').max = YMAX;
   if (mcur) {
-    $('curBilgi').hidden = false;
+    $('curBilgi').hidden = isTh();
     $('curBilgi').innerHTML = `<b>${YC}</b> yılın <b>${curSpan}</b> dönemini kapsar${mcur.partial ? ' ve her gün güncellenir; yıl bitmediği için kesin değildir' : ''}. Yıl ve Anomali görünümlerinin son basamağıdır; anomali, 1991–2020’nin <b>aynı takvim penceresindeki</b> ortalamasına göredir. Normal, eğilim ve dönem farkı yalnızca 1950–2025 verisinden hesaplanır.`;
   }
   const isCur = y => mcur != null && y === YC;
@@ -123,6 +146,7 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
   const latlon = c => fmt(cells.lat[c], 1) + '° K ' + fmt(cells.lon[c], 1) + '° D';
   function valueText(c) {
     const v = cur.vals[c], ind = INDICES[st.g]; if (v !== v) return 'veri yok';
+    if (isTh()) return fmt(v, cur.dec) + ' ' + ind.birim;
     if (st.m === 'egilim') return sgn(v, cur.dec) + ' ' + ind.birim + ' / 10 yıl' + (cur.sig[c] === 1 ? '' : ' (anlamlı değil)');
     if (st.m === 'anomali' || st.m === 'fark') return sgn(v, cur.dec) + ' ' + ind.birim;
     return fmt(v, cur.dec) + ' ' + ind.birim;
@@ -169,6 +193,7 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
   // ---- yazılar ----
   const modeTitle = () => {
     const ind = INDICES[st.g], u = ind.birim;
+    if (isTh()) { const per = thPer(); return [ind.ad + ', ' + thName(per), u + ' · ' + ind.tanim + (thPart(per) ? ' Dönem ' + thPartTxt + '; yalnızca eldeki günleri sayar.' : '')]; }
     switch (st.m) {
       case 'yil': return isCur(st.y) ? [ind.ad + ', ' + curShort, u + ' · yıl başından bugüne değer; kesin değil, yıllık değerlerle doğrudan karşılaştırılamaz'] : [ind.ad + ', ' + st.y, u + ' · yıllık değer'];
       case 'anomali': return isCur(st.y) ? [ind.ad + ', ' + curShort + ' anomalisi', u + ' · 1991–2020’nin aynı takvim penceresindeki ortalamasından fark. Kırmızı her zaman ısınma yönüdür.'] : [ind.ad + ', ' + st.y + ' anomalisi', u + ' · 1991–2020 normalinden fark. Kırmızı her zaman ısınma yönüdür.'];
@@ -184,7 +209,7 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
     L.edges.forEach((e, k) => { if (k % skip === 0 || skip === 1) h += `<span style="left:${(k + 1) / n * 100}%">${fmtEdge(e, L)}</span>`; });
     h += '</div>';
     let extra = '<span class="lg-x"><i class="miss"></i>Veri yok</span>';
-    if (st.m === 'egilim') extra += '<span class="lg-x"><i class="weak"></i>Eğilim anlamlı değil (FDR, α = 0,10)</span>';
+    if (st.m === 'egilim' && !isTh()) extra += '<span class="lg-x"><i class="weak"></i>Eğilim anlamlı değil (FDR, α = 0,10)</span>';
     if (st.nb) extra += '<span class="lg-x">Komşu ülkeler soluk</span>';
     $('legend').innerHTML = h + '<div class="lg-extra">' + extra + '</div>';
   }
@@ -358,6 +383,7 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
   let token = 0, ixNow = null;
   async function refresh(loadAgain = true) {
     const my = ++token;
+    if (isTh()) return refreshTh(my);
     let ix = ixNow && ixNow.code === st.g ? ixNow : null;
     if (!ix) {
       $('legend').innerHTML = '<div class="lg-title"><b>Yükleniyor…</b><span>' + INDICES[st.g].ad + '</span></div>';
@@ -375,20 +401,32 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
     renderPanel(ix); renderStrip(ix); syncControls(); syncUrl();
   }
   function syncControls() {
-    document.querySelectorAll('#modlar button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === st.m));
-    $('altYil').hidden = !(st.m === 'yil' || st.m === 'anomali'); $('altEgilim').hidden = st.m !== 'egilim'; $('altFark').hidden = st.m !== 'fark';
+    const th = isTh();
+    document.querySelectorAll('#modlar button').forEach(b => {
+      b.setAttribute('aria-pressed', th ? b.dataset.m === 'yil' : b.dataset.m === st.m);
+      b.disabled = th && b.dataset.m !== 'yil';
+      b.title = b.disabled ? 'Termal kayıt şimdilik 2025’ten başlıyor; normal, anomali ve eğilim için yeterli yıl yok.' : '';
+      if (b.dataset.m === 'yil') b.textContent = th ? 'Değer' : 'Yıl';
+    });
+    $('altTermal').hidden = !th; $('termNot').hidden = !th; $('grafik').hidden = th; $('grafikT').hidden = !th; $('egilimler').hidden = th;
+    $('sGrafik').hidden = th; $('sGrafikT').hidden = !th; $('termalBilgi').hidden = !th; $('uyari1').hidden = false;
+    document.querySelectorAll('.caveats .th').forEach(e => { e.hidden = !th; }); $('uyariEski').hidden = th;
+    $('baslik').textContent = th ? 'Termal konfor göstergeleri, 2025–2026' : $('baslik').dataset.eski;
+    if (mcur) $('curBilgi').hidden = th;
+    if (th) syncTermControls();
+    $('altYil').hidden = th || !(st.m === 'yil' || st.m === 'anomali'); $('altEgilim').hidden = th || st.m !== 'egilim'; $('altFark').hidden = th || st.m !== 'fark';
     document.querySelectorAll('#altEgilim button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === st.d));
     $('yil').value = st.y;
     if (isCur(st.y)) $('yilOut').innerHTML = `${YC}<small>${curSpan}${mcur.partial ? ', kesin değil' : ''}</small>`; else $('yilOut').textContent = st.y;
     $('yilOut').classList.toggle('cur', isCur(st.y)); document.querySelector('.yearrow').classList.toggle('cur', isCur(st.y));
-    if (mcur) $('curBilgi').classList.toggle('on', isCur(st.y));
-    $('tanim').innerHTML = `<b>${INDICES[st.g].ad}</b> <span class="code">${st.g.replace('_', ' ')}</span> · ${INDICES[st.g].tanim} Birim: ${INDICES[st.g].birim}.`;
+    if (mcur) $('curBilgi').classList.toggle('on', !th && isCur(st.y));
+    $('tanim').innerHTML = `<b>${INDICES[st.g].ad}</b> ${th ? '' : `<span class="code">${st.g.replace('_', ' ')}</span> `}· ${INDICES[st.g].tanim} Birim: ${INDICES[st.g].birim}.`;
     const nm = INDICES[st.g].ad;
-    document.title = nm + ' · Türkiye sıcaklık atlası, 1950–2025 · İklimAnaliz';
+    document.title = nm + (th ? ' · Termal konfor, 2025–2026 · İklimAnaliz' : ' · Türkiye sıcaklık atlası, 1950–2025 · İklimAnaliz');
   }
 
-  selG.addEventListener('change', () => { st.g = selG.value; refresh(); });
-  $('modlar').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.m = b.dataset.m; stopPlay(); refresh(); } });
+  selG.addEventListener('change', () => { st.g = selG.value; stopPlay(); refresh(); });
+  $('modlar').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !isTh()) { st.m = b.dataset.m; stopPlay(); refresh(); } });
   $('altEgilim').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.d = b.dataset.d; refresh(); } });
   $('yil').addEventListener('input', e => { st.y = +e.target.value; stopPlay(); refresh(); });
   $('donemA').addEventListener('change', e => { st.a = +e.target.value; refresh(); });
@@ -400,7 +438,7 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
   $('denetim').addEventListener('submit', e => e.preventDefault());
 
   let timer = 0;
-  function stopPlay() { clearInterval(timer); timer = 0; const b = $('oynat'); b.textContent = 'Oynat'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Yılları sırayla oynat'); }
+  function stopPlay() { clearInterval(timer); timer = 0; const b = $('oynat'); b.textContent = 'Oynat'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'Yılları sırayla oynat'); const c = $('termOynat'); c.textContent = 'Oynat'; c.setAttribute('aria-pressed', 'false'); c.setAttribute('aria-label', 'Ayları sırayla oynat'); }
   $('oynat').addEventListener('click', () => {
     if (timer) { stopPlay(); return; }
     const b = $('oynat'); b.textContent = 'Durdur'; b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', 'Oynatmayı durdur');
@@ -408,9 +446,134 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
     timer = setInterval(() => { if (st.y >= YMAX) { stopPlay(); return; } st.y++; refresh(); }, 420);
   });
 
+
+  // ================= termal konfor (UTCI) =================
+  const thCache = new Map(); let thNow = null;
+  const getTherm = code => {
+    if (!thCache.has(code)) {
+      const cfg = { ...THERMAL[code], scale: tmeta && tmeta.indices[code] ? tmeta.indices[code].scale : (code === 'dmax_mean' ? 0.01 : 1) };
+      thCache.set(code, Promise.all([getBuf(TBASE + code + '_monthly.bin'), getBuf(TBASE + code + '_annual.bin')])
+        .then(([mon, ann]) => core.parseThermal(cfg, { mon, ann }, N)).catch(err => { thCache.delete(code); throw err; }));
+    }
+    return thCache.get(code);
+  };
+  function layerTh(t) {
+    const per = thPer(), cfg = THERMAL[st.g], v = new Float32Array(N);
+    for (let c = 0; c < N; c++) v[c] = core.thValue(t, per, c);
+    const edges = cfg.edges[per.k === 'ay' ? 'ay' : 'yil'], cls = new Uint8Array(N); classify(v, edges, cls);
+    return { vals: v, sig: null, cls, edges, dec: cfg.birim === '°C' ? 0 : 0, palette: [...RAMPS.warm], diverging: false };
+  }
+  function syncTermControls() {
+    const cfg = THERMAL[st.g]; normTh();
+    const opts = [['ay', 'Aylık'], ...(cfg.jja === 'file' ? [] : [['yil', 'Yıllık']]), ['jja', 'Yaz (HAZ–AĞU)']];
+    $('termDonem').innerHTML = opts.map(([k, a]) => `<button type="button" data-tp="${k}" aria-pressed="${st.tp === k}">${a}</button>`).join('');
+    $('termYil').innerHTML = [2025, 2026].map(y => `<button type="button" data-ty="${y}" aria-pressed="${st.ty === y}">${y}${y === 2026 && st.tp === 'yil' ? ' (1 Oca–' + dayTr(thThrough) + ')' : ''}</button>`).join('');
+    $('termAyRow').hidden = st.tp !== 'ay'; $('termYil').hidden = st.tp === 'ay';
+    $('termAy').value = st.tl;
+    const per = thMY(st.tl), part = thPart({ k: 'ay', ...per });
+    $('termAyOut').innerHTML = AYLAR[per.m - 1] + ' ' + per.y + (part ? `<small>${thPartTxt}</small>` : '');
+    $('termAyOut').classList.toggle('cur', part);
+    $('termNot').innerHTML = `<b>Termal kayıt şimdilik 2025’ten başlıyor; 1950’den bugüne termal arşiv hazırlanıyor.</b> Bu yüzden Normal, Anomali, Eğilim ve Dönem farkı bu göstergelerde kapalıdır. Veri <b>${dayTr(thThrough)} ${thThrough.slice(0, 4)}</b>’e kadardır; Aralık 2026 ve 2026 yıllığı yalnızca eldeki günleri sayar. Haziran 2026’da bazı hücreler eksik veriyle boş görünür.`;
+  }
+  const thSeriesVals = (t, fn) => { const o = {}; for (const y of [2025, 2026]) o[y] = Array.from({ length: 12 }, (_, i) => fn({ k: 'ay', y, m: i + 1 })); return o; };
+  const thRefs = () => (st.g === 'dmax_mean' ? [{ v: 32, text: '32 °C kuvvetli' }, { v: 38, text: '38' }] : []);
+  function thModel(t, valueOf, dec) {
+    const cfg = THERMAL[st.g], values = thSeriesVals(t, valueOf), per = thPer(), u = cfg.birim;
+    const all = []; for (const y of [2025, 2026]) values[y].forEach((v, i) => { if (Number.isFinite(v)) all.push([v, y, i + 1]); });
+    const best = all.reduce((b, x) => (!b || x[0] > b[0] ? x : b), null);
+    const aria = `${cfg.ad}, aylık değerler, 2025 ve 2026.` + (best ? ` En yüksek ay ${AYLAR[best[2] - 1]} ${best[1]}: ${fmt(best[0], dec)} ${u}.` : '');
+    return { values, best, model: { years: [2025, 2026], values, dec, unit: u, sel: per.k === 'ay' ? { y: per.y, m: per.m } : null, partial: { y: +thThrough.slice(0, 4), m: +thThrough.slice(5, 7) }, refs: thRefs(), aria } };
+  }
+  const thKeys = (valueOf, best, dec) => {
+    const cfg = THERMAL[st.g], u = cfg.birim, per = thPer(), f = v => (Number.isFinite(v) ? fmt(v, dec) + ' ' + u : 'veri yok');
+    const ann = y => ({ k: cfg.jja === 'file' ? 'jja' : 'yil', y });
+    const annName = y => cfg.jja === 'file' ? 'Yaz ' + y + ' (HAZ–AĞU)' : y + ' yıllık';
+    const isJul25 = per.k === 'ay' && per.y === 2025 && per.m === 7;
+    return row('Seçili dönem', f(valueOf(per)) + `<small>${thNameP(per)}</small>`)
+      + row('En yüksek ay', best ? fmt(best[0], dec) + ' ' + u + `<small>${AYLAR[best[2] - 1]} ${best[1]}</small>` : 'veri yok')
+      + (isJul25 ? row('Temmuz 2026', f(valueOf({ k: 'ay', y: 2026, m: 7 }))) : row('Temmuz 2025', f(valueOf({ k: 'ay', y: 2025, m: 7 }))))
+      + row(annName(2025), f(valueOf(ann(2025)))) + row(annName(2026), f(valueOf(ann(2026))) + (cfg.jja === 'file' ? '' : `<small>${thPartTxt}</small>`));
+  };
+  function thHover(h, which) {
+    const o = store[which]; if (!o) return;
+    const el = $(which === 'sel' ? 'okuma' : 'sOkuma');
+    if (!h) { el.textContent = o.idle; return; }
+    const v = o.values[h.y][h.m - 1], per = { k: 'ay', y: h.y, m: h.m };
+    el.textContent = thName(per) + ': ' + (Number.isFinite(v) ? fmt(v, o.dec) + ' ' + o.unit : 'veri yok') + (thPart(per) ? ' · ' + thPartTxt : '');
+  }
+  function renderPanelTh(t) {
+    const cfg = THERMAL[st.g], m = model(), areaMode = m.kind === 'il', dec = thDec(areaMode);
+    const valueOf = per => (areaMode ? core.thArea(t, cells, m.list, c => core.thValue(t, per, c)) : core.thValue(t, per, m.c));
+    if (areaMode) { $('pBaslik').textContent = iller[st.il].ad + ' (il ortalaması)'; $('pAlt').textContent = `${m.list.length} hücrenin enlem (cos) ağırlıklı ortalaması · il çokgenine düşen Türkiye hücreleri`; }
+    else { const cap = nearestCap(m.c); $('pBaslik').textContent = 'Hücre ' + latlon(m.c); $('pAlt').textContent = (cells.mask[m.c] ? iller[provOf[m.c]].ad + ' ili' : 'Türkiye dışı hücre') + ' · en yakın il merkezi ' + iller[cap.i].ad + ', ' + fmt(cap.km, 0) + ' km'; }
+    $('pGovde').hidden = false;
+    const { best, model: md } = thModel(t, valueOf, dec);
+    $('anahtar').innerHTML = thKeys(valueOf, best, dec);
+    store.sel = { values: md.values, dec, unit: cfg.birim, idle: 'Grafikte bir aya gelin; tıklayınca harita o aya geçer.' };
+    chartSelT.update(md); thHover(null, 'sel');
+    $('grafikAnahtar').innerHTML = [['k-bar', 'aylık değer (' + cfg.birim + (areaMode ? ', il hücre ortalaması' : '') + ')'], ['k-part', 'taralı: kısmi ay']].concat(st.g === 'dmax_mean' ? [['k-t1', 'kesikli: UTCI 32 ve 38 °C']] : []).map(([c, x]) => `<span class="ki"><span class="k ${c}"></span>${x}</span>`).join('');
+    $('csv').onclick = () => downloadCsvTh(t, valueOf, m);
+    const btn = $('ilBtn');
+    if (m.kind === 'cell' && cells.mask[m.c]) { btn.hidden = false; btn.textContent = iller[provOf[m.c]].ad + ' il özetini göster'; btn.onclick = () => selectProvince(provOf[m.c]); }
+    else if (m.kind === 'il') { btn.hidden = false; btn.textContent = 'Hücre seçimine dön'; btn.onclick = () => { selectCell(core.cellAt(cells, iller[st.il].lon, iller[st.il].lat) >= 0 ? core.cellAt(cells, iller[st.il].lon, iller[st.il].lat) : provCells[st.il][0]); }; }
+    else btn.hidden = true;
+    $('itme').hidden = m.kind !== 'cell';
+    $('uyari1').textContent = areaMode ? 'İl ortalaması, il çokgenine düşen yeniden analiz hücrelerinin ağırlıklı ortalamasıdır; yeniden analiz değeridir, istasyon ölçümü değildir.' : 'Yeniden analiz hücresi, istasyon ölçümü değildir.';
+  }
+  function renderStripTh(t) {
+    const cfg = THERMAL[st.g], dec = thDec(true), valueOf = per => core.thArea(t, cells, maskList, c => core.thValue(t, per, c));
+    const { best, model: md } = thModel(t, valueOf, dec);
+    $('sBaslik').textContent = 'Türkiye ortalaması: ' + cfg.ad;
+    $('sAlt').textContent = `${fmt(maskList.length, 0).replace(/,/g, '.')} hücrenin enlem ağırlıklı ortalaması · ${cfg.birim}`;
+    store.tr = { values: md.values, dec, unit: cfg.birim, idle: 'Grafikte bir aya gelin.' };
+    chartTrT.update(md); thHover(null, 'tr');
+    $('sAnahtar').innerHTML = thKeys(valueOf, best, dec);
+  }
+  function downloadCsvTh(t, valueOf, m) {
+    const cfg = THERMAL[st.g], u = UNIT_ASCII[cfg.birim] || 'birim';
+    let s = `yil,ay,${st.g}_${u},not\n`;
+    for (const y of [2025, 2026]) for (let mo = 1; mo <= 12; mo++) {
+      const per = { k: 'ay', y, m: mo }, v = valueOf(per);
+      s += `${y},${mo},${Number.isFinite(v) ? +v.toFixed(3) : ''},${thPart(per) ? '"kesin degil; yalniz 1-' + thThrough.slice(8) + '.' + thThrough.slice(5, 7) + ' arasi gunler"' : Number.isFinite(v) ? '' : 'veri yok'}\n`;
+    }
+    const name = m.kind === 'il' ? 'il_' + provSlug[st.il] + '_hucre_ortalamasi' : `hucre_${cells.lat[m.c].toFixed(1)}N_${cells.lon[m.c].toFixed(1)}E`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], { type: 'text/csv;charset=utf-8' })); a.download = `iklimanaliz_termal_${st.g}_${name}.csv`;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  async function refreshTh(my) {
+    normTh();
+    let t = thNow && thNow.cfg.ad === THERMAL[st.g].ad ? thNow : null;
+    if (!t) {
+      $('legend').innerHTML = '<div class="lg-title"><b>Yükleniyor…</b><span>' + INDICES[st.g].ad + '</span></div>';
+      document.body.setAttribute('aria-busy', 'true');
+      try { t = await getTherm(st.g); } catch (e) { console.error(e); if (my === token) { $('bildirim').textContent = 'Termal gösterge dosyası yüklenemedi. Bağlantınızı denetleyip yeniden deneyin.'; document.body.removeAttribute('aria-busy'); } return; }
+      if (my !== token) return;
+      document.body.removeAttribute('aria-busy'); thNow = t;
+    }
+    cur = layerTh(t);
+    const none = !cur.cls.some(v => v !== 255);
+    mapApi.setLayer({ cls: cur.cls, palette: cur.palette, sig: null });
+    mapApi.setSelected(st.il >= 0 ? -1 : st.cell, st.il);
+    renderLegend();
+    $('bildirim').textContent = none ? 'Bu dönem için termal veri yok.' : '';
+    renderPanelTh(t); renderStripTh(t); syncControls(); syncUrl();
+  }
+  const pickMonth = h => { st.tp = 'ay'; st.tl = (h.y - core.TH_Y0) * 12 + h.m - 1; refresh(); };
+  const chartSelT = createMonthChart($('grafikT'), { height: 230, onHover: h => thHover(h, 'sel'), onPick: pickMonth });
+  const chartTrT = createMonthChart($('sGrafikT'), { height: 230, onHover: h => thHover(h, 'tr'), onPick: pickMonth });
+  $('termDonem').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.tp = b.dataset.tp; stopPlay(); refresh(); } });
+  $('termYil').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.ty = +b.dataset.ty; refresh(); } });
+  $('termAy').addEventListener('input', e => { st.tl = +e.target.value; stopPlay(); refresh(); });
+  $('termOynat').addEventListener('click', () => {
+    if (timer) { stopPlay(); return; }
+    const b = $('termOynat'); b.textContent = 'Durdur'; b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', 'Oynatmayı durdur');
+    if (st.tl >= 23) st.tl = -1;
+    timer = setInterval(() => { if (st.tl >= 23) { stopPlay(); return; } st.tl++; refresh(); }, 700);
+  });
+
   layerOpts();
   if (st.il >= 0) ilSel.value = st.il;
   await refresh();
   if (st.cell >= 0) mapApi.flyTo(cells.lon[st.cell], cells.lat[st.cell]);
-  window.__atlas = { st, core, cells, get cur() { return cur; }, refresh, selectCell, selectProvince, mapApi };
+  window.__atlas = { st, core, getTherm, cells, get cur() { return cur; }, refresh, selectCell, selectProvince, mapApi };
 })();

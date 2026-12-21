@@ -9,6 +9,7 @@ export const GROUPS = [
   { ad: 'Ortalamalar', kodlar: ['TMEAN', 'TXMEAN', 'TNMEAN', 'DTR', 'JJA_TMEAN', 'JJA_TXMEAN', 'JJA_TNMEAN', 'DJF_TMEAN', 'DJF_TXMEAN', 'DJF_TNMEAN'] },
   { ad: 'Persantil indisleri', kodlar: ['TX90p', 'TN90p', 'TX10p', 'TN10p', 'WSDI', 'CSDI'] },
   { ad: 'Derece-günler', kodlar: ['HDD', 'CDD'] },
+  { ad: 'Termal konfor (UTCI), 2025–2026', kodlar: ['h32', 'h38', 'unrelieved_nights', 'dmax_mean', 'run32_max'], termal: true },
 ];
 
 export const INDICES = {
@@ -50,3 +51,22 @@ export const MODES = [
   { id: 'egilim', ad: 'Eğilim' },
   { id: 'fark', ad: 'Dönem farkı' },
 ];
+
+// ---- Termal konfor (UTCI): veri/termal/. Zaman yapısı farklıdır (2025–2026, aylık + yıllık), bu yüzden ayrı tanımlanır.
+// jja: Yaz toplamı nasıl bulunur: 'sum' aylık toplam, 'max' aylık en büyük, 'file' yıllık dosya zaten JJA ortalaması.
+// edges: açık sınıf sınırları (9 sınıf); ay ve yıl/yaz için ayrı, böylece harita aylar arasında karşılaştırılabilir kalır.
+const T = (ad, tanim, birim, jja, aylik, yillik, uzun) => ({ ad, tanim, birim, dir: 1, ramp: 'warm', uzun: uzun || ad, termal: true, jja, edges: { ay: aylik, yil: yillik } });
+export const THERMAL = {
+  h32: T('Kuvvetli ısı stresi saati (UTCI ≥ 32 °C)', 'Saatlik UTCI’nin en az 32 °C olduğu saat sayısı (kuvvetli ısı stresi ve üstü).', 'saat', 'sum',
+    [1, 10, 30, 60, 100, 160, 250, 350], [1, 50, 150, 300, 500, 750, 1000, 1400]),
+  h38: T('Çok kuvvetli ısı stresi saati (UTCI ≥ 38 °C)', 'Saatlik UTCI’nin en az 38 °C olduğu saat sayısı (çok kuvvetli ısı stresi ve üstü).', 'saat', 'sum',
+    [1, 5, 15, 40, 80, 130, 200, 280], [1, 10, 50, 100, 200, 400, 600, 850]),
+  unrelieved_nights: T('Rahatlamasız gece', 'Gündüz (saat 09–18) en az bir saat UTCI 32 °C’ye ulaşan günü izleyen gecede (21–05) UTCI’nin 26 °C’nin altına inen saat sayısı 3’ten azsa o gece rahatlamasızdır. Birim: gece sayısı.', 'gece', 'sum',
+    [1, 2, 4, 7, 10, 15, 20, 25], [1, 3, 8, 15, 25, 35, 45, 55]),
+  dmax_mean: T('Günlük en yüksek UTCI ortalaması', 'Günlük en yüksek UTCI’nin ortalaması. Aylık görünümde her ay için, yıllık seçenekte yaz (HAZ–AĞU) ortalaması.', '°C', 'file',
+    [0, 10, 20, 26, 32, 38, 42, 46], [0, 10, 20, 26, 32, 38, 42, 46]),
+  run32_max: T('En uzun kesintisiz sıcak seri (UTCI ≥ 32 °C)', 'Dönem içinde başlayan, UTCI’nin ardışık saatlerde en az 32 °C kaldığı en uzun süre.', 'saat', 'max',
+    [1, 4, 7, 9, 11, 13, 15, 17], [1, 4, 7, 9, 11, 13, 15, 17]),
+};
+for (const k in THERMAL) INDICES[k] = THERMAL[k];
+export const THERMAL_STRESS = [[26, 'orta ısı stresi'], [32, 'kuvvetli ısı stresi'], [38, 'çok kuvvetli ısı stresi'], [46, 'aşırı ısı stresi']];

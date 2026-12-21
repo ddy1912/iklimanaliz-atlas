@@ -172,3 +172,22 @@ output.cur{border-bottom:2px dashed #9a4a1a;padding-bottom:2px}
 .cur-note.on{background:repeating-linear-gradient(135deg,#fbf3ea 0 6px,#fff 6px 12px)}
 .k-part{width:14px!important;height:10px!important;border:1.2px solid #9a4a1a;background:repeating-linear-gradient(135deg,#9a4a1a 0 2px,#fff 2px 5px)}
 .cur-note b{font:inherit;font-weight:650;color:var(--ink)}
+
+/* termal konfor (UTCI) */
+.termrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.ctl-termal .yearrow input{width:min(30vw,300px)}
+.ctl-termal output{min-width:5.6em}
+.seg button:disabled{color:#8a9aa4;background:repeating-linear-gradient(135deg,var(--paper) 0 5px,#eef1f0 5px 10px);cursor:not-allowed}
+.term-note{margin-top:-4px;color:#2d4553;border-left-color:var(--ink)}
+.tinfo{margin:6px 0 10px;padding:10px 0 0;border-top:1px solid var(--rule-soft)}
+.tinfo h3{font-size:17px;margin:0 0 4px}
+.tinfo p{margin:0 0 8px;font-size:13.5px;line-height:1.5;max-width:38em}
+.tinfo b{font-weight:650}
+.method-th{margin-top:34px;padding-top:22px;border-top:2px solid var(--ink)}
+.method .method-th h3.mh{font-size:26px;margin:0 0 14px}
+.k-bar{background:#d6604d}
+@media(max-width:720px){
+  .ctl-termal{width:100%}
+  .termrow>.seg{flex-wrap:wrap}.termrow .yearrow{flex:1 1 100%}
+  .ctl-termal .yearrow input{width:auto;flex:1}
+}

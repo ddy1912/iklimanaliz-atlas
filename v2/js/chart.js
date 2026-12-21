@@ -1,5 +1,5 @@
 // Yıllık seri grafiği (SVG): normalden sapma çubukları, 10 yıllık kayan ortalama, Sen eğim çizgileri.
-import { niceStep } from './colors.js?v=3';
+import { niceStep } from './colors.js?v=4';
 
 const INK = '#162e40', WARM = '#d6604d', COLD = '#4393c3', PART = '#9a4a1a';
 const fmt = (v, d) => v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -83,6 +83,69 @@ export function createChart(host, { height = 220, compact = false, onHover = () 
       c = e.key === 'Home' ? a : e.key === 'End' ? b : Math.max(a, Math.min(b, c + (e.key === 'ArrowRight' ? 1 : -1)));
       cursor = c; onHover(c); draw();
     } else if ((e.key === 'Enter' || e.key === ' ') && cursor != null) { e.preventDefault(); onPick(cursor); }
+  });
+  host.addEventListener('blur', () => { cursor = null; onHover(null); draw(); });
+  const ro = new ResizeObserver(() => { const w = Math.round(host.clientWidth); if (w && w !== W) { W = w; draw(); } }); ro.observe(host);
+  return { update(m) { model = m; W = Math.round(host.clientWidth) || W; draw(); } };
+}
+
+// Aylık çubuk grafiği (termal göstergeler): 2025 ve 2026 yan yana, 12 ay. model: {years:[2025,2026], values:{2025:[12],2026:[12]},
+// dec, unit, sel:{y,m}|null, partial:{y,m}|null, refs:[{v,text}], aria}. Aylar tıklanınca onPick({y,m}).
+const MON1 = ['O', 'Ş', 'M', 'N', 'M', 'H', 'T', 'A', 'E', 'E', 'K', 'A'];
+export function createMonthChart(host, { height = 220, onHover = () => {}, onPick = () => {} } = {}) {
+  host.classList.add('chart-host'); host.tabIndex = 0;
+  let model = null, W = 0, hover = null, cursor = null;
+  const M = { l: 40, r: 6, t: 10, b: 34 }, GAP = 14;
+  function draw() {
+    if (!model || !W) return;
+    const { years, values, sel, partial, dec } = model;
+    const pw = W - M.l - M.r, ph = height - M.t - M.b, gw = (pw - GAP) / 2, mw = gw / 12;
+    const xm = (yi, m) => M.l + yi * (gw + GAP) + (m + .5) * mw; // m: 0..11
+    let lo = 0, hi = -Infinity;
+    for (const y of years) for (const v of values[y]) if (Number.isFinite(v)) { if (v > hi) hi = v; if (v < lo) lo = v; }
+    if (!(hi > lo)) hi = lo + 1;
+    const step = niceStep((hi - lo) / 4), y0 = Math.floor(lo / step) * step, y1 = Math.ceil(hi / step) * step;
+    const ys = v => M.t + (1 - (v - y0) / (y1 - y0)) * ph, tdec = step >= 1 ? 0 : 1;
+    let s = `<svg viewBox="0 0 ${W} ${height}" width="${W}" height="${height}" role="img" aria-label="${(model.aria || '').replace(/"/g, '&quot;')}" focusable="false">`;
+    s += `<defs><pattern id="hT" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><line x1="0" y1="0" x2="0" y2="5" stroke="${WARM}" stroke-width="2.4"/></pattern></defs>`;
+    for (let v = y0; v <= y1 + 1e-9; v += step) { const y = ys(v); s += `<line x1="${M.l}" x2="${W - M.r}" y1="${y}" y2="${y}" stroke="#d3dcdf"/><text x="${M.l - 6}" y="${y + 4}" text-anchor="end" class="ct">${fmt(+v.toFixed(6), tdec)}</text>`; }
+    for (const r of model.refs || []) if (r.v > y0 && r.v < y1) s += `<line x1="${M.l}" x2="${W - M.r}" y1="${ys(r.v)}" y2="${ys(r.v)}" stroke="${INK}" stroke-dasharray="4 3" stroke-width="1"/><text x="${W - M.r}" y="${ys(r.v) - 3}" text-anchor="end" class="ct" stroke="#fff" stroke-width="3" paint-order="stroke">${r.text}</text>`;
+    years.forEach((yr, yi) => {
+      const bw = Math.max(3, mw * .66);
+      values[yr].forEach((v, m) => {
+        const x = xm(yi, m), isSel = sel && sel.y === yr && sel.m === m + 1, isPart = partial && partial.y === yr && partial.m === m + 1;
+        if (isSel) s += `<rect x="${x - mw / 2}" y="${M.t}" width="${mw}" height="${ph}" fill="#f3e4dc"/>`;
+        if (Number.isFinite(v)) { const a = ys(v), b = ys(0); s += `<rect x="${x - bw / 2}" y="${Math.min(a, b)}" width="${bw}" height="${Math.max(.8, Math.abs(a - b))}" fill="${isPart ? 'url(#hT)' : WARM}" ${isPart ? `stroke="${WARM}" stroke-width="1.1"` : 'fill-opacity=".88"'}/>`; }
+        else s += `<line x1="${x - bw / 2}" x2="${x + bw / 2}" y1="${ys(0)}" y2="${ys(0)}" stroke="#9aa8b0" stroke-width="1.4" stroke-dasharray="2 2"/>`;
+        s += `<text x="${x}" y="${M.t + ph + 13}" text-anchor="middle" class="ct" ${isSel ? 'font-weight="700" fill="#162e40"' : ''}>${MON1[m]}</text>`;
+      });
+      s += `<text x="${M.l + yi * (gw + GAP) + gw / 2}" y="${height - 5}" text-anchor="middle" class="ct" font-weight="600" fill="${INK}">${yr}${partial && partial.y === yr ? ' (1 Oca–14 Ara)' : ''}</text>`;
+    });
+    s += `<line x1="${M.l}" x2="${W - M.r}" y1="${ys(0)}" y2="${ys(0)}" stroke="${INK}"/>`;
+    const cur = hover ?? cursor;
+    if (cur && !(sel && cur.y === sel.y && cur.m === sel.m)) { const yi = cur.y - years[0], v = values[cur.y][cur.m - 1]; s += `<line x1="${xm(yi, cur.m - 1)}" x2="${xm(yi, cur.m - 1)}" y1="${M.t}" y2="${M.t + ph}" stroke="${INK}" stroke-dasharray="2 3"/>`; if (Number.isFinite(v)) s += `<circle cx="${xm(yi, cur.m - 1)}" cy="${ys(v)}" r="3.4" fill="#fff" stroke="${INK}" stroke-width="1.8"/>`; }
+    s += `<rect class="hit" x="${M.l}" y="${M.t}" width="${pw}" height="${ph + 22}" fill="transparent"/></svg>`;
+    host.innerHTML = s;
+    const hit = host.querySelector('.hit'), svg = host.querySelector('svg');
+    const at = ev => {
+      const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * (W / r.width) - M.l, yi = x > gw + GAP / 2 ? 1 : 0, xx = x - yi * (gw + GAP);
+      return { y: years[yi], m: Math.max(1, Math.min(12, Math.floor(xx / mw) + 1)) };
+    };
+    hit.addEventListener('pointermove', ev => { hover = at(ev); onHover(hover); redraw(); });
+    hit.addEventListener('pointerleave', () => { hover = null; onHover(null); redraw(); });
+    hit.addEventListener('click', ev => onPick(at(ev)));
+  }
+  let pending = 0;
+  const redraw = () => { if (pending) return; pending = requestAnimationFrame(() => { pending = 0; draw(); }); };
+  host.addEventListener('keydown', e => {
+    if (!model) return;
+    if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      const idx = c => (c.y - model.years[0]) * 12 + c.m - 1, from = i => ({ y: model.years[0] + Math.floor(i / 12), m: i % 12 + 1 });
+      let i = cursor ? idx(cursor) : model.sel ? idx(model.sel) : 0;
+      i = e.key === 'Home' ? 0 : e.key === 'End' ? 23 : Math.max(0, Math.min(23, i + (e.key === 'ArrowRight' ? 1 : -1)));
+      cursor = from(i); onHover(cursor); draw();
+    } else if ((e.key === 'Enter' || e.key === ' ') && cursor) { e.preventDefault(); onPick(cursor); }
   });
   host.addEventListener('blur', () => { cursor = null; onHover(null); draw(); });
   const ro = new ResizeObserver(() => { const w = Math.round(host.clientWidth); if (w && w !== W) { W = w; draw(); } }); ro.observe(host);

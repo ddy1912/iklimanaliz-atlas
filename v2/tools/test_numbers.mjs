@@ -96,5 +96,32 @@ check('İzmir hücresi → İzmir', iller[prov[iz]].ad === 'İzmir', iller[prov[
     }
   } else console.log('ATLANDI güncel yıl dosyaları (veri/indisler/guncel/meta_cur.json yok)');
 }
+// 6) termal konfor (UTCI) paketi: üretici sağlık denetimleri, Temmuz 2025, en yakın hücreler
+{
+  const troot = path.resolve(root, '../termal');
+  if (existsSync(path.join(troot, 'meta.json'))) {
+    const tm = JSON.parse(readFileSync(path.join(troot, 'meta.json'), 'utf8'));
+    const rt = f => { const b = readFileSync(path.join(troot, f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+    check('termal: cells.bin atlasla aynı hücre sırası', Buffer.compare(Buffer.from(rt('cells.bin')), Buffer.from(rd('cells.bin'))) === 0);
+    const TT = {}; for (const k of Object.keys(tm.indices)) TT[k] = core.parseThermal({ ...tm.indices[k], jja: k === 'dmax_mean' ? 'file' : k === 'run32_max' ? 'max' : 'sum' }, { mon: rt(tm.indices[k].monthly_file), ann: rt(tm.indices[k].annual_file) }, cells.N);
+    const dz = core.cellAt(cells, 40.2, 37.9), jul = { k: 'ay', y: 2025, m: 7 };
+    const sites = [['İzmir (38,4 K 27,2 D)', iz, 40.5, 329, 171, 0], ['Kırşehir (39,1 K 34,2 D)', kr, 36.2, 225, 72, 0], ['Diyarbakır (37,9 K 40,2 D)', dz, 43.1, 364, 245, 1]];
+    for (const [nm, c, dmax, h32, h38, unr] of sites) {
+      const g = k => core.thValue(TT[k], jul, c);
+      check(`termal ${nm} Temmuz 2025: dmax ${dmax} °C, h32 ${h32}, h38 ${h38}, rahatlamasız ${unr}`,
+        Math.abs(g('dmax_mean') - dmax) <= 0.051 && g('h32') === h32 && g('h38') === h38 && g('unrelieved_nights') === unr,
+        `${g('dmax_mean').toFixed(2)} / ${g('h32')} / ${g('h38')} / ${g('unrelieved_nights')}`);
+    }
+    // dönem kuralları: JJA toplamı = ay toplamı; yıllık dosya JJA ortalaması (dmax); eksik ay → eksik JJA
+    const jja = core.thValue(TT.h32, { k: 'jja', y: 2025 }, iz), sum = [6, 7, 8].reduce((a, m) => a + core.thMonth(TT.h32, 2025, m, iz), 0);
+    check('termal: yaz (JJA) h32 = Haz+Tem+Ağu toplamı', jja === sum, `${jja} / ${sum}`);
+    check('termal: dmax_mean yıllık = JJA dosya değeri; “yıllık” seçeneği tanımsız', Math.abs(core.thValue(TT.dmax_mean, { k: 'jja', y: 2025 }, iz) - TT.dmax_mean.ann[iz] * 0.01) < 1e-9 && Number.isNaN(core.thValue(TT.dmax_mean, { k: 'yil', y: 2025 }, iz)));
+    check('termal: Aralık 2026 ve 2026 yıllığı kısmi ama değerli (İzmir h32 yıllık ≥ Temmuz)', core.thValue(TT.h32, { k: 'yil', y: 2026 }, iz) >= core.thMonth(TT.h32, 2026, 7, iz) && Number.isFinite(core.thMonth(TT.h32, 2026, 12, iz)));
+    let bad = 0; for (const c of list) { const v = core.thMonth(TT.h32, 2025, 7, c); if (!(v >= 0 && v <= 744)) bad++; }
+    check('termal: Temmuz 2025 h32 bütün Türkiye hücrelerinde 0–744', bad === 0, String(bad));
+    let thrown = false; try { core.parseThermal({ scale: 1 }, { mon: new ArrayBuffer(8), ann: new ArrayBuffer(8) }, cells.N); } catch { thrown = true; }
+    check('termal: yanlış boyutta dosya reddedilir', thrown);
+  } else console.log('ATLANDI termal dosyalar (veri/termal/ yok)');
+}
 console.log(fail ? `\n${fail} kontrol başarısız` : '\nTüm kontroller geçti');
 process.exit(fail ? 1 : 0);
