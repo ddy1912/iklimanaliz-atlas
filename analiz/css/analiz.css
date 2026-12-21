@@ -69,9 +69,9 @@ select:disabled,input:disabled{color:#7b8b95;border-color:var(--rule);cursor:not
 
 /* harita */
 #mapSec{margin-bottom:6px;margin-top:4px}
-.selmap{height:min(460px,62vw);min-height:300px;background:#cfe0e6;border:1px solid var(--ink);position:relative}
+.selmap{height:min(460px,62vw);min-height:300px;background:#9ec0d4;border:1px solid var(--ink);position:relative}
 .selmap.drawing{cursor:crosshair}
-.selmap .leaflet-container,.selmap.leaflet-container{background:#cfe0e6;font:inherit}
+.selmap .leaflet-container,.selmap.leaflet-container{background:#9ec0d4;font:inherit}
 .leaflet-container{outline-offset:-3px}
 .mapbar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin:8px 0 0;font-size:14px}
 .mapbar .hint{margin:0;flex:1 1 260px}

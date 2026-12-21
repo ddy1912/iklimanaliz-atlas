@@ -2,9 +2,9 @@ import { createDailyClient, cellAt } from './daily-client.mjs';
 
 // Read-only public data endpoint. Change here after a custom domain is verified.
 export const ENDPOINT = 'https://iklimanaliz-veri.dugun-albumu.workers.dev';
-export const FIRST = '2024-01-01', LAST = '2025-12-31';
+export const CATALOG_URL = '../../veri/daily-catalog.json';
 export const VARIABLES = ['tmin_utc3','tmean_utc3','tmax_utc3','pr_utc3'];
-const DAY=86400000;
+const DAY=86400000, TABLE_PREVIEW_LIMIT=366;
 const fail=message=>{throw new Error(message)};
 const day=s=>{
   if(!/^\d{4}-\d{2}-\d{2}$/.test(s)) fail('Geçersiz tarih.');
@@ -12,15 +12,72 @@ const day=s=>{
   if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==s) fail('Geçersiz tarih.');
   return t;
 };
-export function validateDates(from,to) {
-  if(day(from)>day(to)) fail('Başlangıç tarihi bitişten sonra olamaz.');
-  if(from<FIRST||to>LAST) fail('Tarih aralığı doğrulanmış pilot arşiv içinde olmalı (2024–2025).');
+const fmtDateTr=s=>s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4);
+
+export function parseCatalog(raw){
+  if(!raw||typeof raw!=='object'||raw.schema!=='iklimanaliz.daily.catalog.v1') fail('Arşiv kataloğu biçimi geçersiz.');
+  if(!Array.isArray(raw.years)||!raw.years.length) fail('Arşiv kataloğunda doğrulanmış yıl yok.');
+  const byYear=new Map(), years=[];
+  for(const y of raw.years){
+    const num=Number(y?.year);
+    if(!Number.isInteger(num)||num<1950||num>2100||byYear.has(num)) fail('Katalog yıl kaydı geçersiz.');
+    if(day(y.first)>day(y.through)) fail('Katalog tarih aralığı geçersiz.');
+    const entry={year:num,first:y.first,through:y.through,days:Number(y.days),final:Boolean(y.final)};
+    byYear.set(num,entry);
+    years.push(entry);
+  }
+  years.sort((a,b)=>a.year-b.year);
+  const ranges=[];
+  for(const e of years){
+    const prev=ranges.at(-1);
+    if(prev&&day(prev.through)+DAY===day(e.first)){
+      prev.through=e.through;
+      prev.years.push(e.year);
+    }else{
+      ranges.push({first:e.first,through:e.through,years:[e.year]});
+    }
+  }
+  return {
+    schema:raw.schema,
+    generatedAt:raw.generated_at||null,
+    firstDate:years[0].first,
+    lastDate:years.at(-1).through,
+    totalYears:years.length,
+    years,
+    byYear,
+    ranges,
+  };
 }
-export async function readDaily(client,cell,from,to,signal) {
-  validateDates(from,to);
+
+export async function loadCatalog(url=CATALOG_URL,signal){
+  const resp=await fetch(url,{cache:'no-cache',signal});
+  if(!resp.ok) fail(`Arşiv kataloğu okunamadı (HTTP ${resp.status}).`);
+  return parseCatalog(await resp.json());
+}
+
+export function validateDates(from,to,catalog){
+  if(day(from)>day(to)) fail('Başlangıç tarihi bitişten sonra olamaz.');
+  if(!catalog) return;
+  if(from<catalog.firstDate||to>catalog.lastDate){
+    fail(`Tarih aralığı doğrulanmış arşiv içinde olmalı (${fmtDateTr(catalog.firstDate)} – ${fmtDateTr(catalog.lastDate)}).`);
+  }
+  const firstY=+from.slice(0,4), lastY=+to.slice(0,4);
+  for(let y=firstY;y<=lastY;y++){
+    const entry=catalog.byYear.get(y);
+    if(!entry) fail(`Seçilen tarih aralığı henüz yüklenmemiş bir yılı (${y}) içeriyor.`);
+    const segStart=y===firstY?from:y+'-01-01';
+    const segEnd=y===lastY?to:y+'-12-31';
+    if(segStart<entry.first||segEnd>entry.through){
+      fail(`${y} yılı için doğrulanmış kapsam ${fmtDateTr(entry.first)} – ${fmtDateTr(entry.through)} arasındadır.`);
+    }
+  }
+}
+
+export async function readDaily(client,cell,from,to,signal,catalog){
+  validateDates(from,to,catalog);
   const dates=[], values=Object.fromEntries(VARIABLES.map(v=>[v,[]]));
   const first=+from.slice(0,4),last=+to.slice(0,4);
-  for(let year=first;year<=last;year++) {
+  for(let year=first;year<=last;year++){
     signal?.throwIfAborted();
     const metadata=await client.manifest(year,{signal});
     const segmentStart=from>metadata.first?from:metadata.first;
@@ -39,6 +96,7 @@ export async function readDaily(client,cell,from,to,signal) {
   if(dates.length!==(day(to)-day(from))/DAY+1) fail('Günlük veri kapsamı eksik.');
   return {cell,from,to,dates,values};
 }
+
 const finite=arr=>arr.filter(Number.isFinite);
 export function summarize(r){
   const stats={};
@@ -59,6 +117,7 @@ const locale=(v,d=2)=>Number.isFinite(v)?v.toLocaleString('tr-TR',{minimumFracti
 const displayCell=c=>`${locale(c.lat,1)}° K, ${locale(c.lon,1)}° D`;
 const colors={tmin_utc3:'#28798d',tmean_utc3:'#162e40',tmax_utc3:'#a7311d',pr_utc3:'#28798d'};
 const dateLabel=d=>d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(2,4);
+
 function drawPlot(cv,r,rain){
   const W=Math.floor(cv.clientWidth), H=Math.floor(cv.clientHeight);
   if(W<80||H<80) return;
@@ -81,7 +140,6 @@ function drawPlot(cv,r,rain){
     ctx.fillStyle='#4a5f6d';ctx.textAlign='right';ctx.fillText(locale(val,1),l-7,y+4);
   }
   ctx.strokeStyle='#a4b4bc';ctx.strokeRect(l,t,pw,ph);
-  // X axis: index evenly spaced by day; show endpoints and intermediate dates.
   const ticks=Math.min(n,Math.max(2,Math.floor(pw/95)));
   for(let j=0;j<ticks;j++){
     const i=ticks===1?0:Math.round((n-1)*j/(ticks-1));
@@ -95,22 +153,46 @@ function drawPlot(cv,r,rain){
     ctx.strokeStyle=colors[v];ctx.lineWidth=1.35;ctx.beginPath();let prev=false;
     r.values[v].forEach((z,i)=>{if(!Number.isFinite(z)){prev=false;return}if(prev)ctx.lineTo(X(i),Y(z));else ctx.moveTo(X(i),Y(z));prev=true});
     ctx.stroke();
-    // Preserve isolated valid values and one-day requests.
     ctx.fillStyle=colors[v];
     r.values[v].forEach((z,i)=>{if(Number.isFinite(z)&&!Number.isFinite(r.values[v][i-1])&&!Number.isFinite(r.values[v][i+1])){ctx.beginPath();ctx.arc(X(i),Y(z),2.3,0,Math.PI*2);ctx.fill()}});
   }
 }
 
+export function buildPresets(catalog){
+  const latestSpan=catalog.ranges.at(-1);
+  const latestYear=catalog.years.at(-1);
+  const presets=[], seen=new Set();
+  const add=(label,from,to)=>{
+    const k=from+'|'+to;
+    if(!seen.has(k)){seen.add(k);presets.push({label,from,to})}
+  };
+  add(String(latestYear.year),latestYear.first,latestYear.through);
+  if(catalog.years.length>=2){
+    const prev=catalog.years.at(-2);
+    add(String(prev.year),prev.first,prev.through);
+  }
+  if(latestSpan.years.length>=5){
+    const start5=catalog.byYear.get(latestSpan.years.at(-5));
+    add(`${start5.year}–${latestYear.year}`,start5.first,latestYear.through);
+  }
+  if(latestSpan.years.length>=2){
+    const firstY=latestSpan.years[0], lastY=latestSpan.years.at(-1);
+    add(`Tümü (${firstY}–${lastY})`,latestSpan.first,latestSpan.through);
+  }
+  return presets;
+}
+
 function start(){
   const client=createDailyClient(ENDPOINT);
-  let controller=null, token=0, result=null, map=null, marker=null;
+  let catalog=null, controller=null, token=0, result=null, map=null, marker=null;
   const form=$('dailyForm'), output=$('dailyOutput'), empty=$('dailyEmpty'), status=$('dailyStatus');
+  const submitBtn=$('dailySubmit');
   const tell=(txt,error=false)=>{status.textContent=txt;status.classList.toggle('err',error)};
   const clearResult=(msg='Seçilen hücrenin günlük serisi burada gösterilecek.')=>{
     result=null; output.hidden=true; empty.hidden=false;empty.textContent=msg;$('dailyCsv').disabled=true;
   };
   const stop=()=>{++token;controller?.abort();controller=null;$('dailyCancel').disabled=true;$('dailyResults').setAttribute('aria-busy','false')};
-  const reset=()=>{stop();clearResult();tell('Seçim değişti. Seriyi yeniden getirin.')};
+  const reset=()=>{stop();clearResult();if(catalog)tell('Seçim değişti. Seriyi yeniden getirin.')};
   const coords=()=>cellAt($('dailyLat').valueAsNumber,$('dailyLon').valueAsNumber);
   function setCell(c,replaceInput=false){
     if(replaceInput){$('dailyLat').value=c.lat.toFixed(1);$('dailyLon').value=c.lon.toFixed(1)}
@@ -132,19 +214,48 @@ function start(){
       small.textContent=`${s.count}/${r.dates.length} geçerli gün`+(j===3&&s.count&&s.count<r.dates.length?' · kısmi toplam':'');
       div.append(dt,dd,small);metrics.append(div);
     }
+    const tableNote=$('dailyTableNote');
+    const shown=Math.min(r.dates.length,TABLE_PREVIEW_LIMIT);
     const frag=document.createDocumentFragment();
-    r.dates.forEach((d,i)=>{const tr=document.createElement('tr');for(const x of [d,...VARIABLES.map(v=>locale(r.values[v][i]))]){const td=document.createElement('td');td.textContent=x;tr.append(td)}frag.append(tr)});
+    for(let i=0;i<shown;i++){
+      const tr=document.createElement('tr');
+      for(const x of [r.dates[i],...VARIABLES.map(v=>locale(r.values[v][i]))]){const td=document.createElement('td');td.textContent=x;tr.append(td)}
+      frag.append(tr);
+    }
     $('dailyTable').replaceChildren(frag);
+    if(r.dates.length>TABLE_PREVIEW_LIMIT){
+      tableNote.hidden=false;
+      tableNote.textContent=`Tabloda performans için ilk ${TABLE_PREVIEW_LIMIT} gün gösteriliyor (toplam ${r.dates.length.toLocaleString('tr-TR')} gün). Tüm seriyi almak için CSV indirin.`;
+    }else{
+      tableNote.hidden=true;
+      tableNote.textContent='';
+    }
     tell(total===r.dates.length*4?'Tüm günlük değerler okundu.':'Seri okundu; bazı değerler eksik. Eksik değerler sıfır değildir.');
     requestAnimationFrame(rerender);
+  }
+  function applyCatalog(cat){
+    catalog=cat;
+    const fromEl=$('dailyFrom'), toEl=$('dailyTo'), latest=cat.years.at(-1);
+    fromEl.min=cat.firstDate; fromEl.max=cat.lastDate;
+    toEl.min=cat.firstDate; toEl.max=cat.lastDate;
+    fromEl.value=latest.first; toEl.value=latest.through;
+    fromEl.disabled=false; toEl.disabled=false;
+    const presetsEl=$('dailyPresets'); presetsEl.replaceChildren();
+    for(const p of buildPresets(cat)){
+      const b=document.createElement('button');
+      b.type='button'; b.textContent=p.label;
+      b.addEventListener('click',()=>{fromEl.value=p.from;toEl.value=p.to;reset()});
+      presetsEl.append(b);
+    }
+    const spans=cat.ranges.map(s=>`${fmtDateTr(s.first)} – ${fmtDateTr(s.through)}`).join(', ');
+    $('dailyCatalogHint').textContent=`Doğrulanmış arşiv: ${spans} (${cat.totalYears} yıl). Türkiye yerel günü (sabit UTC+3).`;
+    submitBtn.disabled=false;
+    tell('Seriyi getirmek için düğmeye basın.');
   }
   for(const id of ['dailyLat','dailyLon','dailyFrom','dailyTo']) $(id).addEventListener('input',()=>{
     reset();
     if(id==='dailyLat'||id==='dailyLon'){try{setCell(coords())}catch{ $('dailyCell').textContent='Arşiv koordinat sınırları içinde bir hücre seçin.'}}
   });
-  form.querySelectorAll('[data-year]').forEach(b=>b.addEventListener('click',()=>{
-    const y=b.dataset.year; $('dailyFrom').value=(y==='both'?'2024':y)+'-01-01';$('dailyTo').value=(y==='both'?'2025':y)+'-12-31';reset();
-  }));
   $('dailyCancel').addEventListener('click',()=>{stop();clearResult();tell('İstek iptal edildi.')});
   $('dailyCsv').addEventListener('click',()=>{
     if(!result)return;
@@ -154,17 +265,22 @@ function start(){
   });
   form.addEventListener('submit',async e=>{
     e.preventDefault();stop();clearResult();
+    if(!catalog){tell('Arşiv kataloğu henüz hazır değil.',true);return}
     let c,from=$('dailyFrom').value,to=$('dailyTo').value;
-    try{c=coords();validateDates(from,to);setCell(c,true)}catch(err){tell(err.message,true);return}
+    try{c=coords();validateDates(from,to,catalog);setCell(c,true)}catch(err){tell(err.message,true);return}
     const my=++token;controller=new AbortController();const signal=controller.signal;
     $('dailyCancel').disabled=false;$('dailyResults').setAttribute('aria-busy','true');
     tell('Arşivden yalnızca seçilen hücrenin günlük değerleri okunuyor…');
-    try{const r=await readDaily(client,c,from,to,signal);if(my===token) render(r)}
+    try{const r=await readDaily(client,c,from,to,signal,catalog);if(my===token) render(r)}
     catch(err){if(my===token){controller?.abort();clearResult();tell('Veri okunamadı: '+(err.message||'Bağlantı hatası')+'. Tekrar deneyin.',true)}}
     finally{if(my===token){controller=null;$('dailyCancel').disabled=true;$('dailyResults').setAttribute('aria-busy','false')}}
   });
   if(window.ResizeObserver){const observer=new ResizeObserver(rerender);observer.observe($('dailyOutput'))}
   else window.addEventListener('resize',rerender);
+  loadCatalog().then(applyCatalog).catch(err=>{
+    $('dailyCatalogHint').textContent='Arşiv kataloğu yüklenemedi.';
+    tell('Arşiv kataloğu yüklenemedi: '+(err.message||'Bağlantı hatası')+'. Sayfayı yenileyin.',true);
+  });
   // Independent map; coordinate entry and data access work even when the map cannot load.
   async function initMap(){
     if(!window.L) fail('Harita bileşeni açılamadı.');
@@ -177,9 +293,12 @@ function start(){
     map.on('click',e=>{try{const c=cellAt(e.latlng.lat,e.latlng.lng);reset();setCell(c,true)}catch{tell('Tıklanan konum arşiv gridinin dışında.',true)}});
     const resp=await fetch('../../v2/data/geo.json');if(!resp.ok)fail('Harita sınırları açılamadı.');
     const geo=await resp.json(); const rr=L.canvas({padding:.2}),ll=ring=>ring.map(([x,y])=>[y,x]);
-    for(const ring of geo.land)L.polygon(ll(ring),{renderer:rr,color:'#9faeae',weight:.8,fillColor:'#f3f3ec',fillOpacity:1,interactive:false}).addTo(map);
-    for(const ring of geo.lakes)L.polygon(ll(ring),{renderer:rr,stroke:false,fillColor:'#cfe0e6',fillOpacity:1,interactive:false}).addTo(map);
-    for(const ring of geo.provinces)L.polygon(ll(ring),{renderer:rr,color:'#8fa1a9',weight:.7,fill:false,interactive:false}).addTo(map);
+    for(const ring of geo.land)L.polygon(ll(ring),{renderer:rr,color:'#7b919f',weight:.9,fillColor:'#e5e2d9',fillOpacity:1,interactive:false}).addTo(map);
+    if(Array.isArray(geo.tr)){
+      for(const ring of geo.tr)L.polygon(ll(ring),{renderer:rr,color:'#263f50',weight:1.3,fillColor:'#f7f5ee',fillOpacity:1,interactive:false}).addTo(map);
+    }
+    for(const ring of geo.lakes)L.polygon(ll(ring),{renderer:rr,color:'#5b8199',weight:.6,fillColor:'#9ec0d4',fillOpacity:1,interactive:false}).addTo(map);
+    for(const ring of geo.provinces)L.polygon(ll(ring),{renderer:rr,color:'#6d8290',weight:.7,fill:false,interactive:false}).addTo(map);
     marker.bringToFront();
   }
   initMap().catch(()=>{$('dailyMapHint').textContent='Harita sınırları yüklenemedi. Enlem ve boylam yazarak veri okuyabilirsiniz.'});

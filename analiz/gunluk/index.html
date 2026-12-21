@@ -52,24 +52,20 @@
       <fieldset>
         <legend>Tarih aralığı</legend>
         <div class="daily-dates">
-          <div class="field"><label for="dailyFrom">Başlangıç</label><input type="date" id="dailyFrom" min="2024-01-01" max="2025-12-31" value="2025-01-01" required></div>
-          <div class="field"><label for="dailyTo">Bitiş</label><input type="date" id="dailyTo" min="2024-01-01" max="2025-12-31" value="2025-12-31" required></div>
+          <div class="field"><label for="dailyFrom">Başlangıç</label><input type="date" id="dailyFrom" disabled required></div>
+          <div class="field"><label for="dailyTo">Bitiş</label><input type="date" id="dailyTo" disabled required></div>
         </div>
-        <div class="presets" aria-label="Hazır tarih aralıkları">
-          <button type="button" data-year="2024">2024</button>
-          <button type="button" data-year="2025">2025</button>
-          <button type="button" data-year="both">2024–2025</button>
-        </div>
-        <p class="hint">Doğrulanmış pilot arşiv: 1 Ocak 2024 – 31 Aralık 2025. Türkiye yerel günü (sabit UTC+3).</p>
+        <div class="presets" id="dailyPresets" aria-label="Hazır tarih aralıkları"></div>
+        <p class="hint" id="dailyCatalogHint">Doğrulanmış arşiv kataloğu yükleniyor…</p>
       </fieldset>
       <fieldset>
         <legend>Veri</legend>
         <div class="out">
-          <button type="submit" class="btn primary">Seriyi getir</button>
+          <button type="submit" class="btn primary" id="dailySubmit" disabled>Seriyi getir</button>
           <button type="button" class="btn" id="dailyCancel" disabled>İptal</button>
           <button type="button" class="btn" id="dailyCsv" disabled>CSV indir</button>
         </div>
-        <p id="dailyStatus" class="status" role="status" aria-live="polite">Seriyi getirmek için düğmeye basın.</p>
+        <p id="dailyStatus" class="status" role="status" aria-live="polite">Arşiv kataloğu yükleniyor…</p>
       </fieldset>
     </form>
     <div class="daily-main">
@@ -98,6 +94,7 @@
           </section>
           <details class="daily-values">
             <summary>Günlük değerler tablosu</summary>
+            <p class="hint" id="dailyTableNote" hidden></p>
             <div class="daily-table-wrap">
               <table>
                 <caption class="hint">Eksik değerler “—” ile gösterilir, sıfır değildir.</caption>
