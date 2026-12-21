@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kişiye özel analiz | İklimAnaliz</title>
+<meta name="description" content="Alanı, göstergeyi, yılları ve mevsimi siz seçin; ERA5-Land verisinden eğilim, dönem farkı ve anlamlılıkla birlikte hazır bir mini rapor tarayıcınızda hesaplansın.">
+<link rel="canonical" href="https://iklimanaliz.com.tr/analiz/">
+<meta name="theme-color" content="#fcfcfa">
+<link rel="icon" href="../kurumsal/assets/logo-mark.svg" type="image/svg+xml">
+<link rel="preload" href="../kurumsal/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../kurumsal/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../v2/vendor/leaflet.css">
+<link rel="stylesheet" href="css/analiz.css?v=1">
+</head>
+<body>
+<a class="skip" href="#rapor">Rapora geç</a>
+<header class="top">
+  <a class="logo" href="../" aria-label="İklimAnaliz, atlas"><img src="../kurumsal/assets/logo-light.svg" alt="İklimAnaliz" width="190" height="60"></a>
+  <nav aria-label="Ana gezinme">
+    <a href="../">Sıcaklık atlası</a>
+    <a href="./" aria-current="page">Özel analiz</a>
+    <a href="../guncel/">Güncel atlas (2025–2026)</a>
+    <a href="../kurumsal/">Kurumsal analiz</a>
+  </nav>
+</header>
+
+<main id="icerik">
+  <div class="intro">
+    <h1>Kişiye özel analiz</h1>
+    <p class="lede">Bir alan, bir ya da birkaç gösterge ve bir yıl aralığı seçin. Eğilim, dönem farkı ve anlamlılık, 0,1° ERA5-Land hücrelerinden doğrudan tarayıcınızda hesaplanır; çıktı bir sayfalık rapor, CSV ve paylaşılabilir bağlantıdır.</p>
+  </div>
+
+  <div class="layout" id="layout">
+    <div class="col-l">
+      <fieldset id="fsArea">
+        <legend>Alan</legend>
+        <div class="seg" role="group" aria-label="Alan seçme yöntemi" id="areaMode">
+          <button type="button" data-m="il" aria-pressed="true">İl</button>
+          <button type="button" data-m="dd" aria-pressed="false">Dikdörtgen</button>
+          <button type="button" data-m="cg" aria-pressed="false">Çokgen</button>
+          <button type="button" data-m="nk" aria-pressed="false">Yarıçap</button>
+          <button type="button" data-m="tr" aria-pressed="false">Türkiye</button>
+        </div>
+        <div id="pIl">
+          <div class="row"><div class="field" style="flex:1 1 200px"><label for="ilAra">İl ara</label><input type="search" id="ilAra" autocomplete="off" placeholder="örn. İzmir"></div><button type="button" class="btn" id="ilTemiz">Temizle</button></div>
+          <div class="chips" id="ilChips" aria-label="Seçili iller"></div>
+          <div class="list" id="ilList" role="group" aria-label="İller"></div>
+          <p class="hint">Listeden işaretleyin ya da haritada ile tıklayın. Birden fazla il seçilebilir.</p>
+        </div>
+        <div id="pDd" hidden>
+          <p class="hint" style="margin-top:8px">Haritada iki karşı köşeye tıklayın ya da sınırları derece olarak yazın.</p>
+          <div class="row">
+            <div class="field"><label for="ddW">Batı (°D)</label><input type="number" id="ddW" step="0.1" min="25" max="45.5"></div>
+            <div class="field"><label for="ddE">Doğu (°D)</label><input type="number" id="ddE" step="0.1" min="25" max="45.5"></div>
+            <div class="field"><label for="ddS">Güney (°K)</label><input type="number" id="ddS" step="0.1" min="35" max="42.5"></div>
+            <div class="field"><label for="ddN">Kuzey (°K)</label><input type="number" id="ddN" step="0.1" min="35" max="42.5"></div>
+          </div>
+        </div>
+        <div id="pCg" hidden>
+          <p class="hint" style="margin-top:8px">Haritaya tıklayarak köşe ekleyin; ilk köşeye tıklayın ya da “Bitir”e basın. Çokgen çizimi fare veya dokunmatik gerektirir; klavye için dikdörtgen veya yarıçap sekmesini kullanın.</p>
+          <div class="row"><button type="button" class="btn primary" id="cgBitir" disabled>Bitir</button><button type="button" class="btn" id="cgGeri" disabled>Son köşeyi sil</button><button type="button" class="btn" id="cgIptal" disabled>Vazgeç</button></div>
+          <p class="status" id="cgDurum" aria-live="polite"></p>
+        </div>
+        <div id="pNk" hidden>
+          <p class="hint" style="margin-top:8px">Haritaya tıklayarak merkezi seçin ya da koordinatı yazın.</p>
+          <div class="row">
+            <div class="field"><label for="nkLat">Enlem (°K)</label><input type="number" id="nkLat" step="0.01" min="35" max="42.5"></div>
+            <div class="field"><label for="nkLon">Boylam (°D)</label><input type="number" id="nkLon" step="0.01" min="25" max="45.5"></div>
+            <div class="field"><label for="nkKm">Yarıçap (km)</label><input type="number" id="nkKm" step="5" min="5" max="600"></div>
+          </div>
+        </div>
+        <p class="status" id="areaInfo" aria-live="polite"></p>
+      </fieldset>
+
+      <fieldset id="fsInd">
+        <legend>Göstergeler</legend>
+        <div class="field"><label for="indAra">Gösterge ara</label><input type="search" id="indAra" autocomplete="off" placeholder="örn. tropikal, don, yağış"></div>
+        <div class="chips" id="indChips" aria-label="Seçili göstergeler"></div>
+        <div class="list tall" id="indList" role="group" aria-label="Göstergeler"></div>
+        <p class="hint" id="indHint">En çok 4 gösterge seçilebilir.</p>
+      </fieldset>
+
+      <fieldset id="fsPer">
+        <legend>Dönem ve mevsim</legend>
+        <div class="row">
+          <div class="field"><label for="yFrom">İlk yıl</label><input type="number" id="yFrom" min="1950" max="2025" step="1"></div>
+          <div class="field"><label for="yTo">Son yıl</label><input type="number" id="yTo" min="1950" max="2025" step="1"></div>
+        </div>
+        <div class="presets" id="presets" role="group" aria-label="Hazır yıl aralıkları"></div>
+        <p class="status err" id="yErr" role="alert" hidden></p>
+        <div class="field" style="margin-top:12px"><label for="mevsim">Mevsim</label><select id="mevsim"></select></div>
+        <p class="hint" id="mevsimNot"></p>
+        <label class="check" id="y26Lab"><input type="checkbox" id="y26"><span>2026 yıl içini de göster <span class="hint" style="display:block;margin:0" id="y26Not"></span></span></label>
+        <label class="check"><input type="checkbox" id="cmp"><span>İki dönemi karşılaştır</span></label>
+        <div class="row" id="cmpRow">
+          <div class="field"><label for="a0">A başı</label><input type="number" id="a0" min="1950" max="2025"></div>
+          <div class="field"><label for="a1">A sonu</label><input type="number" id="a1" min="1950" max="2025"></div>
+          <div class="field"><label for="b0">B başı</label><input type="number" id="b0" min="1950" max="2025"></div>
+          <div class="field"><label for="b1">B sonu</label><input type="number" id="b1" min="1950" max="2025"></div>
+        </div>
+      </fieldset>
+
+      <fieldset id="fsOut">
+        <legend>Çıktı</legend>
+        <div class="out">
+          <button type="button" class="btn primary" id="btnPrint">Yazdır / PDF</button>
+          <button type="button" class="btn" id="btnCsv">CSV indir</button>
+          <button type="button" class="btn" id="btnLink">Bağlantıyı kopyala</button>
+        </div>
+        <p class="status" id="outStatus" aria-live="polite"></p>
+      </fieldset>
+    </div>
+
+    <div class="col-r">
+      <section id="mapSec" aria-label="Alan seçim haritası">
+        <div class="selmap" id="selmap" role="application"></div>
+        <div class="mapbar"><p class="hint" id="mapHint"></p><button type="button" class="btn" id="btnFit">Seçime yakınlaştır</button></div>
+      </section>
+      <article id="rapor" aria-live="polite" aria-busy="false">
+        <div class="empty">Veri yükleniyor…</div>
+      </article>
+    </div>
+  </div>
+</main>
+<noscript><p style="padding:20px">Bu araç JavaScript gerektirir.</p></noscript>
+<script src="../v2/vendor/leaflet.js"></script>
+<script type="module" src="js/app.js?v=1"></script>
+</body>
+</html>
