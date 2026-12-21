@@ -2,6 +2,10 @@
 // dir: renk yönü, +1 = değer arttıkça daha sıcak, -1 = arttıkça daha soğuk (anomali/eğilim renginde kırmızı hep ısınma yönüdür)
 // ramp: tek yönlü renk skalası: 'warm' sarıdan koyu kırmızıya, 'cold' açık maviden koyu maviye, 'coldrev' ters (düşük = koyu mavi)
 const I = (ad, tanim, birim, dir = 1, ramp = 'warm', uzun = ad) => ({ ad, tanim, birim, dir, ramp, uzun });
+// Yağış göstergeleri: yagis = true; toplam = anomali “normalin yüzdesi” olarak da gösterilebilir; dec/decA: hücre/alan ortalaması ondalık sayısı; tdec: eğim ondalığı.
+// kod: gösterilen ETCCDI kodu; sıcaklıktaki CDD (soğutma derece-günü) ile çakışmaması için kuru dönem anahtarı hem pakette hem atlasta P_CDD.
+// dir: +1 = değer arttıkça daha ıslak, −1 = daha kurak (CDD).
+const P = (ad, tanim, birim, ramp, o = {}) => ({ ad, tanim, birim, dir: o.dir || 1, ramp, uzun: ad, yagis: true, kod: o.kod, toplam: !!o.toplam, dec: o.dec ?? 0, decA: o.decA ?? o.dec ?? 0, tdec: o.tdec ?? 1 });
 
 export const GROUPS = [
   { ad: 'Sıcak uçlar', kodlar: ['TR', 'SU', 'TX30', 'TX35', 'HDWN', 'TXx', 'TNx'] },
@@ -9,6 +13,9 @@ export const GROUPS = [
   { ad: 'Ortalamalar', kodlar: ['TMEAN', 'TXMEAN', 'TNMEAN', 'DTR', 'JJA_TMEAN', 'JJA_TXMEAN', 'JJA_TNMEAN', 'DJF_TMEAN', 'DJF_TXMEAN', 'DJF_TNMEAN'] },
   { ad: 'Persantil indisleri', kodlar: ['TX90p', 'TN90p', 'TX10p', 'TN10p', 'WSDI', 'CSDI'] },
   { ad: 'Derece-günler', kodlar: ['HDD', 'CDD'] },
+  { ad: 'Yağış · toplamlar ve mevsimler', kodlar: ['PRCPTOT', 'PTOT', 'DJF_PTOT', 'MAM_PTOT', 'JJA_PTOT', 'SON_PTOT'], yagis: true },
+  { ad: 'Yağış · gün sayıları', kodlar: ['R1mm', 'R10mm', 'R20mm', 'CWD', 'P_CDD'], yagis: true },
+  { ad: 'Yağış · şiddet ve uçlar', kodlar: ['SDII', 'Rx1day', 'Rx5day', 'R95p', 'R99p', 'R95pTOT'], yagis: true },
   { ad: 'Termal konfor (UTCI), 2025–2026', kodlar: ['h32', 'h38', 'unrelieved_nights', 'dmax_mean', 'run32_max'], termal: true },
 ];
 
@@ -42,6 +49,25 @@ export const INDICES = {
   CSDI: I('Soğuk dönem süresi (CSDI)', 'En az 6 ardışık günün en düşük sıcaklığı 10. persantilin altında kaldığı dönemlerde geçen gün sayısı.', 'gün', -1, 'cold'),
   HDD: I('Isıtma derece-günü', 'Günlük ortalaması 15 °C ve altında olan günler için 18 °C ile günlük ortalama arasındaki farkların toplamı (Eurostat).', '°C gün', -1, 'cold'),
   CDD: I('Soğutma derece-günü', 'Günlük ortalaması 24 °C ve üstünde olan günler için günlük ortalama ile 21 °C arasındaki farkların toplamı (Eurostat).', '°C gün'),
+
+  // ---- Yağış (ERA5-Land tp, Türkiye yerel günü UTC+3, ıslak gün ≥ 1 mm): veri/yagis/
+  PRCPTOT: P('Yıllık yağış toplamı (ıslak günler)', 'Günlük yağışın en az 1 mm olduğu (ıslak) günlerin yağış toplamı (ETCCDI PRCPTOT).', 'mm', 'cold', { toplam: true, dec: 0, tdec: 1 }),
+  PTOT: P('Yıllık toplam yağış (tüm günler)', 'Bütün günlerin yağış toplamı; 1 mm’nin altındaki çise günleri de içerir. ERA5-Land’de çise payı yüksektir, bu yüzden PRCPTOT’tan farklıdır.', 'mm', 'cold', { toplam: true, dec: 0, tdec: 1 }),
+  DJF_PTOT: P('Kış (ARA–ŞUB) yağışı', 'Aralık–Şubat yağış toplamı (Ocak’ın yılına yazılır; 1950 kışı yoktur).', 'mm', 'cold', { toplam: true, dec: 0, tdec: 1 }),
+  MAM_PTOT: P('İlkbahar (MAR–MAY) yağışı', 'Mart–Mayıs yağış toplamı.', 'mm', 'cold', { toplam: true, dec: 0, tdec: 1 }),
+  JJA_PTOT: P('Yaz (HAZ–AĞU) yağışı', 'Haziran–Ağustos yağış toplamı.', 'mm', 'cold', { toplam: true, dec: 0, tdec: 1 }),
+  SON_PTOT: P('Sonbahar (EYL–KAS) yağışı', 'Eylül–Kasım yağış toplamı.', 'mm', 'cold', { toplam: true, dec: 0, tdec: 1 }),
+  R1mm: P('Islak gün sayısı (≥ 1 mm)', 'Günlük yağışın en az 1 mm olduğu gün sayısı.', 'gün', 'green', { dec: 0, decA: 1, tdec: 2 }),
+  R10mm: P('Kuvvetli yağışlı gün (≥ 10 mm)', 'Günlük yağışın en az 10 mm olduğu gün sayısı.', 'gün', 'green', { dec: 0, decA: 1, tdec: 2 }),
+  R20mm: P('Çok kuvvetli yağışlı gün (≥ 20 mm)', 'Günlük yağışın en az 20 mm olduğu gün sayısı.', 'gün', 'green', { dec: 0, decA: 1, tdec: 2 }),
+  CWD: P('En uzun ıslak dönem (CWD)', 'Yıl içindeki en uzun ardışık ıslak gün (≥ 1 mm) serisi. Seri yıl sonunda kesilir.', 'gün', 'green', { dec: 0, decA: 1, tdec: 2 }),
+  P_CDD: P('En uzun kuru dönem (CDD)', 'Yıl içindeki en uzun ardışık kuru gün (< 1 mm) serisi. Seri yıl sonunda kesilir; yılın iki ucundaki kuru günler o yılın serisine ayrı ayrı girer.', 'gün', 'dry', { kod: 'CDD', dir: -1, dec: 0, decA: 1, tdec: 2 }),
+  SDII: P('Yağış şiddeti (SDII)', 'Islak günlerdeki ortalama yağış: PRCPTOT bölü ıslak gün sayısı.', 'mm/gün', 'cold', { dec: 1, decA: 2, tdec: 3 }),
+  Rx1day: P('En yağışlı gün (Rx1day)', 'Yıl içindeki en büyük günlük yağış.', 'mm', 'cold', { dec: 1, tdec: 2 }),
+  Rx5day: P('En yağışlı 5 gün (Rx5day)', 'Yıl içindeki en büyük ardışık 5 günlük yağış toplamı.', 'mm', 'cold', { dec: 1, tdec: 2 }),
+  R95p: P('Çok ıslak günlerin yağışı (R95p)', 'Günlük yağışı, 1961–1990 ıslak gün yağışlarının 95. persantilini aşan günlerin yağış toplamı.', 'mm', 'cold', { toplam: true, dec: 0, tdec: 1 }),
+  R99p: P('Aşırı ıslak günlerin yağışı (R99p)', 'Günlük yağışı, 1961–1990 ıslak gün yağışlarının 99. persantilini aşan günlerin yağış toplamı.', 'mm', 'cold', { toplam: true, dec: 0, tdec: 1 }),
+  R95pTOT: P('Çok ıslak günlerin payı (R95pTOT)', 'R95p’nin PRCPTOT içindeki payı.', '%', 'cold', { dec: 1, decA: 1, tdec: 2 }),
 };
 
 export const MODES = [
