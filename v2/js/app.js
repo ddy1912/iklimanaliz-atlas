@@ -4,7 +4,8 @@ import { RAMPS, sequentialEdges, divergingEdges, classify, decimalsFor } from '.
 import { createMap } from './map.js';
 import { createChart } from './chart.js';
 
-const BASE = '../veri/indisler/';
+const HERE = new URL('../', import.meta.url); // v2/ klasörü; sayfa kökten de yüklenebilir
+const BASE = new URL('../veri/indisler/', HERE).href;
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 1) => v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const sgn = (v, d = 1) => { const r = +v.toFixed(d); return (r > 0 ? '+' : r < 0 ? '−' : '') + fmt(Math.abs(r), d); };
@@ -21,7 +22,7 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
   let meta, cells, provOf, geo, iller;
   try {
     let cb, pb;
-    [meta, cb, pb, geo, iller] = await Promise.all([getJSON(BASE + 'meta.json'), getBuf(BASE + 'cells.bin'), getBuf(BASE + 'province_of_cell.bin'), getJSON('data/geo.json'), getJSON('data/iller.json')]);
+    [meta, cb, pb, geo, iller] = await Promise.all([getJSON(BASE + 'meta.json'), getBuf(BASE + 'cells.bin'), getBuf(BASE + 'province_of_cell.bin'), getJSON(new URL('data/geo.json', HERE).href), getJSON(new URL('data/iller.json', HERE).href)]);
     cells = core.parseCells(cb); provOf = core.parseProvinces(pb, cells.N);
   } catch (e) { console.error(e); $('bildirim').textContent = 'Veri dosyaları açılamadı. Sayfayı yenileyin; sorun sürerse güncel atlasa gidin.'; return; }
   const N = cells.N, Y0 = meta.years.first, Y1 = meta.years.last, NY = meta.years.n;
@@ -86,7 +87,7 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
     .sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name, 'tr'));
   let cur = null; // geçerli katman: {vals, sig, edges, dec, palette}
   const mapApi = createMap($('map'), {
-    geo, cells, labels, reliefUrl: 'assets/relief.webp?v=1',
+    geo, cells, labels, reliefUrl: new URL('assets/relief.webp?v=1', HERE).href,
     tipText: c => {
       const place = cells.mask[c] ? iller[provOf[c]].ad : 'Türkiye dışı';
       return place + ' · ' + latlon(c) + ' · ' + (cur ? valueText(c) : '');
