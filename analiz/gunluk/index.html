@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Günlük iklim serisi | İklimAnaliz</title>
+<meta name="description" content="ERA5-Land 0,1° hücrelerinden günlük minimum, ortalama ve maksimum sıcaklık ile toplam yağış serilerini seçin ve CSV indirin.">
+<link rel="canonical" href="https://iklimanaliz.com.tr/analiz/gunluk/">
+<meta name="theme-color" content="#fcfcfa">
+<link rel="icon" href="../../kurumsal/assets/logo-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../v2/vendor/leaflet.css">
+<link rel="stylesheet" href="../css/analiz.css?v=2">
+<link rel="stylesheet" href="/menu.css">
+<script defer src="/menu.js"></script>
+</head>
+<body>
+<a class="skip" href="#dailyResults">Sonuçlara geç</a>
+<header id="ia-menu">
+  <a href="/" aria-label="İklimAnaliz ana sayfa"><img src="/kurumsal/assets/logo-light.svg" alt="İklimAnaliz" width="190" height="60"></a>
+  <button type="button" hidden aria-controls="ia-links" aria-expanded="false">Menü ☰</button>
+  <nav id="ia-links" aria-label="Ana gezinme">
+    <a href="/">Sıcaklık atlası</a>
+    <a href="/guncel/">Güncel atlas</a>
+    <a href="/nabiz/">İklim nabzı</a>
+    <a href="/guncel/gelecek.html">Projeksiyonlar</a>
+    <a href="/analiz/" aria-current="page">Özel analiz</a>
+    <a href="/kurumsal/">Kurumsal</a>
+    <a href="/kurumsal/#kim">Hakkında</a>
+    <a href="/kurumsal/#iletisim">İletişim</a>
+  </nav>
+</header>
+<main id="icerik">
+  <div class="intro">
+    <h1>Günlük iklim serisi</h1>
+    <p class="lede">Haritadan bir 0,1° hücresi seçin. İstediğiniz tarih aralığına ait günlük sıcaklık ve yağış değerlerini veri arşivinden okuyun.</p>
+  </div>
+  <nav class="analysis-tabs" aria-label="Analiz türü">
+    <a href="../">Yıllık ve mevsimlik</a>
+    <a href="./" aria-current="page">Günlük zaman serisi</a>
+  </nav>
+  <div class="daily-layout">
+    <form id="dailyForm">
+      <fieldset>
+        <legend>Hücre</legend>
+        <div class="row">
+          <div class="field"><label for="dailyLat">Enlem (°K)</label><input id="dailyLat" type="number" min="35.5" max="42.5" step="any" value="39.1" required></div>
+          <div class="field"><label for="dailyLon">Boylam (°D)</label><input id="dailyLon" type="number" min="25" max="45" step="any" value="34.2" required></div>
+        </div>
+        <p class="hint" id="dailyCell">Grid merkezi: 39,1° K, 34,2° D</p>
+        <p class="hint">Koordinatlar en yakın 0,1° grid merkezine yuvarlanır. İstasyon gözlemi değildir.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Tarih aralığı</legend>
+        <div class="daily-dates">
+          <div class="field"><label for="dailyFrom">Başlangıç</label><input type="date" id="dailyFrom" min="2024-01-01" max="2025-12-31" value="2025-01-01" required></div>
+          <div class="field"><label for="dailyTo">Bitiş</label><input type="date" id="dailyTo" min="2024-01-01" max="2025-12-31" value="2025-12-31" required></div>
+        </div>
+        <div class="presets" aria-label="Hazır tarih aralıkları">
+          <button type="button" data-year="2024">2024</button>
+          <button type="button" data-year="2025">2025</button>
+          <button type="button" data-year="both">2024–2025</button>
+        </div>
+        <p class="hint">Doğrulanmış pilot arşiv: 1 Ocak 2024 – 31 Aralık 2025. Türkiye yerel günü (sabit UTC+3).</p>
+      </fieldset>
+      <fieldset>
+        <legend>Veri</legend>
+        <div class="out">
+          <button type="submit" class="btn primary">Seriyi getir</button>
+          <button type="button" class="btn" id="dailyCancel" disabled>İptal</button>
+          <button type="button" class="btn" id="dailyCsv" disabled>CSV indir</button>
+        </div>
+        <p id="dailyStatus" class="status" role="status" aria-live="polite">Seriyi getirmek için düğmeye basın.</p>
+      </fieldset>
+    </form>
+    <div class="daily-main">
+      <section aria-label="Hücre seçim haritası">
+        <div id="dailyMap" class="selmap drawing" role="region" aria-label="Hücre seçim haritası, ayrıca koordinatlar yazılabilir"></div>
+        <p class="hint" id="dailyMapHint">Haritaya tıklayarak hücre seçin veya koordinatları yazın.</p>
+      </section>
+      <section id="dailyResults" tabindex="-1" aria-busy="false" aria-label="Günlük iklim serisi sonuçları">
+        <div id="dailyEmpty" class="empty">Seçilen hücrenin günlük serisi burada gösterilecek.</div>
+        <div id="dailyOutput" hidden>
+          <h2 class="r-title" id="dailyTitle"></h2>
+          <p id="dailyCoverage" class="r-sub"></p>
+          <dl class="daily-metrics" id="dailyMetrics"></dl>
+          <section class="ind">
+            <h3>Günlük sıcaklık (°C)</h3>
+            <ul class="daily-legend">
+              <li><i style="background:#28798d"></i> Minimum</li>
+              <li><i style="background:#162e40"></i> Ortalama</li>
+              <li><i style="background:#a7311d"></i> Maksimum</li>
+            </ul>
+            <canvas class="daily-chart" id="dailyTempChart" role="img" aria-label="Günlük minimum, ortalama ve maksimum sıcaklık. Sayısal değerler aşağıdaki tabloda."></canvas>
+          </section>
+          <section class="ind">
+            <h3>Günlük toplam yağış (mm)</h3>
+            <canvas class="daily-chart daily-rainchart" id="dailyRainChart" role="img" aria-label="Günlük toplam yağış. Sayısal değerler aşağıdaki tabloda."></canvas>
+          </section>
+          <details class="daily-values">
+            <summary>Günlük değerler tablosu</summary>
+            <div class="daily-table-wrap">
+              <table>
+                <caption class="hint">Eksik değerler “—” ile gösterilir, sıfır değildir.</caption>
+                <thead><tr><th scope="col">Tarih</th><th scope="col">Minimum (°C)</th><th scope="col">Ortalama (°C)</th><th scope="col">Maksimum (°C)</th><th scope="col">Yağış (mm)</th></tr></thead>
+                <tbody id="dailyTable"></tbody>
+              </table>
+            </div>
+          </details>
+          <section class="notes">
+            <h2>Veri kaynağı ve yöntem</h2>
+            <p>ERA5-Land saatlik 2 m sıcaklık ve toplam yağış; İklimAnaliz günlük arşivi. Sıcaklık değerleri °C, yağış günlük birikim mm cinsindendir. Gün sınırları sabit UTC+3'e göredir. Nokta bir ölçüm istasyonu değil, 0,1° grid hücresidir. Özetler yalnızca geçerli değerlerden hesaplanır; eksik gün varsa yağış toplamı bir tam dönem toplamı sayılmaz.</p>
+            <p>Kaynak: <a href="https://doi.org/10.24381/cds.e2161bac">ERA5-Land hourly data</a>. CSV dosyasında eksik değer alanları boş bırakılır.</p>
+          </section>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<noscript><p style="padding:20px">Bu araç JavaScript gerektirir.</p></noscript>
+<script src="../../v2/vendor/leaflet.js"></script>
+<script type="module" src="./daily.mjs"></script>
+</body>
+</html>
