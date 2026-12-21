@@ -1,7 +1,7 @@
 {
   "clock": "UTC+3 fixed",
-  "first_date": "2020-01-01",
-  "generated_at": "2026-12-21T15:07:00.308943+00:00",
+  "first_date": "2010-01-01",
+  "generated_at": "2026-12-21T15:30:17.344687+00:00",
   "grid": {
     "lat_start": 42.5,
     "lat_step": -0.1,
@@ -16,9 +16,19 @@
   "prefix": "daily/v1",
   "ranges": [
     {
-      "first": "2020-01-01",
+      "first": "2010-01-01",
       "through": "2025-12-31",
       "years": [
+        2010,
+        2011,
+        2012,
+        2013,
+        2014,
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
         2020,
         2021,
         2022,
@@ -30,7 +40,7 @@
   ],
   "schema": "iklimanaliz.daily.catalog.v1",
   "source": "ERA5-Land daily products",
-  "total_years": 6,
+  "total_years": 16,
   "variables": [
     "pr_utc3",
     "tmax_utc3",
@@ -38,6 +48,146 @@
     "tmin_utc3"
   ],
   "years": [
+    {
+      "days": 365,
+      "final": true,
+      "first": "2010-01-01",
+      "manifest": "daily/v1/2010/manifest.json",
+      "through": "2010-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2010
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "2011-01-01",
+      "manifest": "daily/v1/2011/manifest.json",
+      "through": "2011-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2011
+    },
+    {
+      "days": 366,
+      "final": true,
+      "first": "2012-01-01",
+      "manifest": "daily/v1/2012/manifest.json",
+      "through": "2012-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2012
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "2013-01-01",
+      "manifest": "daily/v1/2013/manifest.json",
+      "through": "2013-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2013
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "2014-01-01",
+      "manifest": "daily/v1/2014/manifest.json",
+      "through": "2014-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2014
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "2015-01-01",
+      "manifest": "daily/v1/2015/manifest.json",
+      "through": "2015-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2015
+    },
+    {
+      "days": 366,
+      "final": true,
+      "first": "2016-01-01",
+      "manifest": "daily/v1/2016/manifest.json",
+      "through": "2016-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2016
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "2017-01-01",
+      "manifest": "daily/v1/2017/manifest.json",
+      "through": "2017-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2017
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "2018-01-01",
+      "manifest": "daily/v1/2018/manifest.json",
+      "through": "2018-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2018
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "2019-01-01",
+      "manifest": "daily/v1/2019/manifest.json",
+      "through": "2019-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2019
+    },
     {
       "days": 366,
       "final": true,
