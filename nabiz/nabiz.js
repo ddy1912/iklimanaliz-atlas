@@ -123,7 +123,10 @@
     var rank = 1 + all.findIndex(function (r) { return r[0] === y; }), n = all.length;
     if (y > D.complete) D.annual[y].an = an;      // bitmemiş yıl: aynı pencereye göre anomali
     D.head = { ytd: ytd, nrm: nrm, an: an, rank: rank, n: n, md1: md1, y: y };
-    $('baslik').textContent = y + ', 1991–2020 normaline göre şimdiye kadar ' + f(an, 2, true) + ' °C ' + (an >= 0 ? 'sıcak' : 'soğuk') + ' seyrediyor';
+    // |fark| < 0,25 °C: yıllar arası oynaklığın (~0,6–0,7 °C) çok altında; "sıcak/soğuk" demek abartı olur
+    $('baslik').textContent = Math.abs(an) < 0.25
+      ? y + ' şimdiye kadar 1991–2020 normaline çok yakın seyrediyor (' + f(an, 2, true) + ' °C)'
+      : y + ', 1991–2020 normaline göre şimdiye kadar ' + f(an, 2, true) + ' °C ' + (an >= 0 ? 'sıcak' : 'soğuk') + ' seyrediyor';
     var win0 = '1 Ocak – ' + t.d + ' ' + MON[t.m - 1] + ' ' + y;
     var rk = rank === 1 ? '1950’den bu yana aynı dönemin <b>en sıcağı</b>' : rank === n ? '1950’den bu yana aynı dönemin <b>en soğuğu</b>' : '1950’den bu yana aynı dönemin <b>' + rank + '. en sıcağı</b>';
     $('altBaslik').innerHTML = win0 + ' ortalaması ' + f(ytd, 2) + ' °C; aynı pencerenin 1991–2020 normali ' + f(nrm, 2) + ' °C. Bu, ' + rk + ' (' + n + ' yıl içinde).';
