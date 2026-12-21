@@ -27,78 +27,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Run overlay verification unit tests
+        run: python -m unittest -v tools/test_apply_overlay.py
       - name: Assemble site with verified R2 daily overlay (non-destructive)
         env:
           OVERLAY_BASE: https://pub-315016241eac4fde98cfd848550adb1b.r2.dev/daily-overlay/v1
         run: |
           python - <<'PY'
-          import hashlib, io, json, os, re, shutil, tarfile
-          from pathlib import Path, PurePosixPath
-          from urllib.error import HTTPError
-          from urllib.request import Request, urlopen
-
-          HOSTS = {"iklimanaliz.com.tr", "atlas.iklimanaliz.com.tr"}
-          YTD_OWNED = re.compile(r"^(meta_cur\.json|[A-Za-z0-9_]+_cur(_normal)?\.bin)$")
-          NABIZ_OWNED = re.compile(r"^nabiz_(\d{4}(-\d{4})?\.csv|clim\.json|meta\.json)$")
-
-          def allowed(rel: str) -> bool:
-              p = PurePosixPath(rel)
-              if p.is_absolute() or ".." in p.parts:
-                  return False
-              s = p.as_posix()
-              if s.startswith("guncel/"):
-                  return len(p.parts) == 2 and bool(p.name)
-              if s.startswith("veri/indisler/guncel/"):
-                  return len(p.parts) == 4 and bool(YTD_OWNED.match(p.name))
-              if s.startswith("veri/nabiz/"):
-                  return len(p.parts) == 3 and bool(NABIZ_OWNED.match(p.name))
-              return False
-
+          import shutil
+          from pathlib import Path
           site = Path("_site")
           if site.exists():
               shutil.rmtree(site)
           shutil.copytree(
               ".",
               site,
-              ignore=shutil.ignore_patterns(".git", ".github", "_site", "tests"),
+              ignore=shutil.ignore_patterns(".git", ".github", "_site", "tests", "tools"),
           )
-          cname = (site / "CNAME").read_text(encoding="utf-8").strip()
-          assert cname in HOSTS, f"Unexpected CNAME: {cname}"
-
-          base = os.environ["OVERLAY_BASE"].rstrip("/")
-          try:
-              req = Request(f"{base}/latest.json", headers={"User-Agent": "iklimanaliz-pages-build/1"})
-              with urlopen(req, timeout=30) as r:
-                  manifest = json.loads(r.read())
-          except HTTPError as e:
-              if e.code == 404:
-                  print("No R2 daily overlay published yet; deploying static main snapshot as-is.")
-                  raise SystemExit(0)
-              raise
-
-          assert manifest.get("schema") == "iklimanaliz.daily.overlay.v1", "Bad overlay schema"
-          bundle_url = f"https://pub-315016241eac4fde98cfd848550adb1b.r2.dev/{manifest['bundle_key']}"
-          with urlopen(Request(bundle_url, headers={"User-Agent": "iklimanaliz-pages-build/1"}), timeout=60) as r:
-              bundle = r.read()
-          assert len(bundle) == manifest["bundle_bytes"], "Overlay size mismatch"
-          assert hashlib.sha256(bundle).hexdigest() == manifest["bundle_sha256"], "Overlay sha256 mismatch"
-
-          expected = {e["path"]: e for e in manifest["files"]}
-          extracted = 0
-          with tarfile.open(fileobj=io.BytesIO(bundle), mode="r:gz") as tf:
-              for m in tf.getmembers():
-                  assert m.isfile() and allowed(m.name) and m.name in expected, f"Rejected member: {m.name}"
-                  data = tf.extractfile(m).read()
-                  desc = expected[m.name]
-                  assert len(data) == desc["bytes"] and hashlib.sha256(data).hexdigest() == desc["sha256"], f"Member mismatch: {m.name}"
-                  dest = (site / m.name).resolve()
-                  assert site.resolve() in dest.parents, f"Escape rejected: {m.name}"
-                  dest.parent.mkdir(parents=True, exist_ok=True)
-                  dest.write_bytes(data)
-                  extracted += 1
-          assert extracted == len(expected), f"Extracted {extracted} != {len(expected)}"
-          print(f"Applied verified R2 daily overlay through {manifest['through']} ({extracted} files).")
           PY
+          python tools/apply_overlay.py --site _site --overlay-base "$OVERLAY_BASE"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
