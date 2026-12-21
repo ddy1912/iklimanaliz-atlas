@@ -1,8 +1,25 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yaz projeksiyonları · İklimAnaliz</title>
-<link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="design.css"></head>
-<body><main>
-<header><div class="brand"><svg aria-hidden="true" width="39" height="32" viewBox="0 0 39 32" fill="none" stroke="currentColor" stroke-width="2.2"><path id="w" d="M1 10 Q9 0 19 7 T38 4"/><use href="#w" y="6"/><use href="#w" y="12"/><use href="#w" y="18"/></svg>İklimAnaliz</div><nav><a href="index.html">Sıcaklık atlası</a><a href="gelecek.html" aria-current="page">Projeksiyonlar</a><a href="#method">Yöntem</a><a href="CMIP6-grid.csv" id="download" download>CSV ↓</a></nav></header>
+<link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="design.css"><link rel="stylesheet" href="/menu.css">
+<script defer src="/menu.js"></script>
+</head>
+<body>
+<header id="ia-menu">
+  <a href="/" aria-label="İklimAnaliz ana sayfa"><img src="/kurumsal/assets/logo-light.svg" alt="İklimAnaliz" width="190" height="60"></a>
+  <button type="button" hidden aria-controls="ia-links" aria-expanded="false">Menü ☰</button>
+  <nav id="ia-links" aria-label="Ana gezinme">
+    <a href="/">Sıcaklık atlası</a>
+    <a href="/guncel/">Güncel atlas</a>
+    <a href="/nabiz/">İklim nabzı</a>
+    <a href="/guncel/gelecek.html" aria-current="page">Projeksiyonlar</a>
+    <a href="/analiz/">Özel analiz</a>
+    <a href="/kurumsal/">Kurumsal</a>
+    <a href="/kurumsal/#kim">Hakkında</a>
+    <a href="/kurumsal/#iletisim">İletişim</a>
+  </nav>
+</header>
+<main>
+<div class="ia-tools"><a href="#method">Yöntem</a><a href="CMIP6-grid.csv" id="download" download>CSV ↓</a></div>
 <div class="head"><h1>Yaz sıcaklığı <span>Türkiye</span></h1><p>1995–2014 ortalamasına göre haziran–ağustos sıcaklık değişimi · CMIP6</p></div>
 <section class="filters"><label>Katman<select id="model"><option value="median">5 model · Medyan</option><option value="spread">5 model · En yüksek − en düşük</option></select></label>
 <label>Senaryo<select id="ssp"><option>SSP1-2.6</option><option selected>SSP2-4.5</option><option>SSP3-7.0</option><option>SSP5-8.5</option></select></label>
