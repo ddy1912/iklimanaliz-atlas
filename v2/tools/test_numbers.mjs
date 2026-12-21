@@ -123,5 +123,48 @@ check('İzmir hücresi → İzmir', iller[prov[iz]].ad === 'İzmir', iller[prov[
     check('termal: yanlış boyutta dosya reddedilir', thrown);
   } else console.log('ATLANDI termal dosyalar (veri/termal/ yok)');
 }
+// 7) yağış paketi (veri/yagis/): üretici sağlık denetimleri (SANITY.md) ve tarayıcı hesabı
+{
+  const yroot = path.resolve(root, '../yagis');
+  if (existsSync(path.join(yroot, 'meta.json'))) {
+    const ym = JSON.parse(readFileSync(path.join(yroot, 'meta.json'), 'utf8'));
+    const ry = f => { const b = readFileSync(path.join(yroot, f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+    const loadY = code => core.parseIndex(ym.indices[code], ym, { data: ry(code + '.bin'), normal: ry(code + '_normal.bin'), trend: ry(code + '_trend.bin') }, cells.N);
+    check('yağış: cells.bin sıcaklık paketiyle aynı hücre sırası', Buffer.compare(Buffer.from(ry('cells.bin')), Buffer.from(rd('cells.bin'))) === 0);
+    check('yağış: 17 gösterge, CDD anahtarı P_CDD (sıcaklıktaki CDD ile çakışmaz), yıllar 1950–2025', Object.keys(ym.indices).length === 17 && !!ym.indices.P_CDD && ym.indices.P_CDD.etccdi_code === 'CDD' && ym.years.first === 1950 && ym.years.n === 76);
+    const PR = loadY('PRCPTOT'), yy = 2025 - ym.years.first;
+    const cities = [['Rize (41,0 K 40,5 D)', 40.5, 41.0, 2194], ['İzmir (38,4 K 27,2 D)', 27.2, 38.4, 819], ['Konya (37,9 K 32,5 D)', 32.5, 37.9, 343], ['Kırşehir (39,1 K 34,2 D)', 34.2, 39.1, 381]];
+    for (const [nm, lo, la, v] of cities) { const c = core.cellAt(cells, lo, la); check(`yağış ${nm} 1991–2020 PRCPTOT ≈ ${v} mm`, Math.abs(core.normalAt(PR, c) - v) < 1, core.normalAt(PR, c).toFixed(1)); }
+    const rz = core.normalAt(PR, core.cellAt(cells, 40.5, 41.0)), kn = core.normalAt(PR, core.cellAt(cells, 32.5, 37.9));
+    check('yağış: Rize ≫ diğerleri, Konya en kurak', rz > 2 * core.normalAt(PR, iz) && kn < core.normalAt(PR, iz) && kn < core.normalAt(PR, kr), `${rz.toFixed(0)} / ${kn.toFixed(0)}`);
+    // 2025 doğrudan hesap (P_daily_2025.nc, düz döngü) ile aynı değerler
+    const D25 = [[iz, 654.13, 61.40, 97], [kr, 316.41, 17.28, 51], [core.cellAt(cells, 40.5, 41.0), 1711.46, 43.68, 14]];
+    const RX = loadY('Rx1day'), CD = loadY('P_CDD');
+    for (const [c, prc, rx, cdd] of D25) check(`yağış hücre ${c} 2025: PRCPTOT ${prc}, Rx1day ${rx}, CDD ${cdd} (doğrudan hesap)`, Math.abs(core.valueAt(PR, yy, c) - prc) <= 0.26 && Math.abs(core.valueAt(RX, yy, c) - rx) <= 0.06 && core.valueAt(CD, yy, c) === cdd, `${core.valueAt(PR, yy, c)} / ${core.valueAt(RX, yy, c)} / ${core.valueAt(CD, yy, c)}`);
+    // Türkiye ortalaması PRCPTOT
+    const sr = core.areaSeries(PR, cells, list), nr = core.areaNormal(PR, cells, list);
+    check('yağış: Türkiye ort. PRCPTOT normali ≈ 672 mm (makul aralık 550–700)', Math.abs(nr - 672.4) < 1 && nr > 550 && nr < 700, nr.toFixed(1));
+    const ty = core.yearsOf(PR), s1 = core.senMK(ty.filter(y => y >= 1981), Array.from(sr).filter((_, i) => ty[i] >= 1981)), s0 = core.senMK(ty, Array.from(sr));
+    check('yağış: Türkiye ort. PRCPTOT Sen eğimi 1950–2025 ≈ −2,67, 1981–2025 ≈ −7,77 mm/10 yıl (anlamlı değil)', Math.abs(s0.slope * 10 + 2.67) < 0.15 && Math.abs(s1.slope * 10 + 7.77) < 0.15 && s0.p > 0.1 && s1.p > 0.1, `${(s0.slope * 10).toFixed(2)} (p=${s0.p.toFixed(3)}) / ${(s1.slope * 10).toFixed(2)} (p=${s1.p.toFixed(3)})`);
+    const frac = (ix, per) => { let n = 0, t = 0; for (const c of list) { const f = ix.trend[per].fdr[c]; if (f !== 255) t++; if (f === 1) n++; } return [n, t]; };
+    const f1 = frac(PR, '1950-2025'), f2 = frac(PR, '1981-2025'), f3 = frac(RX, '1950-2025'), f4 = frac(RX, '1981-2025');
+    check('yağış: FDR anlamlı hücre sayıları PRCPTOT 187 / 2, Rx1day 201 / 194 (7958 hücre)', f1[0] === 187 && f2[0] === 2 && f3[0] === 201 && f4[0] === 194 && f1[1] === 7958, [f1, f2, f3, f4].map(x => x[0]).join(' / '));
+    // tarayıcıdaki Hamed–Rao ile dosyadaki p
+    for (const [code, per] of [['PRCPTOT', '1981-2025'], ['Rx1day', '1950-2025'], ['P_CDD', '1981-2025']]) {
+      const ix = loadY(code), t = ix.trend[per], [a, b] = per.split('-').map(Number), yrs = core.yearsOf(ix), dpA = [], dsA = [];
+      for (let k = 0; k < list.length; k += 11) {
+        const c = list[k]; if (t.p[c] === 255) continue;
+        const sc = core.cellSeries(ix, c), xs = [], ts = []; yrs.forEach((y, i) => { if (y >= a && y <= b) { ts.push(y); xs.push(sc[i]); } });
+        const r = core.senMK(ts, xs); if (!r) continue; dpA.push(Math.abs(r.p - t.p[c] / 254)); dsA.push(Math.abs(r.slope * 10 - core.slopeAt(ix, per, c)));
+      }
+      const q = (arr, f) => arr.sort((x, y) => x - y)[Math.floor(f * (arr.length - 1))];
+      // dosyadaki p, nicemlenmemiş (float32) seriden; tarayıcı nicemli tamsayı seriden hesaplar (PRCPTOT 0,5 mm, Rx1day 0,1 mm): bağlar ve sıralar değişir, uçlarda p farkı büyüyebilir
+      check(`yağış ${code} ${per}: tarayıcı p ≈ dosya p (medyan fark < 0,006, %95 < 0,03), eğim farkı küçük`, q(dpA, .5) < 0.006 && q(dpA, .95) < 0.03 && q(dsA, .99) < 0.5, `p medyan ${q(dpA, .5).toFixed(4)}, %95 ${q(dpA, .95).toFixed(4)}, %99 ${q(dpA, .99).toFixed(4)}; eğim %99 ${q(dsA, .99).toFixed(4)}`);
+    }
+    // normalin yüzdesi: 100·(yıl − normal)/normal
+    const c0 = core.cellAt(cells, 32.5, 37.9), pctv = (core.valueAt(PR, yy, c0) - core.normalAt(PR, c0)) / core.normalAt(PR, c0) * 100;
+    check('yağış: Konya 2025 PRCPTOT normalin yüzdesi (−100…+100 aralığında)', pctv > -100 && pctv < 100, pctv.toFixed(1) + ' %');
+  } else console.log('ATLANDI yağış paketi (veri/yagis/ yok)');
+}
 console.log(fail ? `\n${fail} kontrol başarısız` : '\nTüm kontroller geçti');
 process.exit(fail ? 1 : 0);

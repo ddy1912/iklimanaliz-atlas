@@ -1,18 +1,20 @@
-import * as core from './core.js?v=4';
-import { INDICES, GROUPS, MODES, THERMAL, THERMAL_STRESS } from './indices.js?v=4';
-import { RAMPS, sequentialEdges, divergingEdges, classify, decimalsFor } from './colors.js?v=4';
-import { createMap } from './map.js?v=4';
-import { createChart, createMonthChart } from './chart.js?v=4';
+import * as core from './core.js?v=5';
+import { INDICES, GROUPS, MODES, THERMAL, THERMAL_STRESS } from './indices.js?v=5';
+import { RAMPS, sequentialEdges, divergingEdges, classify, decimalsFor } from './colors.js?v=5';
+import { createMap } from './map.js?v=5';
+import { createChart, createMonthChart } from './chart.js?v=5';
 
 const HERE = new URL('../', import.meta.url); // v2/ klasörü; sayfa kökten de yüklenebilir
 const BASE = new URL('../veri/indisler/', HERE).href;
 const TBASE = new URL('../veri/termal/', HERE).href;
+const PBASE = new URL('../veri/yagis/', HERE).href;
+const PCT_MIN = 10; // normalin yüzdesi: normali bu değerin (mm) altında olan hücreler boş bırakılır
 const $ = id => document.getElementById(id);
 const fmt = (v, d = 1) => v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const sgn = (v, d = 1) => { const r = +v.toFixed(d); return (r > 0 ? '+' : r < 0 ? '−' : '') + fmt(Math.abs(r), d); };
 const fmtP = p => (p < 0.001 ? 'p < 0,001' : 'p = ' + fmt(p, p < 0.01 ? 4 : 3));
 const slug = s => s.replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase().replace(/[âî]/g, m => (m === 'â' ? 'a' : 'i')).replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u');
-const UNIT_ASCII = { 'saat': 'saat', 'gece': 'gece', 'gün': 'gun', '°C': 'C', '% gün': 'yuzde', '°C gün': 'C_gun' };
+const UNIT_ASCII = { 'saat': 'saat', 'gece': 'gece', 'gün': 'gun', '°C': 'C', '% gün': 'yuzde', '°C gün': 'C_gun', 'mm': 'mm', 'mm/gün': 'mm_gun', '%': 'yuzde' };
 const PRIORITY = ['İstanbul', 'Ankara', 'İzmir', 'Diyarbakır', 'Samsun', 'Antalya', 'Erzurum', 'Van', 'Adana', 'Trabzon', 'Kırşehir', 'Bursa', 'Şanlıurfa', 'Muğla', 'Mersin', 'Konya', 'Sivas', 'Kayseri', 'Edirne', 'Eskişehir', 'Malatya', 'Kars', 'Gaziantep', 'Çanakkale'];
 const PERIODS = ['1950-2025', '1981-2025'];
 const AY = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
@@ -32,6 +34,11 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
   } catch (e) { console.error(e); $('bildirim').textContent = 'Veri dosyaları açılamadı. Sayfayı yenileyin; sorun sürerse güncel atlasa gidin.'; return; }
   let tmeta = null;
   try { tmeta = await getJSON(TBASE + 'meta.json'); } catch (e) { console.warn('termal meta yok', e); }
+  let pmeta = null; // yağış paketi (veri/yagis/): yoksa ya da uyumsuzsa yağış göstergeleri gizlenir
+  try { pmeta = await getJSON(PBASE + 'meta.json'); if (pmeta.ncells !== cells.N || pmeta.years.n !== meta.years.n || pmeta.years.first !== meta.years.first) { console.warn('yağış paketi uyumsuz'); pmeta = null; } } catch (e) { console.warn('yağış meta yok', e); }
+  const kodu = k => (INDICES[k].kod || k); // gösterilen ETCCDI kodu (P_CDD → CDD)
+  const metaOf = k => (INDICES[k] && INDICES[k].yagis ? pmeta && pmeta.indices[k] : meta.indices[k]);
+  const rootOf = k => (INDICES[k].yagis ? pmeta : meta);
   const N = cells.N, Y0 = meta.years.first, Y1 = meta.years.last, NY = meta.years.n;
   // ---- güncel yıl (yıl içi, kesin değil): günlük işlem hattı veri/indisler/guncel/ altına yazar; yoksa atlas 1950–2025 çalışır
   let mcur = null;
@@ -50,7 +57,8 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
   // ---- durum + adres ----
   const q = new URLSearchParams(location.search);
   const st = {
-    g: THERMAL[q.get('g')] || (INDICES[q.get('g')] && meta.indices[q.get('g')]) ? q.get('g') : 'TMEAN',
+    g: (THERMAL[q.get('g')] || (INDICES[q.get('g')] && metaOf(q.get('g')))) ? q.get('g') : 'TMEAN',
+    pc: q.get('pc') === '1',
     tp: 'ay', tl: 6, ty: 2025,
     m: MODES.some(m => m.id === q.get('m')) ? q.get('m') : 'anomali',
     y: Math.max(Y0, Math.min(YMAX, +q.get('y') || Y1)),
@@ -66,6 +74,11 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
   else if (q.get('h') != null && +q.get('h') >= 0 && +q.get('h') < N) st.cell = +q.get('h');
   else st.cell = core.cellAt(cells, 32.9, 39.9); // Ankara
   const isTh = () => !!THERMAL[st.g];
+  const isP = () => !!INDICES[st.g].yagis;
+  const pcOn = () => st.pc && st.m === 'anomali' && isP() && INDICES[st.g].toplam;
+  const yMaxNow = () => (isP() ? Y1 : YMAX);
+  const tdecN = () => (isP() ? INDICES[st.g].tdec : 2);
+  const pctTxt = (v, n) => (isP() && INDICES[st.g].toplam && n >= PCT_MIN && Number.isFinite(v) ? ' · normale oranı %' + fmt(v / n * 100, 0) : '');
   const thMY = L => ({ y: core.TH_Y0 + Math.floor(L / 12), m: L % 12 + 1 });
   const thPer = () => (st.tp === 'ay' ? { k: 'ay', ...thMY(st.tl) } : { k: st.tp, y: st.ty });
   const thThrough = (tmeta && tmeta.data_through_local_date) || '2026-12-14';
@@ -81,6 +94,7 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
     if (isTh()) { normTh(); p.set('t', st.tp === 'ay' ? thPer().y + '-' + String(thPer().m).padStart(2, '0') : st.ty + '-' + st.tp); }
     else p.set('m', st.m);
     if (isTh()) { /* mod yok */ } else if (st.m === 'yil' || st.m === 'anomali') p.set('y', st.y);
+    if (pcOn()) p.set('pc', 1);
     if (st.m === 'egilim') p.set('d', st.d);
     if (st.m === 'fark') { p.set('a', st.a); p.set('b', st.b); }
     if (st.nb) p.set('nb', 1);
@@ -98,9 +112,9 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
   };
   const getIndex = code => {
     if (!cache.has(code)) {
-      const e = meta.indices[code];
-      cache.set(code, Promise.all([getBuf(BASE + e.file), getBuf(BASE + e.normal_file), getBuf(BASE + e.trend_file), getCur(code)])
-        .then(([data, normal, trend, cu]) => { const ix = core.parseIndex(e, meta, { data, normal, trend }, N); ix.cur = cu; return ix; })
+      const e = metaOf(code), B = INDICES[code].yagis ? PBASE : BASE;
+      cache.set(code, Promise.all([getBuf(B + e.file), getBuf(B + e.normal_file), getBuf(B + e.trend_file), getCur(code)])
+        .then(([data, normal, trend, cu]) => { const ix = core.parseIndex(e, rootOf(code), { data, normal, trend }, N); ix.cur = cu; return ix; })
         .catch(err => { cache.delete(code); throw err; }));
     }
     return cache.get(code);
@@ -110,8 +124,8 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
   const selG = $('gosterge');
   for (const g of GROUPS) {
     const og = document.createElement('optgroup'); og.label = g.ad;
-    for (const k of g.kodlar) { if (!meta.indices[k] && !THERMAL[k]) continue; const o = new Option(INDICES[k].ad + (THERMAL[k] ? '' : ' (' + k.replace('_', ' ') + ')') + ' · ' + INDICES[k].birim, k); og.append(o); }
-    selG.append(og);
+    for (const k of g.kodlar) { if (!metaOf(k) && !THERMAL[k]) continue; const o = new Option(INDICES[k].ad + (THERMAL[k] ? '' : ' (' + kodu(k).replace('_', ' ') + ')') + ' · ' + INDICES[k].birim, k); og.append(o); }
+    if (og.children.length) selG.append(og);
   }
   selG.value = st.g;
   $('termAy').max = 23;
@@ -127,7 +141,7 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
     $('curBilgi').hidden = isTh();
     $('curBilgi').innerHTML = `<b>${YC}</b> yılın <b>${curSpan}</b> dönemini kapsar${mcur.partial ? ' ve her gün güncellenir; yıl bitmediği için kesin değildir' : ''}. Yıl ve Anomali görünümlerinin son basamağıdır; anomali, 1991–2020’nin <b>aynı takvim penceresindeki</b> ortalamasına göredir. Normal, eğilim ve dönem farkı yalnızca 1950–2025 verisinden hesaplanır.`;
   }
-  const isCur = y => mcur != null && y === YC;
+  const isCur = y => mcur != null && y === YC && !isP();
   const yearName = y => isCur(y) ? curShort : String(y);
 
   // ---- harita ----
@@ -148,6 +162,7 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
     const v = cur.vals[c], ind = INDICES[st.g]; if (v !== v) return 'veri yok';
     if (isTh()) return fmt(v, cur.dec) + ' ' + ind.birim;
     if (st.m === 'egilim') return sgn(v, cur.dec) + ' ' + ind.birim + ' / 10 yıl' + (cur.sig[c] === 1 ? '' : ' (anlamlı değil)');
+    if (st.m === 'anomali' && pcOn()) return sgn(v, cur.dec) + ' % (normale göre)';
     if (st.m === 'anomali' || st.m === 'fark') return sgn(v, cur.dec) + ' ' + ind.birim;
     return fmt(v, cur.dec) + ' ' + ind.birim;
   }
@@ -161,7 +176,7 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
       for (let c = 0; c < N; c++) v[c] = cu ? (st.m === 'yil' ? core.curValueAt(cu, c) : core.curValueAt(cu, c) - core.curNormalAt(cu, c)) : NaN;
     }
     else if (st.m === 'yil') for (let c = 0; c < N; c++) v[c] = core.valueAt(ix, y, c);
-    else if (st.m === 'anomali') for (let c = 0; c < N; c++) v[c] = core.valueAt(ix, y, c) - core.normalAt(ix, c);
+    else if (st.m === 'anomali') for (let c = 0; c < N; c++) { const n = core.normalAt(ix, c), x = core.valueAt(ix, y, c); v[c] = pcOn() ? (n >= PCT_MIN ? (x - n) / n * 100 : NaN) : x - n; }
     else if (st.m === 'normal') for (let c = 0; c < N; c++) v[c] = core.normalAt(ix, c);
     else if (st.m === 'egilim') { const t = ix.trend[st.d]; sig = t.fdr; for (let c = 0; c < N; c++) v[c] = core.slopeAt(ix, st.d, c); }
     else for (let c = 0; c < N; c++) v[c] = core.windowMean(ix, c, st.b, st.b + 29) - core.windowMean(ix, c, st.a, st.a + 29);
@@ -171,12 +186,12 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
     const out = [];
     const add = f => { for (const c of maskList) { const x = f(c); if (x === x) out.push(x); } };
     if (st.m === 'yil') for (let y = 0; y < NY; y += 3) add(c => core.valueAt(ix, y, c));
-    else if (st.m === 'anomali') for (let y = 0; y < NY; y += 3) add(c => core.valueAt(ix, y, c) - core.normalAt(ix, c));
+    else if (st.m === 'anomali') for (let y = 0; y < NY; y += 3) add(c => { const n = core.normalAt(ix, c), x = core.valueAt(ix, y, c); return pcOn() ? (n >= PCT_MIN ? (x - n) / n * 100 : NaN) : x - n; });
     return out;
   }
   function layerFor(ix) {
     const { v, sig } = field(ix), ind = INDICES[st.g], diverging = st.m === 'anomali' || st.m === 'egilim' || st.m === 'fark';
-    const key = [st.g, st.m, st.d, st.a, st.b].join('|');
+    const key = [st.g, st.m, st.d, st.a, st.b, pcOn()].join('|');
     let edges = edgeCache.get(key);
     if (!edges) {
       let vals = pooled(ix); if (!vals.length) { vals = []; for (const c of maskList) if (v[c] === v[c]) vals.push(v[c]); }
@@ -185,21 +200,22 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
     }
     const dec = decimalsFor(edges), cls = new Uint8Array(N); classify(v, edges, cls);
     let pal;
-    if (diverging) { pal = [...RAMPS.div]; if (ind.dir < 0) pal.reverse(); }
+    if (diverging) { pal = [...(isP() ? RAMPS.divP : RAMPS.div)]; if (ind.dir < 0) pal.reverse(); }
     else { const r = RAMPS[ind.ramp], k = edges.length + 1; pal = Array.from({ length: k }, (_, i) => r[Math.round(i * (r.length - 1) / Math.max(1, k - 1))]); }
     return { vals: v, sig, cls, edges, dec, palette: pal, diverging };
   }
 
   // ---- yazılar ----
   const modeTitle = () => {
-    const ind = INDICES[st.g], u = ind.birim;
+    const ind = INDICES[st.g], u = ind.birim, yon = isP() ? 'Mavi-yeşil normalden ıslak, kahverengi normalden kurak yöndür.' : 'Kırmızı her zaman ısınma yönüdür.';
     if (isTh()) { const per = thPer(); return [ind.ad + ', ' + thName(per), u + ' · ' + ind.tanim + (thPart(per) ? ' Dönem ' + thPartTxt + '; yalnızca eldeki günleri sayar.' : '')]; }
     switch (st.m) {
       case 'yil': return isCur(st.y) ? [ind.ad + ', ' + curShort, u + ' · yıl başından bugüne değer; kesin değil, yıllık değerlerle doğrudan karşılaştırılamaz'] : [ind.ad + ', ' + st.y, u + ' · yıllık değer'];
-      case 'anomali': return isCur(st.y) ? [ind.ad + ', ' + curShort + ' anomalisi', u + ' · 1991–2020’nin aynı takvim penceresindeki ortalamasından fark. Kırmızı her zaman ısınma yönüdür.'] : [ind.ad + ', ' + st.y + ' anomalisi', u + ' · 1991–2020 normalinden fark. Kırmızı her zaman ısınma yönüdür.'];
+      case 'anomali': if (pcOn()) return [ind.ad + ', ' + st.y + ' anomalisi (normalin yüzdesi)', '% · (yıl − normal) / normal · 1991–2020 normali ' + PCT_MIN + ' mm’nin altındaki hücreler boş. ' + yon];
+        return isCur(st.y) ? [ind.ad + ', ' + curShort + ' anomalisi', u + ' · 1991–2020’nin aynı takvim penceresindeki ortalamasından fark. Kırmızı her zaman ısınma yönüdür.'] : [ind.ad + ', ' + st.y + ' anomalisi', u + ' · 1991–2020 normalinden fark. ' + yon];
       case 'normal': return [ind.ad + ', 1991–2020 normali', u + ' · otuz yıllık ortalama'];
       case 'egilim': return [ind.ad + ', eğilim ' + st.d.replace('-', '–'), u + ' / 10 yıl · Sen eğimi. Soluk ve noktalı hücrelerde eğilim anlamlı değil (FDR).'];
-      default: return [ind.ad + ', ' + st.b + '–' + (st.b + 29) + ' eksi ' + st.a + '–' + (st.a + 29), u + ' · iki otuz yıllık ortalamanın farkı. Kırmızı her zaman ısınma yönüdür.'];
+      default: return [ind.ad + ', ' + st.b + '–' + (st.b + 29) + ' eksi ' + st.a + '–' + (st.a + 29), u + ' · iki otuz yıllık ortalamanın farkı. ' + yon];
     }
   };
   function renderLegend() {
@@ -258,7 +274,7 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
     return out;
   }
   function trendHTML(tr, ind, areaMode) {
-    const dec = ind.birim === 'gün' || ind.birim === '°C gün' ? 2 : 2, u = ind.birim + ' / 10 yıl';
+    const dec = tdecN(), u = ind.birim + ' / 10 yıl';
     return tr.map(t => {
       if (t.none) return `<p><b>${t.per.replace('-', '–')}</b> Eğilim hesaplanamadı (yeterli veri yok).</p>`;
       const dir = t.slope10 > 0 ? 'artış' : 'azalış'; let w;
@@ -277,14 +293,14 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
     const yHi = years[Array.from(series).indexOf(hi)], yLo = years[Array.from(series).indexOf(lo)];
     const sel = (st.m === 'yil' || st.m === 'anomali') ? st.y : null;
     const extra = cur ? { year: YC, value: cur.value, normal: cur.normal, label: curShort } : null;
-    const aria = `${ind.ad}, ${Y0}–${Y1} yıllık seri. En düşük ${fmt(lo, dec)} ${ind.birim} (${yLo}), en yüksek ${fmt(hi, dec)} ${ind.birim} (${yHi}).` + tr.filter(t => !t.none).map(t => ` ${t.per.replace('-', '–')} eğilimi ${sgn(t.slope10, 2)} ${ind.birim} / 10 yıl.`).join('') + (extra && Number.isFinite(extra.value) ? ` Son çubuk ${curShort}: ${fmt(extra.value, dec)} ${ind.birim}.` : '');
+    const aria = `${ind.ad}, ${Y0}–${Y1} yıllık seri. En düşük ${fmt(lo, dec)} ${ind.birim} (${yLo}), en yüksek ${fmt(hi, dec)} ${ind.birim} (${yHi}).` + tr.filter(t => !t.none).map(t => ` ${t.per.replace('-', '–')} eğilimi ${sgn(t.slope10, tdecN())} ${ind.birim} / 10 yıl.`).join('') + (extra && Number.isFinite(extra.value) ? ` Son çubuk ${curShort}: ${fmt(extra.value, dec)} ${ind.birim}.` : '');
     return {
-      zeroFloor: ind.birim !== '°C', years, values: series, extra, normal, run: core.runningMean(series, 10), dir: ind.dir, dec, sel, aria,
+      colors: isP() ? { up: '#35978f', down: '#a6611a' } : null, zeroFloor: ind.birim !== '°C', years, values: series, extra, normal, run: core.runningMean(series, 10), dir: ind.dir, dec, sel, aria,
       trends: tr.filter(t => !t.none).map((t, i) => ({ from: t.from, to: t.to, slope: t.slope, intercept: t.intercept, dash: i ? '' : '7 4' })),
       idle: sel != null ? '' : 'Grafikte bir yılın üzerine gelin.', stats: { lo, hi, yLo, yHi },
     };
   }
-  const decFor = (ind, areaMode) => ind.birim === '°C gün' ? 0 : ind.birim === 'gün' ? (areaMode ? 1 : 0) : 1;
+  const decFor = (ind, areaMode) => ind.yagis ? (areaMode ? ind.decA : ind.dec) : ind.birim === '°C gün' ? 0 : ind.birim === 'gün' ? (areaMode ? 1 : 0) : 1;
 
   function renderPanel(ix) {
     const ind = INDICES[st.g], m = model();
@@ -308,7 +324,7 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
     const { lo, hi, yLo, yHi } = md.stats;
     $('anahtar').innerHTML = row('Normal 1991–2020', Number.isFinite(normal) ? fmt(normal, dec) + ' ' + ind.birim : 'yok')
       + (cs ? row(curShort, Number.isFinite(vSel) ? fmt(vSel, dec) + ' ' + ind.birim + (Number.isFinite(nSel) ? `<small>aynı dönemin normali ${fmt(nSel, dec)}; fark ${sgn(vSel - nSel, dec)}</small>` : '') : 'veri yok')
-        : row(st.y + ' değeri', Number.isFinite(vSel) ? fmt(vSel, dec) + ' ' + ind.birim + (Number.isFinite(nSel) ? `<small>normalden ${sgn(vSel - nSel, dec)}</small>` : '') : 'veri yok'))
+        : row(st.y + ' değeri', Number.isFinite(vSel) ? fmt(vSel, dec) + ' ' + ind.birim + (Number.isFinite(nSel) ? `<small>normalden ${sgn(vSel - nSel, dec)}${pctTxt(vSel, nSel)}</small>` : '') : 'veri yok'))
       + row('En yüksek', fmt(hi, dec) + ' ' + ind.birim + `<small>${yHi}${mcur ? ' · 1950–2025' : ''}</small>`) + row('En düşük', fmt(lo, dec) + ' ' + ind.birim + `<small>${yLo}${mcur ? ' · 1950–2025' : ''}</small>`);
     store.sel = { values: series, normal, dec, cur: curP, idle: (md.sel != null ? '' : md.idle) };
     chartSel.update(md);
@@ -324,7 +340,7 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
     $('uyari1').textContent = m.kind === 'il' ? 'İl ortalaması, il çokgenine düşen yeniden analiz hücrelerinin ağırlıklı ortalamasıdır; istasyon ölçümü değildir.' : 'Yeniden analiz hücresi, istasyon ölçümü değildir.';
   }
   const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
-  const chartKey = ind => [['k-norm', 'normal 1991–2020'], ['k-warm', ind.dir > 0 ? 'normalin üstü' : 'normalin üstü (daha soğuk)'], ['k-cold', ind.dir > 0 ? 'normalin altı' : 'normalin altı (daha sıcak)'], ['k-run', '10 yıllık ortalama'], ['k-t1', 'Sen eğimi 1950–2025'], ['k-t2', 'Sen eğimi 1981–2025']].concat(mcur ? [['k-part', 'taralı: yıl içi (taban: aynı dönemin normali)']] : []).map(([c, t]) => `<span class="ki"><span class="k ${c}"></span>${t}</span>`).join('');
+  const chartKey = ind => ind.yagis ? [['k-norm', 'normal 1991–2020'], ['k-wet', ind.dir > 0 ? 'normalin üstü (daha ıslak)' : 'normalin altı (daha ıslak)'], ['k-dry', ind.dir > 0 ? 'normalin altı (daha kurak)' : 'normalin üstü (daha kurak)'], ['k-run', '10 yıllık ortalama'], ['k-t1', 'Sen eğimi 1950–2025'], ['k-t2', 'Sen eğimi 1981–2025']].map(([c, t]) => `<span class="ki"><span class="k ${c}"></span>${t}</span>`).join('') : [['k-norm', 'normal 1991–2020'], ['k-warm', ind.dir > 0 ? 'normalin üstü' : 'normalin üstü (daha soğuk)'], ['k-cold', ind.dir > 0 ? 'normalin altı' : 'normalin altı (daha sıcak)'], ['k-run', '10 yıllık ortalama'], ['k-t1', 'Sen eğimi 1950–2025'], ['k-t2', 'Sen eğimi 1981–2025']].concat(mcur ? [['k-part', 'taralı: yıl içi (taban: aynı dönemin normali)']] : []).map(([c, t]) => `<span class="ki"><span class="k ${c}"></span>${t}</span>`).join('');
 
   function renderStrip(ix) {
     const ind = INDICES[st.g], dec = decFor(ind, true);
@@ -338,12 +354,12 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
     const yi = st.y - Y0, cs = isCur(st.y), v = cs ? (curT ? curT.value : NaN) : series[yi], nv = cs ? (curT ? curT.normal : NaN) : normal;
     let h = row('Normal 1991–2020', fmt(normal, dec) + ' ' + ind.birim)
       + (cs ? row(curShort, Number.isFinite(v) ? fmt(v, dec) + ' ' + ind.birim + `<small>aynı dönemin normali ${fmt(nv, dec)}; fark ${sgn(v - nv, dec)}</small>` : 'veri yok')
-        : row(st.y + ' değeri', Number.isFinite(v) ? fmt(v, dec) + ' ' + ind.birim + `<small>normalden ${sgn(v - nv, dec)}</small>` : 'veri yok'));
+        : row(st.y + ' değeri', Number.isFinite(v) ? fmt(v, dec) + ' ' + ind.birim + `<small>normalden ${sgn(v - nv, dec)}${pctTxt(v, nv)}</small>` : 'veri yok'));
     for (const t of tr.slice().reverse()) {
       if (t.none) continue;
       const tt = ix.trend[t.per]; let tested = 0, sig = 0, up = 0, down = 0;
       for (const c of maskList) { const f = tt.fdr[c]; if (f !== 255) tested++; if (f === 1) { sig++; if (tt.slope[c] > 0) up++; else if (tt.slope[c] < 0) down++; } }
-      h += row('Eğilim ' + t.per.replace('-', '–'), `${sgn(t.slope10, 2)} ${ind.birim} / 10 yıl<small>%90 aralığı ${sgn(t.lo10, 2)} … ${sgn(t.hi10, 2)} · ${fmtP(t.p)}</small>`);
+      h += row('Eğilim ' + t.per.replace('-', '–'), `${sgn(t.slope10, tdecN())} ${ind.birim} / 10 yıl<small>%90 aralığı ${sgn(t.lo10, tdecN())} … ${sgn(t.hi10, tdecN())} · ${fmtP(t.p)}</small>`);
       h += row('Anlamlı hücre ' + t.per.replace('-', '–'), tested ? `${fmt(sig * 100 / tested, 0)}% (${fmt(sig, 0).replace(/,/g, '.')} / ${fmt(tested, 0).replace(/,/g, '.')})<small>${fmt(up, 0).replace(/,/g, '.')} artış, ${fmt(down, 0).replace(/,/g, '.')} azalış${sig - up - down ? ', ' + fmt(sig - up - down, 0).replace(/,/g, '.') + ' hücrede eğim sıfıra yuvarlanıyor (çoğu yıl değer sıfır)' : ''} · FDR α = 0,10</small>` : 'sınanabilen hücre yok');
     }
     $('sAnahtar').innerHTML = h;
@@ -351,14 +367,14 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
 
   function downloadCsv(ix, series, normal, m, curP) {
     const ind = INDICES[st.g], u = UNIT_ASCII[ind.birim] || 'birim', years = core.yearsOf(ix);
-    let s = `yil,${st.g}_${u},normal_1991_2020,anomali,not\n`;
+    let s = `yil,${kodu(st.g)}_${u},normal_1991_2020,anomali,not\n`;
     years.forEach((y, i) => { const v = series[i]; s += `${y},${Number.isFinite(v) ? +v.toFixed(3) : ''},${Number.isFinite(normal) ? +normal.toFixed(3) : ''},${Number.isFinite(v) && Number.isFinite(normal) ? +(v - normal).toFixed(3) : ''},\n`; });
     if (curP && mcur) { // güncel yıl: normal sütunu aynı takvim penceresinin normalidir
       const f = x => (Number.isFinite(x) ? +x.toFixed(3) : '');
       s += `${YC},${f(curP.value)},${f(curP.normal)},${Number.isFinite(curP.value) && Number.isFinite(curP.normal) ? f(curP.value - curP.normal) : ''},"kesin degil; ${mcur.first} - ${mcur.through}; normal = 1991-2020 ayni takvim penceresi"\n`;
     }
     const name = m.kind === 'il' ? 'il_' + provSlug[st.il] : `hucre_${cells.lat[m.c].toFixed(1)}N_${cells.lon[m.c].toFixed(1)}E`;
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], { type: 'text/csv;charset=utf-8' })); a.download = `iklimanaliz_${st.g}_${name}.csv`;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], { type: 'text/csv;charset=utf-8' })); a.download = `iklimanaliz_${kodu(st.g)}_${name}.csv`;
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
@@ -384,6 +400,7 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
   async function refresh(loadAgain = true) {
     const my = ++token;
     if (isTh()) return refreshTh(my);
+    if (isP() && st.y > Y1) st.y = Y1;
     let ix = ixNow && ixNow.code === st.g ? ixNow : null;
     if (!ix) {
       $('legend').innerHTML = '<div class="lg-title"><b>Yükleniyor…</b><span>' + INDICES[st.g].ad + '</span></div>';
@@ -410,9 +427,14 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
     });
     $('altTermal').hidden = !th; $('termNot').hidden = !th; $('grafik').hidden = th; $('grafikT').hidden = !th; $('egilimler').hidden = th;
     $('sGrafik').hidden = th; $('sGrafikT').hidden = !th; $('termalBilgi').hidden = !th; $('uyari1').hidden = false;
-    document.querySelectorAll('.caveats .th').forEach(e => { e.hidden = !th; }); $('uyariEski').hidden = th;
-    $('baslik').textContent = th ? 'Termal konfor göstergeleri, 2025–2026' : $('baslik').dataset.eski;
-    if (mcur) $('curBilgi').hidden = th;
+    document.querySelectorAll('.caveats .th').forEach(e => { e.hidden = !th; }); $('uyariEski').hidden = th || isP();
+    const P = isP();
+    $('baslik').textContent = th ? 'Termal konfor göstergeleri, 2025–2026' : P ? 'Türkiye’nin yağış göstergeleri, 1950–2025' : $('baslik').dataset.eski;
+    $('yil').max = yMaxNow();
+    $('altYuzde').hidden = !(P && INDICES[st.g].toplam && st.m === 'anomali');
+    document.querySelectorAll('#altYuzde button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.pc === '1') === st.pc));
+    document.querySelectorAll('.caveats .yg').forEach(e => { e.hidden = !P; });
+    if (mcur) $('curBilgi').hidden = th || P;
     if (th) syncTermControls();
     $('altYil').hidden = th || !(st.m === 'yil' || st.m === 'anomali'); $('altEgilim').hidden = th || st.m !== 'egilim'; $('altFark').hidden = th || st.m !== 'fark';
     document.querySelectorAll('#altEgilim button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === st.d));
@@ -420,13 +442,14 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
     if (isCur(st.y)) $('yilOut').innerHTML = `${YC}<small>${curSpan}${mcur.partial ? ', kesin değil' : ''}</small>`; else $('yilOut').textContent = st.y;
     $('yilOut').classList.toggle('cur', isCur(st.y)); document.querySelector('.yearrow').classList.toggle('cur', isCur(st.y));
     if (mcur) $('curBilgi').classList.toggle('on', !th && isCur(st.y));
-    $('tanim').innerHTML = `<b>${INDICES[st.g].ad}</b> ${th ? '' : `<span class="code">${st.g.replace('_', ' ')}</span> `}· ${INDICES[st.g].tanim} Birim: ${INDICES[st.g].birim}.`;
+    $('tanim').innerHTML = `<b>${INDICES[st.g].ad}</b> ${th ? '' : `<span class="code">${kodu(st.g).replace('_', ' ')}</span> `}· ${INDICES[st.g].tanim} Birim: ${INDICES[st.g].birim}.`;
     const nm = INDICES[st.g].ad;
-    document.title = nm + (th ? ' · Termal konfor, 2025–2026 · İklimAnaliz' : ' · Türkiye sıcaklık atlası, 1950–2025 · İklimAnaliz');
+    document.title = nm + (th ? ' · Termal konfor, 2025–2026 · İklimAnaliz' : P ? ' · Türkiye yağış atlası, 1950–2025 · İklimAnaliz' : ' · Türkiye sıcaklık atlası, 1950–2025 · İklimAnaliz');
   }
 
   selG.addEventListener('change', () => { st.g = selG.value; stopPlay(); refresh(); });
   $('modlar').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !isTh()) { st.m = b.dataset.m; stopPlay(); refresh(); } });
+  $('altYuzde').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.pc = b.dataset.pc === '1'; refresh(); } });
   $('altEgilim').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.d = b.dataset.d; refresh(); } });
   $('yil').addEventListener('input', e => { st.y = +e.target.value; stopPlay(); refresh(); });
   $('donemA').addEventListener('change', e => { st.a = +e.target.value; refresh(); });
@@ -442,8 +465,8 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
   $('oynat').addEventListener('click', () => {
     if (timer) { stopPlay(); return; }
     const b = $('oynat'); b.textContent = 'Durdur'; b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', 'Oynatmayı durdur');
-    if (st.y >= YMAX) st.y = Y0 - 1;
-    timer = setInterval(() => { if (st.y >= YMAX) { stopPlay(); return; } st.y++; refresh(); }, 420);
+    if (st.y >= yMaxNow()) st.y = Y0 - 1;
+    timer = setInterval(() => { if (st.y >= yMaxNow()) { stopPlay(); return; } st.y++; refresh(); }, 420);
   });
 
 

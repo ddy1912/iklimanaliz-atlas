@@ -1,0 +1,401 @@
+{
+ "version": 1,
+ "family": "precipitation",
+ "ncells": 10617,
+ "grid": {
+  "lat0": 42.5,
+  "lon0": 25.0,
+  "step": 0.1,
+  "nlat": 71,
+  "nlon": 201,
+  "note": "lat = 42.5 - 0.1*iy, lon = 25.0 + 0.1*ix; cell order = row-major over land cells, identical to veri/indisler/cells.bin"
+ },
+ "years": {
+  "first": 1950,
+  "last": 2025,
+  "n": 76
+ },
+ "normal_period": [
+  1991,
+  2020
+ ],
+ "percentile_base_period": [
+  1961,
+  1990
+ ],
+ "wet_day_mm": 1.0,
+ "files": {
+  "cells.bin": "ASCII IKC1, uint32 N, then uint8 iy[N], uint8 ix[N], uint8 turkiye_mask[N] (1 = inside Turkiye, lakes excluded)",
+  "IDX.bin": "int16 little-endian, shape [year][cell] (year-major), value = int16 * scale, -32768 = missing; years first..last",
+  "IDX_normal.bin": "int16 little-endian [cell], 1991-2020 mean, same scale as IDX.bin; anomaly = value - normal; percent anomaly = 100*(value-normal)/normal (indices with percent_of_normal=true)",
+  "IDX_trend.bin": "for each period in trend_periods, in order: int16 slope per decade [cell] (* slope_scale, -32768 missing); uint8 p [cell] (p = v/254, 255 = undefined); uint8 fdr [cell] (1 significant, 0 not, 255 not tested)"
+ },
+ "trend_periods": [
+  "1950-2025",
+  "1981-2025"
+ ],
+ "trend_method": "Theil-Sen slope per decade; Hamed & Rao (1998) modified Mann-Kendall p-value; Benjamini-Hochberg FDR alpha=0.10 over Turkiye-mask cells",
+ "clock": "Turkiye local day (UTC+3)",
+ "source": "ERA5-Land hourly total precipitation (doi:10.24381/cds.e2161bac) -> IklimAnaliz daily archive Gunluk/tp (UTC+3 local days); grid-cell values, not station observations",
+ "test_subset": false,
+ "indices": {
+  "PTOT": {
+   "group": "totals",
+   "unit": "mm",
+   "label": "Annual total precipitation, all days (no wet-day threshold)",
+   "scale": 0.5,
+   "slope_scale": 0.05,
+   "percent_of_normal": true,
+   "file": "PTOT.bin",
+   "normal_file": "PTOT_normal.bin",
+   "trend_file": "PTOT_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.002261436832724506,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 5.852959799002022e-05,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "PRCPTOT": {
+   "group": "totals",
+   "unit": "mm",
+   "label": "Annual total precipitation on wet days (>= 1 mm), ETCCDI PRCPTOT",
+   "scale": 0.5,
+   "slope_scale": 0.05,
+   "percent_of_normal": true,
+   "file": "PRCPTOT.bin",
+   "normal_file": "PRCPTOT_normal.bin",
+   "trend_file": "PRCPTOT_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.002343515879620117,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.0,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "DJF_PTOT": {
+   "group": "seasonal",
+   "unit": "mm",
+   "label": "December-February total precipitation (year of January)",
+   "scale": 0.1,
+   "slope_scale": 0.02,
+   "percent_of_normal": true,
+   "file": "DJF_PTOT.bin",
+   "normal_file": "DJF_PTOT_normal.bin",
+   "trend_file": "DJF_PTOT_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.0015724045346727777,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 1.9132489148532272e-05,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "MAM_PTOT": {
+   "group": "seasonal",
+   "unit": "mm",
+   "label": "March-May total precipitation",
+   "scale": 0.1,
+   "slope_scale": 0.02,
+   "percent_of_normal": true,
+   "file": "MAM_PTOT.bin",
+   "normal_file": "MAM_PTOT_normal.bin",
+   "trend_file": "MAM_PTOT_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.0056547115098153355,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 3.149871030228013e-05,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "JJA_PTOT": {
+   "group": "seasonal",
+   "unit": "mm",
+   "label": "June-August total precipitation",
+   "scale": 0.1,
+   "slope_scale": 0.02,
+   "percent_of_normal": true,
+   "file": "JJA_PTOT.bin",
+   "normal_file": "JJA_PTOT_normal.bin",
+   "trend_file": "JJA_PTOT_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.009237322265331915,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.022171118466791206,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "SON_PTOT": {
+   "group": "seasonal",
+   "unit": "mm",
+   "label": "September-November total precipitation",
+   "scale": 0.1,
+   "slope_scale": 0.02,
+   "percent_of_normal": true,
+   "file": "SON_PTOT.bin",
+   "normal_file": "SON_PTOT_normal.bin",
+   "trend_file": "SON_PTOT_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 8.85085450819112e-06,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.02268864629781664,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "R1mm": {
+   "group": "days",
+   "unit": "days",
+   "label": "Wet days: days with precipitation >= 1 mm",
+   "scale": 1,
+   "slope_scale": 0.01,
+   "percent_of_normal": false,
+   "file": "R1mm.bin",
+   "normal_file": "R1mm_normal.bin",
+   "trend_file": "R1mm_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.005173624241286534,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.0006214520104173005,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "R10mm": {
+   "group": "days",
+   "unit": "days",
+   "label": "Heavy precipitation days: days with precipitation >= 10 mm",
+   "scale": 1,
+   "slope_scale": 0.01,
+   "percent_of_normal": false,
+   "file": "R10mm.bin",
+   "normal_file": "R10mm_normal.bin",
+   "trend_file": "R10mm_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.003095240050613679,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.0014423398205487548,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "R20mm": {
+   "group": "days",
+   "unit": "days",
+   "label": "Very heavy precipitation days: days with precipitation >= 20 mm",
+   "scale": 1,
+   "slope_scale": 0.01,
+   "percent_of_normal": false,
+   "file": "R20mm.bin",
+   "normal_file": "R20mm_normal.bin",
+   "trend_file": "R20mm_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.0010210721261456612,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.0001873347663055025,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "CWD": {
+   "group": "days",
+   "unit": "days",
+   "label": "Consecutive wet days: longest run of days with precipitation >= 1 mm",
+   "scale": 1,
+   "slope_scale": 0.01,
+   "percent_of_normal": false,
+   "file": "CWD.bin",
+   "normal_file": "CWD_normal.bin",
+   "trend_file": "CWD_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.010755525243075992,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.0011751102610753072,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "SDII": {
+   "group": "intensity",
+   "unit": "mm/day",
+   "label": "Simple daily intensity index: PRCPTOT / number of wet days",
+   "scale": 0.01,
+   "slope_scale": 0.002,
+   "percent_of_normal": false,
+   "file": "SDII.bin",
+   "normal_file": "SDII_normal.bin",
+   "trend_file": "SDII_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.002643500990062053,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.00133787388555473,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "Rx1day": {
+   "group": "intensity",
+   "unit": "mm",
+   "label": "Maximum 1-day precipitation",
+   "scale": 0.1,
+   "slope_scale": 0.02,
+   "percent_of_normal": false,
+   "file": "Rx1day.bin",
+   "normal_file": "Rx1day_normal.bin",
+   "trend_file": "Rx1day_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.002394913684554023,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.002411611373720257,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "Rx5day": {
+   "group": "intensity",
+   "unit": "mm",
+   "label": "Maximum consecutive 5-day precipitation",
+   "scale": 0.1,
+   "slope_scale": 0.02,
+   "percent_of_normal": false,
+   "file": "Rx5day.bin",
+   "normal_file": "Rx5day_normal.bin",
+   "trend_file": "Rx5day_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.0019704690435677907,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.0008420112992975071,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "R95p": {
+   "group": "intensity",
+   "unit": "mm",
+   "label": "Precipitation on very wet days: sum over days above the 95th percentile of 1961-1990 wet-day amounts",
+   "scale": 0.5,
+   "slope_scale": 0.05,
+   "percent_of_normal": true,
+   "file": "R95p.bin",
+   "normal_file": "R95p_normal.bin",
+   "trend_file": "R95p_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.0027759080993485785,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.0015242435548561417,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "R99p": {
+   "group": "intensity",
+   "unit": "mm",
+   "label": "Precipitation on extremely wet days: sum over days above the 99th percentile of 1961-1990 wet-day amounts",
+   "scale": 0.5,
+   "slope_scale": 0.05,
+   "percent_of_normal": true,
+   "file": "R99p.bin",
+   "normal_file": "R99p_normal.bin",
+   "trend_file": "R99p_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.0021421251488356052,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.0007352199947505689,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "R95pTOT": {
+   "group": "intensity",
+   "unit": "%",
+   "label": "Contribution of very wet days to PRCPTOT: 100 * R95p / PRCPTOT",
+   "scale": 0.01,
+   "slope_scale": 0.002,
+   "percent_of_normal": false,
+   "file": "R95pTOT.bin",
+   "normal_file": "R95pTOT_normal.bin",
+   "trend_file": "R95pTOT_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.0029029375417548575,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.0010602851590999496,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "P_CDD": {
+   "group": "days",
+   "unit": "days",
+   "label": "Consecutive dry days: longest run of days with precipitation < 1 mm",
+   "scale": 1,
+   "slope_scale": 0.01,
+   "percent_of_normal": false,
+   "file": "P_CDD.bin",
+   "normal_file": "P_CDD_normal.bin",
+   "trend_file": "P_CDD_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.005046157137182705,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.0044685394589387695,
+     "n_cells_tested_in_mask": 7958
+    }
+   },
+   "etccdi_code": "CDD"
+  }
+ }
+}

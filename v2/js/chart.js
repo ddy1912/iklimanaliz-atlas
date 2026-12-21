@@ -1,7 +1,8 @@
 // Yıllık seri grafiği (SVG): normalden sapma çubukları, 10 yıllık kayan ortalama, Sen eğim çizgileri.
-import { niceStep } from './colors.js?v=4';
+import { niceStep } from './colors.js?v=5';
 
-const INK = '#162e40', WARM = '#d6604d', COLD = '#4393c3', PART = '#9a4a1a';
+const INK = '#162e40', WARM0 = '#d6604d', COLD0 = '#4393c3', PART = '#9a4a1a';
+const WARM = WARM0, COLD = COLD0; // aylık (termal) grafik bunları kullanır
 const fmt = (v, d) => v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 export function createChart(host, { height = 220, compact = false, onHover = () => {}, onPick = () => {} } = {}) {
@@ -13,6 +14,7 @@ export function createChart(host, { height = 220, compact = false, onHover = () 
   function draw() {
     if (!model || !W) return;
     const { years, values, normal, run, trends, dir, dec, sel } = model;
+    const WARM = (model.colors && model.colors.up) || WARM0, COLD = (model.colors && model.colors.down) || COLD0;
     const ex = model.extra || null; // güncel (kısmi) yıl: {year, value, normal (aynı dönem normali), label}
     const top = M.t + (ex ? 13 : 0);
     const n = years.length + (ex ? 1 : 0), pw = W - M.l - M.r, ph = height - top - M.b, lastYear = ex ? ex.year : years[years.length - 1];

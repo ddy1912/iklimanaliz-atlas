@@ -109,7 +109,7 @@ output{font:420 24px/1 var(--serif);min-width:2.6em;letter-spacing:-.01em}
 .chartkey{display:flex;flex-wrap:wrap;gap:2px 14px}.chartkey .ki{white-space:nowrap}
 .chartkey .k{display:inline-block;width:12px;height:9px;margin:0 5px 0 0;vertical-align:baseline}
 .k-norm{height:0!important;border-top:1px solid var(--ink);width:14px!important;vertical-align:4px!important;background:#eef2f1;box-shadow:0 -4px 0 #eef2f1,0 4px 0 #eef2f1}
-.k-warm{background:#d6604d}.k-cold{background:#4393c3}.k-run{height:3px!important;background:var(--ink);vertical-align:3px!important}
+.k-warm{background:#d6604d}.k-cold{background:#4393c3}.k-wet{background:#35978f}.k-dry{background:#a6611a}.k-run{height:3px!important;background:var(--ink);vertical-align:3px!important}
 .k-t1{height:0!important;border-top:2px dashed var(--ink);vertical-align:3px!important}.k-t2{height:0!important;border-top:2px solid var(--ink);vertical-align:3px!important}
 .trends p{margin:0 0 10px;font-size:14.5px;line-height:1.45}
 .trends .sl{font:500 17px var(--serif);margin-left:6px}
