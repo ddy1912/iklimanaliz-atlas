@@ -91,18 +91,10 @@ A period value is missing unless ≥ 95 % of the days available in the period ar
 thermofeel 2.3.0, earthkit-meteo 1.4.x, numpy 2.x, netCDF4 1.7.5, Python 3.12. Unit tests: `ia/thermal/prod/tests` (de-accumulation across month boundaries, equality of the production
 numerics with the pilot functions, flag/clipping logic, packing, daily products against a brute-force implementation).
 
-## 7. Runtime and full-archive estimate (measured, GitHub standard runner ubuntu-latest, 2 vCPU)
+## 7. Computational cost
 
-Per month (hourly stage, runs 50694924825 and 50728056191, 22 months): compute (regridding, cos-zenith, MRT, UTCI, flags) **3–6 s**, packing/writing 0.5–1 s,
-output 20 MB; the rest is Google Drive transfer: reading the 9 input files 20–350 s (median ≈ 180 s), upload 3–170 s; total per month 59–470 s, mean ≈ 215 s.
-Daily stage for 2025–2026: computation 6 s, the job took 6.7 min, almost all of it downloading 24 hourly files.
-Actions minutes used: probe/ingest runs 156 min (of which ≈ 125 min waiting for or storing CDS results), hourly 95 min (3 parallel shards), daily 7 min.
-
-Estimate for 1950–2024 (900 months, same code): (a) GitHub runner: ≈ 3.7 min/month hourly stage (Drive-bound) ≈ 3 300 min, plus 900 ERA5 single-level requests
-(≈ 1.2 min of runner time each to download/normalise/upload; CDS queue time is not billed with the asynchronous submit/collect scheme) ≈ 1 100 min, plus ≈ 40 min daily
-(processed year by year because 75 years of hourly int16 data are ≈ 14 GB) → **≈ 4 400 runner minutes, about 2.2 × the 2 000 min monthly allowance**; storage ≈ 19 GB hourly + 1.2 GB daily on Drive.
-(b) 16 GB home Windows PC: compute is ≈ 3–6 s/month on the 2-vCPU runner, i.e. ≈ 1–1.5 h in total; peak memory was not measured on the runner (the same arrays in a 2-year daily test used 2.2 GB, a month of hourly inputs ≈ 1 GB),
-so 16 GB is enough. The time is set by transfers: ≈ 150 MB of ERA5-Land per month (≈ 135 GB) plus ERA5 from CDS; at 50 Mbit/s about 6 h, so ≈ 8–12 h overall (extrapolation, not measured on a PC).
+On a 2-vCPU machine the computation for one month (regridding, cos-zenith, MRT, UTCI, flags) takes 3–6 s and packing/writing 0.5–1 s; one month of hourly
+output is about 20 MB. The daily products for 2025–2026 take about 6 s of computation. Overall processing time is set by data transfer, not by computation.
 
 ## 8. Validation against the pilot (July 2025, production path)
 

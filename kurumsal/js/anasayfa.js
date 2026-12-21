@@ -1,7 +1,8 @@
 import { loadHero, makeRamp, fmtN, fmtD, sgn } from './data.js';
 import { create2D } from './plate-2d.js';
 
-const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';
+// three.js 0.180.0 depodaki yerel kopyadan (kurumsal/vendor/three/, MIT); dış CDN ve SRI'siz içe aktarma yok
+const THREE_URL = new URL('../vendor/three/three.module.min.js', import.meta.url).href;
 const $ = id => document.getElementById(id);
 
 (async function main() {
