@@ -22,7 +22,7 @@
   "seasonal": "JJA = mean of 1 Jun .. min(through, 31 Aug) (missing before 1 June); DJF = 1 Dec of the previous year .. min(through, end of Feb)",
   "hdwn": "the compound hot-day/warm-night flag of the last day needs the next morning, so HDWN counts days up to hdwn_through"
  },
- "generated_utc": "2026-12-21T04:04:49Z",
+ "generated_utc": "2026-12-21T10:58:01Z",
  "source": "ERA5-Land hourly 2 m temperature (doi:10.24381/cds.e2161bac), Turkiye local day UTC+3; daily file Gunluk/t2m/T2m_daily_2026.nc",
  "files": {
   "IDX_cur.bin": "int16 LE [cell], value * scale, -32768 = missing, year-to-date",
