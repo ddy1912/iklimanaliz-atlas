@@ -1,0 +1,126 @@
+{
+  "clock": "UTC+3 fixed",
+  "first_date": "2020-01-01",
+  "generated_at": "2026-12-21T15:07:00.308943+00:00",
+  "grid": {
+    "lat_start": 42.5,
+    "lat_step": -0.1,
+    "lon_start": 25.0,
+    "lon_step": 0.1,
+    "shape": [
+      71,
+      201
+    ]
+  },
+  "last_date": "2025-12-31",
+  "prefix": "daily/v1",
+  "ranges": [
+    {
+      "first": "2020-01-01",
+      "through": "2025-12-31",
+      "years": [
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ]
+    }
+  ],
+  "schema": "iklimanaliz.daily.catalog.v1",
+  "source": "ERA5-Land daily products",
+  "total_years": 6,
+  "variables": [
+    "pr_utc3",
+    "tmax_utc3",
+    "tmean_utc3",
+    "tmin_utc3"
+  ],
+  "years": [
+    {
+      "days": 366,
+      "final": true,
+      "first": "2020-01-01",
+      "manifest": "daily/v1/2020/manifest.json",
+      "through": "2020-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2020
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "2021-01-01",
+      "manifest": "daily/v1/2021/manifest.json",
+      "through": "2021-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2021
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "2022-01-01",
+      "manifest": "daily/v1/2022/manifest.json",
+      "through": "2022-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2022
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "2023-01-01",
+      "manifest": "daily/v1/2023/manifest.json",
+      "through": "2023-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2023
+    },
+    {
+      "days": 366,
+      "final": true,
+      "first": "2024-01-01",
+      "manifest": "daily/v1/2024/manifest.json",
+      "through": "2024-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2024
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "2025-01-01",
+      "manifest": "daily/v1/2025/manifest.json",
+      "through": "2025-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2025
+    }
+  ]
+}
