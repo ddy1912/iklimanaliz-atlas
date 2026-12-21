@@ -1,7 +1,7 @@
 {
   "clock": "UTC+3 fixed",
-  "first_date": "2010-01-01",
-  "generated_at": "2026-12-21T15:30:17.344687+00:00",
+  "first_date": "1995-01-01",
+  "generated_at": "2026-12-21T15:57:33.613256+00:00",
   "grid": {
     "lat_start": 42.5,
     "lat_step": -0.1,
@@ -16,9 +16,24 @@
   "prefix": "daily/v1",
   "ranges": [
     {
-      "first": "2010-01-01",
+      "first": "1995-01-01",
       "through": "2025-12-31",
       "years": [
+        1995,
+        1996,
+        1997,
+        1998,
+        1999,
+        2000,
+        2001,
+        2002,
+        2003,
+        2004,
+        2005,
+        2006,
+        2007,
+        2008,
+        2009,
         2010,
         2011,
         2012,
@@ -40,7 +55,7 @@
   ],
   "schema": "iklimanaliz.daily.catalog.v1",
   "source": "ERA5-Land daily products",
-  "total_years": 16,
+  "total_years": 31,
   "variables": [
     "pr_utc3",
     "tmax_utc3",
@@ -48,6 +63,216 @@
     "tmin_utc3"
   ],
   "years": [
+    {
+      "days": 365,
+      "final": true,
+      "first": "1995-01-01",
+      "manifest": "daily/v1/1995/manifest.json",
+      "through": "1995-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 1995
+    },
+    {
+      "days": 366,
+      "final": true,
+      "first": "1996-01-01",
+      "manifest": "daily/v1/1996/manifest.json",
+      "through": "1996-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 1996
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "1997-01-01",
+      "manifest": "daily/v1/1997/manifest.json",
+      "through": "1997-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 1997
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "1998-01-01",
+      "manifest": "daily/v1/1998/manifest.json",
+      "through": "1998-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 1998
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "1999-01-01",
+      "manifest": "daily/v1/1999/manifest.json",
+      "through": "1999-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 1999
+    },
+    {
+      "days": 366,
+      "final": true,
+      "first": "2000-01-01",
+      "manifest": "daily/v1/2000/manifest.json",
+      "through": "2000-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2000
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "2001-01-01",
+      "manifest": "daily/v1/2001/manifest.json",
+      "through": "2001-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2001
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "2002-01-01",
+      "manifest": "daily/v1/2002/manifest.json",
+      "through": "2002-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2002
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "2003-01-01",
+      "manifest": "daily/v1/2003/manifest.json",
+      "through": "2003-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2003
+    },
+    {
+      "days": 366,
+      "final": true,
+      "first": "2004-01-01",
+      "manifest": "daily/v1/2004/manifest.json",
+      "through": "2004-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2004
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "2005-01-01",
+      "manifest": "daily/v1/2005/manifest.json",
+      "through": "2005-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2005
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "2006-01-01",
+      "manifest": "daily/v1/2006/manifest.json",
+      "through": "2006-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2006
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "2007-01-01",
+      "manifest": "daily/v1/2007/manifest.json",
+      "through": "2007-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2007
+    },
+    {
+      "days": 366,
+      "final": true,
+      "first": "2008-01-01",
+      "manifest": "daily/v1/2008/manifest.json",
+      "through": "2008-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2008
+    },
+    {
+      "days": 365,
+      "final": true,
+      "first": "2009-01-01",
+      "manifest": "daily/v1/2009/manifest.json",
+      "through": "2009-12-31",
+      "variables": [
+        "pr_utc3",
+        "tmax_utc3",
+        "tmean_utc3",
+        "tmin_utc3"
+      ],
+      "year": 2009
+    },
     {
       "days": 365,
       "final": true,
