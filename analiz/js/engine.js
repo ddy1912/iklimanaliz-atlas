@@ -164,8 +164,8 @@ export function cellDiffs(ix, list, A, B) {
 
 // ---------- Türkçe özet (yalnızca şablon + hesaplanan sayılar) ----------
 const dirWord = v => (v > 0 ? 'artmış' : v < 0 ? 'azalmış' : 'değişmemiş');
-export const decOf = unit => (unit === '°C' ? 2 : unit === '°C gün' || unit === 'mm' ? 0 : 1);
-export const slopeDec = unit => (unit === '°C' ? 2 : unit === 'mm' || unit === '°C gün' ? 1 : 1);
+export const decOf = unit => (unit === '°C' || unit === 'mm/gün' ? 2 : unit === '°C gün' || unit === 'mm' ? 0 : 1);
+export const slopeDec = unit => (unit === '°C' ? 2 : unit === 'mm/gün' ? 3 : 1);
 export function buildSummary({ areaText, cellInfo, items }) {
   const out = [`${areaText}: ${fmt(cellInfo.n, 0)} hücre, yaklaşık ${fmt(Math.round(cellInfo.km2 / 10) * 10, 0)} km².`];
   items.forEach(it => {

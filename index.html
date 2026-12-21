@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Türkiye sıcaklık atlası, 1950–2025 · İklimAnaliz</title>
-<meta name="description" content="ERA5-Land verisiyle 0,1° çözünürlükte Türkiye’nin 1950–2025 yıllık sıcaklık göstergeleri: yıllık değerler, 1991–2020 normali, anomali, eğilim ve dönem farkı; hücre ve il düzeyinde.">
+<title>Türkiye sıcaklık ve yağış atlası, 1950–2025 · İklimAnaliz</title>
+<meta name="description" content="ERA5-Land verisiyle 0,1° çözünürlükte Türkiye’nin 1950–2025 yıllık sıcaklık ve yağış göstergeleri: yıllık değerler, 1991–2020 normali, anomali, eğilim ve dönem farkı; hücre ve il düzeyinde.">
 <meta name="theme-color" content="#fcfcfa">
 <link rel="icon" href="kurumsal/assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preload" href="kurumsal/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="kurumsal/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="v2/vendor/leaflet.css">
-<link rel="stylesheet" href="v2/css/atlas2.css?v=6">
+<link rel="stylesheet" href="v2/css/atlas2.css?v=7">
 <link rel="stylesheet" href="/menu.css">
 <script defer src="/menu.js"></script>
 </head>
@@ -35,8 +35,8 @@
 
 <main id="icerik">
   <section class="intro" aria-labelledby="baslik">
-    <h1 id="baslik" data-eski="Türkiye’nin sıcaklık göstergeleri, 1950–2025">Türkiye’nin sıcaklık göstergeleri, 1950–2025</h1>
-    <p class="lede">ERA5-Land yeniden analizinden 0,1° çözünürlükte (hücre başına yaklaşık 9 × 11 km) 29 gösterge. Yıllık değer, 1991–2020 normali, anomali, eğilim ve iki dönem arasındaki fark; hücre ya da il için. 2025–2026 için ayrıca saatlik UTCI’den türetilmiş beş termal konfor göstergesi (aylık ve yıllık).</p>
+    <h1 id="baslik" data-eski="Türkiye’nin sıcaklık ve yağış göstergeleri, 1950–2025">Türkiye’nin sıcaklık ve yağış göstergeleri, 1950–2025</h1>
+    <p class="lede">ERA5-Land yeniden analizinden 0,1° çözünürlükte (hücre başına yaklaşık 9 × 11 km) 29 sıcaklık ve 17 yağış göstergesi. Yıllık değer, 1991–2020 normali, anomali, eğilim ve iki dönem arasındaki fark; hücre ya da il için. 2025–2026 için ayrıca saatlik UTCI’den türetilmiş beş termal konfor göstergesi (aylık ve yıllık).</p>
   </section>
 
   <form class="controls" id="denetim" aria-label="Harita denetimleri" autocomplete="off">
@@ -54,6 +54,13 @@
         <button type="button" class="play" id="oynat" aria-pressed="false" aria-label="Yılları sırayla oynat">Oynat</button>
         <input type="range" id="yil" min="1950" max="2025" step="1" value="2025" aria-describedby="curBilgi">
         <output id="yilOut" for="yil">2025</output>
+      </div>
+    </div>
+    <div class="ctl ctl-sub" id="altYuzde" hidden>
+      <span class="ctl-l" id="lYuzde">Anomali birimi</span>
+      <div class="seg" role="group" aria-labelledby="lYuzde">
+        <button type="button" data-pc="0" aria-pressed="true">Mutlak (mm)</button>
+        <button type="button" data-pc="1" aria-pressed="false">Normalin yüzdesi</button>
       </div>
     </div>
     <div class="ctl ctl-sub" id="altEgilim" hidden>
@@ -130,6 +137,7 @@
           <li class="th" hidden>Yöntem sürüm 1.0. ERA5-HEAT ile (Temmuz 2025) karşılaştırmada UTCI sapması +0,40 °C, RMSE 1,34 °C; açıklanamayan yaklaşık +0,4 °C’lik bir kayma vardır. Ölçümle doğrulanmamıştır.</li>
           <li class="th" hidden>Rüzgâr 0,5–17 m/s aralığına sıkıştırılır; kara hücre-saatlerinin %5,1’inde rüzgâr alttan sıkıştırılmıştır. Ayrıntı: Yöntem bölümü.</li>
           <li class="th" hidden>Işınım 0,25° çözünürlükten ara değerlenir; hücre içi gölge ve bulut yapısı yoktur. Aralık 2026 ve 2026 yıllığı 14 Aralık’a kadardır, kesin değil.</li>
+          <li class="yg" hidden>ERA5-Land yağışı çise (günlük 1 mm altı) gün sayısını fazla, yerel konvektif ve çok şiddetli yağışı ise eksik gösterebilir; ıslak gün sayıları ve CDD/CWD bundan etkilenir. 1979 öncesinde belirsizlik daha büyüktür; 1981–2025 eğilimleri daha güvenilirdir. Ayrıntı: Yöntem bölümü.</li>
           <li id="uyariEski">1979 öncesinde ERA5-Land daha belirsizdir; 1981–2025 eğilimleri daha güvenilirdir.</li>
         </ul>
       </div>
@@ -173,6 +181,26 @@
           <p><a href="veri/indisler/METHODS.md">Yöntemin tam metni (METHODS.md)</a> · <a href="veri/indisler/meta.json">meta.json</a></p>
         </div>
       </div>
+      <div class="method-th" id="yontem-yagis">
+        <h3 class="mh">Yağış, 1950–2025</h3>
+        <div class="method-grid">
+          <div>
+            <h3>Veri ve günlük toplam</h3>
+            <p>ERA5-Land saatlik toplam yağış (<code>tp</code>, m su eşdeğeri; <a href="https://doi.org/10.24381/cds.e2161bac">doi:10.24381/cds.e2161bac</a>), aynı 0,1° ızgara ve aynı 10.617 kara hücresi. <code>tp</code> her günün 00 UTC’sinden itibaren <b>birikimli</b> saklanır; 00 UTC damgası bir önceki günün 24 saatlik toplamını taşır. Saatlik tutar, ardışık birikimlerin farkıdır (01 UTC damgası olduğu gibi alınır); çok küçük negatif farklar (paketleme gürültüsü) sıfıra çekilir.</p>
+            <p>Günlük toplam, sıcaklıkta olduğu gibi <b>Türkiye yerel günü (sabit UTC+3)</b> içindeki 24 saatlik tutarın toplamıdır (milimetre). Geçerli günü %95’in altında olan yıl ya da mevsim boş bırakılır. Arşiv 1 Ocak 1950 01 UTC’de başladığı için 1 Ocak 1950 yoktur; yıllık toplam o yıl 364 günden hesaplanır.</p>
+            <h3>Göstergeler (ETCCDI)</h3>
+            <p><b>Islak gün</b>, günlük yağışı en az 1 mm olan gündür. PRCPTOT ıslak günlerin toplamı, SDII ıslak gün başına ortalama yağış, R10mm/R20mm eşikleri aşan gün sayıları, Rx1day ve Rx5day yıl içindeki en büyük 1 ve 5 günlük toplam, CDD ve CWD en uzun kuru (&lt; 1 mm) ve ıslak seri. Seriler takvim yılında sayılır; yıl sınırını geçen seri o yılın içinde kesilir. PTOT, 1 mm eşiği olmadan tüm günlerin toplamıdır ve mevsim toplamlarının (Kış ARA–ŞUB, Ocak’ın yılına yazılır) kaynağıdır.</p>
+          </div>
+          <div>
+            <h3>Çok ıslak günler, normal, eğilim</h3>
+            <p>R95p ve R99p, günlük yağışı 1961–1990 ıslak gün yağışlarının 95. ve 99. persantilini aşan günlerin toplamıdır; persantil her hücre için bütün yıl boyunca tek değerdir (Hyndman–Fan tip 8). R95pTOT, R95p’nin PRCPTOT’a oranıdır. Normal 1991–2020 ortalamasıdır. <b>Normalin yüzdesi</b> anomalisi 100·(yıl − normal)/normal olarak hesaplanır; normali 10 mm’nin altındaki hücreler (örneğin güney kıyısında yaz) boş bırakılır. Eğilim, sıcaklıktaki yöntemle aynıdır: Theil–Sen eğimi, Hamed–Rao değiştirilmiş Mann–Kendall sınaması, Türkiye hücreleri için Benjamini–Hochberg FDR (α = 0,10).</p>
+            <h3>Sınırlılıklar</h3>
+            <p>Yağış, yeniden analizin en belirsiz alanlarından biridir. ERA5-Land hücrelerinde <b>çise fazlalığı</b> bilinir: 1 mm’nin altındaki yağışlı günler gözlemden çoktur, bu yüzden ıslak gün sayısı yüksek, CDD kısa çıkabilir (bu nedenle PRCPTOT ve PTOT ayrı verilir). Yerel konvektif ve çok şiddetli yağış 0,1° hücre ortalamasında sönümlenir; Rx1day ve R99p istasyon değerlerinin altında kalabilir. 1979 öncesinde yağış, uydu öncesi kuvvetleme verisiyle daha belirsizdir ve gözlem sistemi değişiklikleri sahte eğilim üretebilir; 1981–2025 daha güvenilirdir. Dağlık ve kıyı hücrelerinde yükseklik farkları önemlidir. Değerler hücre değeridir, istasyon ölçümü değildir.</p>
+            <p><b>Resmî alansal yağışla karşılaştırma.</b> Meteoroloji Genel Müdürlüğü’nün istasyon tabanlı Türkiye alansal yağış normali (1991–2020) 573,4 mm’dir. Buradaki ERA5-Land Türkiye ortalaması (PRCPTOT, aynı dönem) 672 mm, yani yaklaşık %17 daha yüksektir. 2025 için MGM 414,9 mm (normalin %27,6 altı) verirken ERA5-Land 520 mm (normalin yaklaşık %23 altı) verir; MGM’de 2025 kaydın en kurak yılıdır, burada ise 2008’in (514 mm) hemen arkasında ikinci sıradadır. Bu yüzden mutlak milimetre değerleri yerine normale göre yüzde sapmaları ve sıralamaları, onları da dikkatle, karşılaştırın. Kaynak: MGM, 2025 Yılı Alansal Yağış Değerlendirmesi.</p>
+            <p><a href="veri/yagis/METHODS.md">Yağış yönteminin tam metni (METHODS.md)</a> · <a href="veri/yagis/SANITY.md">Doğrulama notları</a> · <a href="veri/yagis/meta.json">meta.json</a></p>
+          </div>
+        </div>
+      </div>
       <div class="method-th" id="yontem-termal">
         <h3 class="mh">Termal konfor (UTCI), 2025–2026</h3>
         <div class="method-grid">
@@ -205,6 +233,6 @@
 </footer>
 
 <script src="v2/vendor/leaflet.js"></script>
-<script type="module" src="v2/js/app.js?v=4"></script>
+<script type="module" src="v2/js/app.js?v=5"></script>
 </body>
 </html>

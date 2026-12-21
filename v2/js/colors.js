@@ -5,6 +5,10 @@ export const RAMPS = {
   div: ['#053061', '#2166ac', '#4393c3', '#92c5de', '#d1e5f0', '#fddbc7', '#f4a582', '#d6604d', '#b2182b', '#67001f'],
 };
 RAMPS.coldrev = [...RAMPS.cold].reverse();
+// Yağış: Blues (tutarlar), Greens (gün sayıları), YlOrBr (kuru dönem), BrBG (normalden sapma: kahverengi kurak, mavi-yeşil ıslak). Hepsi ColorBrewer, renk körlüğüne dayanıklı.
+RAMPS.green = ['#f7fcf5', '#e5f5e0', '#c7e9c0', '#a1d99b', '#74c476', '#41ab5d', '#238b45', '#006d2c', '#00441b'];
+RAMPS.dry = ['#ffffe5', '#fff7bc', '#fee391', '#fec44f', '#fe9929', '#ec7014', '#cc4c02', '#993404', '#662506'];
+RAMPS.divP = ['#543005', '#8c510a', '#bf812d', '#dfc27d', '#f6e8c3', '#c7eae5', '#80cdc1', '#35978f', '#01665e', '#003c30'];
 
 const NICE = [1, 2, 2.5, 5, 10];
 export function niceStep(x) {
