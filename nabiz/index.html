@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Türkiye’nin iklim nabzı · İklimAnaliz</title>
+<meta name="description" content="Türkiye ortalama sıcaklığı her gece güncellenen bir panoda: 1991–2020 normaline göre bu yılın seyri, günlük anomaliler, yıl içi karşılaştırma ve 1950’den bugüne her gün. ERA5-Land verisi.">
+<link rel="canonical" href="https://iklimanaliz.com.tr/nabiz/">
+<meta name="theme-color" content="#fcfcfa">
+<link rel="icon" href="../kurumsal/assets/logo-mark.svg" type="image/svg+xml">
+<link rel="preload" href="../kurumsal/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../kurumsal/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="nabiz.css?v=1">
+</head>
+<body>
+<a class="skip" href="#icerik">İçeriğe geç</a>
+
+<header class="top">
+  <a class="logo" href="../" aria-label="İklimAnaliz, atlas"><img src="../kurumsal/assets/logo-light.svg" alt="İklimAnaliz" width="190" height="60"></a>
+  <nav aria-label="Ana gezinme">
+    <a href="../">Sıcaklık atlası</a>
+    <a href="./" aria-current="page">İklim nabzı</a>
+    <a href="../guncel/gelecek.html">Projeksiyonlar</a>
+    <a href="../guncel/">Güncel atlas (2025–2026)</a>
+    <a href="../kurumsal/">Kurumsal analiz</a>
+    <a href="../kurumsal/#kim">Hakkında</a>
+  </nav>
+</header>
+
+<main id="icerik">
+  <div class="col">
+    <section class="lead" aria-labelledby="baslik">
+      <h1 id="baslik">Türkiye’nin iklim nabzı</h1>
+      <p class="sub" id="altBaslik">Veri yükleniyor…</p>
+      <p class="asof" id="guncel"></p>
+    </section>
+    <div id="durum" class="status" role="status" hidden></div>
+
+    <div id="icerikGovde" hidden>
+    <dl class="keys" id="anahtar" aria-label="Öne çıkan sayılar"></dl>
+
+    <section class="blk" id="suan" aria-labelledby="h-suan">
+      <div class="blk-h">
+        <div>
+          <h2 id="h-suan">Şu an</h2>
+          <p class="p-sub" id="p-suan">Türkiye ortalaması günlük sıcaklık, 1991–2020 normalinden sapma olarak. Gri çizgi her günü, koyu çizgi son 365 günün ortalamasını gösterir.</p>
+        </div>
+        <div class="tools">
+          <div class="seg" role="group" aria-label="Zaman çözünürlüğü">
+            <button type="button" data-m="daily" aria-pressed="true">Günlük</button>
+            <button type="button" data-m="annual" aria-pressed="false">Yıllık</button>
+          </div>
+          <button type="button" class="dl" id="dl1">CSV indir</button>
+        </div>
+      </div>
+      <div class="readout" id="ro1" aria-hidden="true"></div>
+      <div class="chart" id="c1" tabindex="0" role="group" aria-label="Türkiye günlük sıcaklık anomalisi, 1950’den bugüne. Ok tuşlarıyla günler arasında gezinin." aria-describedby="t1"></div>
+      <div class="key" id="k1"></div>
+      <span class="sr" id="t1">Sol ve sağ ok tuşları bir gün, yukarı ve aşağı ok tuşları bir yıl, Home ve End başa ve sona götürür.</span>
+      <details class="tbl" id="d1"><summary>Grafiği tablo olarak göster</summary><div class="tscroll"></div></details>
+    </section>
+
+    <section class="blk" id="yil" aria-labelledby="h-yil">
+      <div class="blk-h">
+        <div>
+          <h2 id="h-yil">Yıl bağlamında</h2>
+          <p class="p-sub">Son 30 günün ortalama anomalisi, yılın her gününde. Renkli bantlar, geçmiş dönemlerde bu değerin yüzde 5 ile yüzde 95 arasında kaldığı aralığı gösterir.</p>
+        </div>
+        <div class="tools"><button type="button" class="dl" id="dl2">CSV indir</button></div>
+      </div>
+      <div class="readout" id="ro2" aria-hidden="true"></div>
+      <div class="chart" id="c2" tabindex="0" role="group" aria-label="Son yılların 30 günlük anomali eğrileri ve dönem aralıkları. Ok tuşlarıyla günler arasında gezinin."></div>
+      <div class="key" id="k2"></div>
+      <details class="tbl" id="d2"><summary>Grafiği tablo olarak göster</summary><div class="tscroll"></div></details>
+    </section>
+
+    <section class="blk" id="uzun" aria-labelledby="h-uzun">
+      <div class="blk-h">
+        <div>
+          <h2 id="h-uzun">Uzun bakış</h2>
+          <p class="p-sub">Her satır bir yıl, her sütun yılın bir günü; renk o günün 1991–2020 normalinden sapması. En üstte 1950, en altta bugün.</p>
+        </div>
+        <div class="tools">
+          <div class="seg" role="group" aria-label="Isı haritası ölçeği">
+            <button type="button" data-h="day" aria-pressed="true">Günlük</button>
+            <button type="button" data-h="m30" aria-pressed="false">30 günlük ortalama</button>
+          </div>
+          <button type="button" class="dl" id="dl3">CSV indir</button>
+        </div>
+      </div>
+      <div class="readout" id="ro3" aria-hidden="true"></div>
+      <div class="hm" id="hm" tabindex="0" role="group" aria-label="Isı haritası: 1950’den bugüne her gün, normalden sapma. Ok tuşlarıyla gezinin."></div>
+      <div class="ramp" id="ramp"></div>
+      <details class="tbl" id="d3"><summary>Isı haritasını aylık tablo olarak göster</summary><div class="tscroll"></div></details>
+
+      <div class="rank">
+        <div>
+          <h3>En sıcak on yıl</h3>
+          <p id="rkNot"></p>
+          <table class="rk" id="rk"></table>
+          <div class="tools" style="margin-top:12px"><button type="button" class="dl" id="dl4">Tüm yılları CSV indir</button> <button type="button" class="dl" id="dl5">Günlük veriyi CSV indir</button></div>
+        </div>
+        <div id="rkYan"></div>
+      </div>
+    </section>
+    </div>
+  </div>
+
+  <section class="method" id="yontem" aria-labelledby="h-yontem">
+    <div class="col">
+      <h2 id="h-yontem">Yöntem ve veri</h2>
+      <div class="mgrid">
+        <div>
+          <h3>Veri</h3>
+          <p>ERA5-Land saatlik 2 m hava sıcaklığı (Copernicus İklim Değişikliği Servisi, 0,1° ızgara). Her gün için 24 saatlik değerlerin ortalaması, en düşüğü ve en yükseği alınır. Gün, Türkiye yerel günüdür (sabit UTC+3: önceki günün 21:00 UTC’sinden 20:00 UTC’sine). Veri istasyon ölçümü değil, ızgara hücresi değeridir; Meteoroloji Genel Müdürlüğü’nün istasyon temelli sayılarıyla birebir aynı olmaz.</p>
+          <h3>Türkiye ortalaması</h3>
+          <p>Türkiye sınırı içindeki 7.958 hücre (göller dışarıda) enlemin kosinüsüyle ağırlıklandırılarak ortalanır. “Ortalama en düşük” ve “ortalama en yüksek”, hücrelerin kendi günlük en düşük ve en yüksek değerlerinin ortalamasıdır; Türkiye’de görülen en düşük veya en yüksek değer değildir. Tropikal gece, günlük en düşük sıcaklığın 20 °C’nin üstünde kaldığı gecedir; sayı, hücre başına ortalama gece sayısıdır.</p>
+        </div>
+        <div>
+          <h3>Normal ve anomali</h3>
+          <p>Normal 1991–2020 dönemidir. Günlük normal, bu 30 yılın her takvim günü için ortalamasına yılda bir ortalama ile dört yıllık harmonik eklenerek yumuşatılmış eğridir; anomali günlük değer ile bu eğri arasındaki farktır. Başlıktaki “şimdiye kadar” sayısı ise yumuşatmasız, aynı takvim penceresinin (1 Ocak’tan son güne) 1991–2020 ortalamasına göre hesaplanır. Sıralamalar 1950’den itibaren aynı pencereyle yapılır. Yıl bağlamı grafiğinde 29 Şubat gösterilmez.</p>
+          <h3>Sınırlar</h3>
+          <ul>
+            <li>Arşiv 1 Ocak 1950’de 01:00 UTC’de başlar; o gün hesaplanamaz ve atlanmıştır.</li>
+            <li>Veri yaklaşık beş gün gecikmeyle gelir. Son günlerin değerleri Copernicus tarafından nadiren de olsa düzeltilebilir.</li>
+            <li>Bu sayfada bir tahmin veya projeksiyon yoktur; yalnızca gerçekleşen günler gösterilir.</li>
+            <li>Kısa süreli oynamalar iklim değişikliğinin işareti değildir; uzun dönem eğilim için yıllık görünüme ve ısı haritasına bakın.</li>
+          </ul>
+          <h3>Güncelleme</h3>
+          <p id="yntGuncel">Sayfa her gece yeniden oluşturulur.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="col">
+    <p>İklimAnaliz · Doç. Dr. Doğukan Doğu Yavaşlı</p>
+    <p>Veri: Copernicus Climate Change Service, ERA5-Land (doi:10.24381/cds.e2161bac). Copernicus verilerinden türetilmiştir.</p>
+  </div>
+</footer>
+<noscript><p class="col status err">Bu pano JavaScript gerektirir. Günlük seri CSV olarak <a href="../veri/nabiz/nabiz_1950-2025.csv">veri/nabiz/nabiz_1950-2025.csv</a> dosyasındadır.</p></noscript>
+<script src="nabiz.js?v=1" defer></script>
+</body>
+</html>
