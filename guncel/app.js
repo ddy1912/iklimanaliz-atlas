@@ -15,7 +15,7 @@ let colors,cuts,metric,yr,mon,unit,dec,range,shown,slot;
 const fullDays=[31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],currentDays=[31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 const fmt=x=>x.toLocaleString('tr-TR',{maximumFractionDigits:dec,minimumFractionDigits:dec});
 function partial(){return mon!==-1&&mon!==13}
-function countDays(m,y=0){return m===latest-1&&partial()?Math.min(14,(y?currentDays:fullDays)[m]):(y?currentDays:fullDays)[m]}
+function countDays(m,y=0){return m===latest-1&&partial()?Math.min(15,(y?currentDays:fullDays)[m]):(y?currentDays:fullDays)[m]}
 function value(i,y,m){return nums[((((!y&&m===latest-1&&partial())?24:y*12+m)*2+mode)*7+metric)*L+i]}
 function aggregate(i,y){let n=0,d=0;for(let m of range){n+=value(i,y,m);d+=countDays(m,y)}return dec?n/d:n}
 function setup(){
@@ -30,13 +30,13 @@ function setup(){
  $('scale').style.gridTemplateColumns='repeat('+colors.length+',1fr)';
  $('scale').innerHTML=colors.map((c,i)=>'<span><b style="background:'+c+'"></b>'+label(cuts[i],i)+'</span>').join('');
  $('question').textContent=titles[metric];
- $('coverage').textContent='2025 tam yıl ve 1 Ocak–14 Aralık 2026 verileri mevcut. İki yıl karşılaştırılırken aynı aylar kullanılır. 2026 verileri yayımlandıkça dönem genişler.';
+ $('coverage').textContent='2025 tam yıl ve 1 Ocak–15 Aralık 2026 verileri mevcut. İki yıl karşılaştırılırken aynı aylar kullanılır. 2026 verileri yayımlandıkça dönem genişler.';
 }
 function options(){
  let v=+$('month').value||0;
- $('month').replaceChildren(new Option('1 Oca – 14 Ara',0));
+ $('month').replaceChildren(new Option('1 Oca – 15 Ara',0));
  if(+$('year').value===0)$('month').add(new Option('Tam yıl',-1));
- months.slice(0,+$('year').value===0?12:latest).forEach((m,i)=>$('month').add(new Option(i===latest-1?'1–14 Aralık':m,i+1)));
+ months.slice(0,+$('year').value===0?12:latest).forEach((m,i)=>$('month').add(new Option(i===latest-1?'1–15 Aralık':m,i+1)));
  if(+$('year').value===0)$('month').add(new Option('Tam Aralık',13));
  $('month').value=String(+$('year').value!==0&&(v<0||v>latest)?0:v);
 }
@@ -75,7 +75,7 @@ function refresh(){setup();draw()}
 options();
 $('year').onchange=()=>{options();refresh()};
 $('metric').onchange=$('month').onchange=refresh;
-$('download').onclick=()=>{let code=['Tmin_gt20','Tmax_ge30','Tmax_ge35','Tmin_lt0','Tmean_C','DTR_C','paired'][metric];csv($('download'),['lat,lon,'+code,...data.map((p,i)=>[(42.5-p[1]/10).toFixed(1),(25+p[0]/10).toFixed(1),shown[i].toFixed(dec?3:0)].join(','))],'IA_'+code+'_'+['2025','2026','2026-2025'][yr]+'_'+(range[0]+1)+'-'+(range.at(-1)+1)+'_'+(mode?'UTC':'UTC3')+(partial()?'_to1412':''))};
+$('download').onclick=()=>{let code=['Tmin_gt20','Tmax_ge30','Tmax_ge35','Tmin_lt0','Tmean_C','DTR_C','paired'][metric];csv($('download'),['lat,lon,'+code,...data.map((p,i)=>[(42.5-p[1]/10).toFixed(1),(25+p[0]/10).toFixed(1),shown[i].toFixed(dec?3:0)].join(','))],'IA_'+code+'_'+['2025','2026','2026-2025'][yr]+'_'+(range[0]+1)+'-'+(range.at(-1)+1)+'_'+(mode?'UTC':'UTC3')+(partial()?'_to1512':''))};
 
 
 const index=new Map(data.map(p=>[p[1]*201+p[0],p]));

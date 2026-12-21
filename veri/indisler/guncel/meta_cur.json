@@ -1,0 +1,178 @@
+{
+ "version": 1,
+ "year": 2026,
+ "first": "2026-01-01",
+ "through": "2026-12-15",
+ "days": 349,
+ "days_in_year": 365,
+ "partial": true,
+ "hdwn_through": "2026-12-14",
+ "normal_period": [
+  1991,
+  2020
+ ],
+ "normal_window": "same calendar window (1 Jan .. through date) in each year 1991-2020",
+ "percentile_base_period": [
+  1961,
+  1990
+ ],
+ "ncells": 10617,
+ "notes": {
+  "counts": "days so far (not scaled to a full year); percentile indices: % of the days so far; WSDI/CSDI: days in spells within the window; degree days: sums so far",
+  "seasonal": "JJA = mean of 1 Jun .. min(through, 31 Aug) (missing before 1 June); DJF = 1 Dec of the previous year .. min(through, end of Feb)",
+  "hdwn": "the compound hot-day/warm-night flag of the last day needs the next morning, so HDWN counts days up to hdwn_through"
+ },
+ "generated_utc": "2026-12-21T04:04:49Z",
+ "source": "ERA5-Land hourly 2 m temperature (doi:10.24381/cds.e2161bac), Turkiye local day UTC+3; daily file Gunluk/t2m/T2m_daily_2026.nc",
+ "files": {
+  "IDX_cur.bin": "int16 LE [cell], value * scale, -32768 = missing, year-to-date",
+  "IDX_cur_normal.bin": "int16 LE [cell], 1991-2020 mean of the same window, value * normal_scale"
+ },
+ "indices": {
+  "TR": {
+   "scale": 1,
+   "normal_scale": 0.02,
+   "finite_cells": 10617
+  },
+  "SU": {
+   "scale": 1,
+   "normal_scale": 0.02,
+   "finite_cells": 10617
+  },
+  "TX30": {
+   "scale": 1,
+   "normal_scale": 0.02,
+   "finite_cells": 10617
+  },
+  "TX35": {
+   "scale": 1,
+   "normal_scale": 0.02,
+   "finite_cells": 10617
+  },
+  "FD": {
+   "scale": 1,
+   "normal_scale": 0.02,
+   "finite_cells": 10617
+  },
+  "ID": {
+   "scale": 1,
+   "normal_scale": 0.02,
+   "finite_cells": 10617
+  },
+  "HDWN": {
+   "scale": 1,
+   "normal_scale": 0.02,
+   "finite_cells": 10617
+  },
+  "TXx": {
+   "scale": 0.01,
+   "normal_scale": 0.01,
+   "finite_cells": 10617
+  },
+  "TXn": {
+   "scale": 0.01,
+   "normal_scale": 0.01,
+   "finite_cells": 10617
+  },
+  "TNx": {
+   "scale": 0.01,
+   "normal_scale": 0.01,
+   "finite_cells": 10617
+  },
+  "TNn": {
+   "scale": 0.01,
+   "normal_scale": 0.01,
+   "finite_cells": 10617
+  },
+  "TMEAN": {
+   "scale": 0.01,
+   "normal_scale": 0.01,
+   "finite_cells": 10617
+  },
+  "TXMEAN": {
+   "scale": 0.01,
+   "normal_scale": 0.01,
+   "finite_cells": 10617
+  },
+  "TNMEAN": {
+   "scale": 0.01,
+   "normal_scale": 0.01,
+   "finite_cells": 10617
+  },
+  "DTR": {
+   "scale": 0.01,
+   "normal_scale": 0.01,
+   "finite_cells": 10617
+  },
+  "TX90p": {
+   "scale": 0.01,
+   "normal_scale": 0.02,
+   "finite_cells": 10617
+  },
+  "TN90p": {
+   "scale": 0.01,
+   "normal_scale": 0.02,
+   "finite_cells": 10617
+  },
+  "TX10p": {
+   "scale": 0.01,
+   "normal_scale": 0.02,
+   "finite_cells": 10617
+  },
+  "TN10p": {
+   "scale": 0.01,
+   "normal_scale": 0.02,
+   "finite_cells": 10617
+  },
+  "WSDI": {
+   "scale": 0.01,
+   "normal_scale": 0.02,
+   "finite_cells": 10617
+  },
+  "CSDI": {
+   "scale": 0.01,
+   "normal_scale": 0.02,
+   "finite_cells": 10617
+  },
+  "HDD": {
+   "scale": 0.5,
+   "normal_scale": 0.5,
+   "finite_cells": 10617
+  },
+  "CDD": {
+   "scale": 0.5,
+   "normal_scale": 0.5,
+   "finite_cells": 10617
+  },
+  "JJA_TXMEAN": {
+   "scale": 0.01,
+   "normal_scale": 0.01,
+   "finite_cells": 10617
+  },
+  "JJA_TNMEAN": {
+   "scale": 0.01,
+   "normal_scale": 0.01,
+   "finite_cells": 10617
+  },
+  "JJA_TMEAN": {
+   "scale": 0.01,
+   "normal_scale": 0.01,
+   "finite_cells": 10617
+  },
+  "DJF_TXMEAN": {
+   "scale": 0.01,
+   "normal_scale": 0.01,
+   "finite_cells": 10617
+  },
+  "DJF_TNMEAN": {
+   "scale": 0.01,
+   "normal_scale": 0.01,
+   "finite_cells": 10617
+  },
+  "DJF_TMEAN": {
+   "scale": 0.01,
+   "normal_scale": 0.01,
+   "finite_cells": 10617
+  }
+ }
+}
