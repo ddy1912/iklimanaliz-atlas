@@ -164,3 +164,11 @@ output{font:420 24px/1 var(--serif);min-width:2.6em;letter-spacing:-.01em}
   .nudge{margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* güncel (kısmi) yıl: yıl çubuğunun son basamağı, taralı grafik çubuğu */
+output small{display:block;font:500 12px/1.2 var(--sans);letter-spacing:0;color:#9a4a1a;margin-top:3px;white-space:nowrap}
+.yearrow.cur input{accent-color:#9a4a1a}
+output.cur{border-bottom:2px dashed #9a4a1a;padding-bottom:2px}
+.cur-note{font-size:13.5px;color:#5c3a1d;border-left:3px solid #9a4a1a;padding:2px 0 2px 10px;margin-top:-4px}
+.cur-note.on{background:repeating-linear-gradient(135deg,#fbf3ea 0 6px,#fff 6px 12px)}
+.k-part{width:14px!important;height:10px!important;border:1.2px solid #9a4a1a;background:repeating-linear-gradient(135deg,#9a4a1a 0 2px,#fff 2px 5px)}
+.cur-note b{font:inherit;font-weight:650;color:var(--ink)}

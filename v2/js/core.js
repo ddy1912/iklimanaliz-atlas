@@ -52,6 +52,25 @@ export function parseIndex(meta, root, ab, N) {
   return { meta, scale: meta.scale, slopeScale: meta.slope_scale, nY, y0: root.years.first, N, data, normal, trend };
 }
 
+// Güncel yıl (yıl içi, kesin değil): veri/indisler/guncel/. metaCur = meta_cur.json, e = metaCur.indices[kod];
+// buf = {data, normal}: int16 [hücre]. data * e.scale = yıl başından bugüne değer, normal * e.normal_scale = 1991–2020'nin
+// AYNI takvim penceresindeki ortalaması. Normal, eğilim ve dönem farkı bu dosyayı kullanmaz.
+export function parseCur(metaCur, e, buf, N) {
+  const data = new Int16Array(buf.data), normal = new Int16Array(buf.normal);
+  if (data.length !== N || normal.length !== N) throw new Error('güncel yıl dosyası beklenen boyutta değil');
+  return { year: metaCur.year, through: metaCur.through, partial: metaCur.partial, scale: e.scale, nscale: e.normal_scale, data, normal };
+}
+export const curValueAt = (cu, c) => { const d = cu.data[c]; return d === MISSING ? NaN : d * cu.scale; };
+export const curNormalAt = (cu, c) => { const d = cu.normal[c]; return d === MISSING ? NaN : d * cu.nscale; };
+export function areaCur(cu, cells, list) { // {value, normal}: cos enlem ağırlıklı, yalnızca geçerli hücreler
+  let s = 0, w = 0, sn = 0, wn = 0;
+  for (const c of list) {
+    const d = cu.data[c]; if (d !== MISSING) { s += d * cells.wgt[c]; w += cells.wgt[c]; }
+    const n = cu.normal[c]; if (n !== MISSING) { sn += n * cells.wgt[c]; wn += cells.wgt[c]; }
+  }
+  return { value: w ? s * cu.scale / w : NaN, normal: wn ? sn * cu.nscale / wn : NaN };
+}
+
 export const yearsOf = ix => Array.from({ length: ix.nY }, (_, i) => ix.y0 + i);
 export const valueAt = (ix, yi, c) => { const d = ix.data[yi * ix.N + c]; return d === MISSING ? NaN : d * ix.scale; };
 export const normalAt = (ix, c) => { const d = ix.normal[c]; return d === MISSING ? NaN : d * ix.scale; };

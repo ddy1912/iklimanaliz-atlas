@@ -10,7 +10,7 @@
 <link rel="preload" href="anasayfa/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="anasayfa/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="v2/vendor/leaflet.css">
-<link rel="stylesheet" href="v2/css/atlas2.css?v=1">
+<link rel="stylesheet" href="v2/css/atlas2.css?v=3">
 </head>
 <body>
 <a class="skip" href="#harita">Haritaya geç</a>
@@ -44,7 +44,7 @@
       <label class="ctl-l" for="yil">Yıl</label>
       <div class="yearrow">
         <button type="button" class="play" id="oynat" aria-pressed="false" aria-label="Yılları sırayla oynat">Oynat</button>
-        <input type="range" id="yil" min="1950" max="2025" step="1" value="2025">
+        <input type="range" id="yil" min="1950" max="2025" step="1" value="2025" aria-describedby="curBilgi">
         <output id="yilOut" for="yil">2025</output>
       </div>
     </div>
@@ -64,6 +64,7 @@
     </div>
   </form>
   <p class="def" id="tanim"></p>
+  <p class="def cur-note" id="curBilgi" hidden></p>
 
   <section class="stage" id="harita" aria-label="Harita ve seçili konum">
     <div class="mapcol">
@@ -153,6 +154,6 @@
 </footer>
 
 <script src="v2/vendor/leaflet.js"></script>
-<script type="module" src="v2/js/app.js?v=2"></script>
+<script type="module" src="v2/js/app.js?v=3"></script>
 </body>
 </html>

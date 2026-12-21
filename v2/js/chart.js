@@ -1,7 +1,7 @@
 // Yıllık seri grafiği (SVG): normalden sapma çubukları, 10 yıllık kayan ortalama, Sen eğim çizgileri.
-import { niceStep } from './colors.js';
+import { niceStep } from './colors.js?v=3';
 
-const INK = '#162e40', WARM = '#d6604d', COLD = '#4393c3';
+const INK = '#162e40', WARM = '#d6604d', COLD = '#4393c3', PART = '#9a4a1a';
 const fmt = (v, d) => v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 export function createChart(host, { height = 220, compact = false, onHover = () => {}, onPick = () => {} } = {}) {
@@ -13,52 +13,62 @@ export function createChart(host, { height = 220, compact = false, onHover = () 
   function draw() {
     if (!model || !W) return;
     const { years, values, normal, run, trends, dir, dec, sel } = model;
-    const n = years.length, pw = W - M.l - M.r, ph = height - M.t - M.b;
+    const ex = model.extra || null; // güncel (kısmi) yıl: {year, value, normal (aynı dönem normali), label}
+    const top = M.t + (ex ? 13 : 0);
+    const n = years.length + (ex ? 1 : 0), pw = W - M.l - M.r, ph = height - top - M.b, lastYear = ex ? ex.year : years[years.length - 1];
     const xs = y => M.l + (y - years[0] + .5) / n * pw;
     let lo = Infinity, hi = -Infinity;
     const take = v => { if (Number.isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } };
     for (const v of values) take(v);
     take(normal);
+    if (ex) { take(ex.value); take(ex.normal); }
     if (!model.zeroFloor) for (const t of trends) { take(t.intercept + t.slope * t.from); take(t.intercept + t.slope * t.to); }
     if (!(hi > lo)) { lo = (Number.isFinite(lo) ? lo : 0) - 1; hi = lo + 2; }
     const step = niceStep((hi - lo) / 4);
     let y0 = Math.floor((lo - (hi - lo) * .04) / step) * step, y1 = Math.ceil((hi + (hi - lo) * .04) / step) * step;
     if (model.zeroFloor && y0 < 0 && lo >= 0) y0 = 0;
-    const ys = v => M.t + (1 - (v - y0) / (y1 - y0)) * ph;
+    const ys = v => top + (1 - (v - y0) / (y1 - y0)) * ph;
     const tdec = step >= 1 ? 0 : step >= .1 ? 1 : 2;
     let s = `<svg viewBox="0 0 ${W} ${height}" width="${W}" height="${height}" role="img" aria-label="${(model.aria || '').replace(/"/g, '&quot;')}" focusable="false">`;
     // normal dönemi
     const nx0 = xs(1991) - pw / n / 2, nx1 = xs(2020) + pw / n / 2;
-    s += `<rect x="${nx0}" y="${M.t}" width="${nx1 - nx0}" height="${ph}" fill="#eef2f1"/>`;
+    s += `<defs><pattern id="hW" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><line x1="0" y1="0" x2="0" y2="5" stroke="${WARM}" stroke-width="2.4"/></pattern><pattern id="hC" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><line x1="0" y1="0" x2="0" y2="5" stroke="${COLD}" stroke-width="2.4"/></pattern></defs>`;
+    s += `<rect x="${nx0}" y="${top}" width="${nx1 - nx0}" height="${ph}" fill="#eef2f1"/>`;
     for (let v = y0; v <= y1 + 1e-9; v += step) { const y = ys(v); s += `<line x1="${M.l}" x2="${W - M.r}" y1="${y}" y2="${y}" stroke="#d3dcdf" stroke-width="1"/><text x="${M.l - 6}" y="${y + 4}" text-anchor="end" class="ct">${fmt(+v.toFixed(6), tdec)}</text>`; }
     const every = W < 420 ? 20 : 10;
-    for (let yr = Math.ceil(years[0] / every) * every; yr <= years[n - 1]; yr += every) s += `<text x="${xs(yr)}" y="${height - 6}" text-anchor="middle" class="ct">${yr}</text><line x1="${xs(yr)}" x2="${xs(yr)}" y1="${M.t + ph}" y2="${M.t + ph + 4}" stroke="#4a5f6d"/>`;
+    for (let yr = Math.ceil(years[0] / every) * every; yr <= lastYear; yr += every) s += `<text x="${xs(yr)}" y="${height - 6}" text-anchor="middle" class="ct">${yr}</text><line x1="${xs(yr)}" x2="${xs(yr)}" y1="${top + ph}" y2="${top + ph + 4}" stroke="#4a5f6d"/>`;
     // çubuklar
     const base = Number.isFinite(normal) ? normal : y0, bw = Math.max(1.3, pw / n * .64);
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < years.length; i++) {
       const v = values[i]; if (!Number.isFinite(v)) continue;
       const up = (v - base) * dir >= 0, ya = ys(v), yb = ys(base);
       s += `<rect x="${xs(years[i]) - bw / 2}" y="${Math.min(ya, yb)}" width="${bw}" height="${Math.max(.8, Math.abs(ya - yb))}" fill="${up ? WARM : COLD}" fill-opacity=".8"/>`;
     }
     if (Number.isFinite(normal)) s += `<line x1="${M.l}" x2="${W - M.r}" y1="${ys(normal)}" y2="${ys(normal)}" stroke="${INK}" stroke-width="1"/>`;
+    if (ex && Number.isFinite(ex.value)) { // kısmi yıl: taralı, çerçeveli çubuk; tabanı aynı takvim penceresinin normali
+      const b0 = Number.isFinite(ex.normal) ? ex.normal : (Number.isFinite(normal) ? normal : y0), up = (ex.value - b0) * dir >= 0, ya = ys(ex.value), yb = ys(b0), bx = xs(ex.year), cw = Math.max(bw * 1.7, 5.5);
+      s += `<rect x="${bx - cw / 2}" y="${Math.min(ya, yb)}" width="${cw}" height="${Math.max(1.2, Math.abs(ya - yb))}" fill="url(#${up ? 'hW' : 'hC'})" stroke="${up ? WARM : COLD}" stroke-width="1.2"/>`;
+      if (Number.isFinite(ex.normal)) s += `<line x1="${bx - cw}" x2="${bx + cw}" y1="${yb}" y2="${yb}" stroke="${PART}" stroke-width="1.6"/>`;
+      s += `<text x="${W - M.r}" y="${M.t + 7}" text-anchor="end" class="ct" font-weight="600" fill="${PART}" stroke="#fff" stroke-width="3" paint-order="stroke">${ex.label}</text>`;
+    }
     // kayan ortalama
     let d = ''; run.forEach((v, i) => { if (Number.isFinite(v)) d += (d ? 'L' : 'M') + xs(years[i]).toFixed(1) + ' ' + ys(v).toFixed(1); });
     if (d) s += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
     // eğimler (çizim alanına kırpılır)
-    s += `<clipPath id="cp"><rect x="${M.l}" y="${M.t}" width="${pw}" height="${ph}"/></clipPath><g clip-path="url(#cp)">`;
+    s += `<clipPath id="cp"><rect x="${M.l}" y="${top}" width="${pw}" height="${ph}"/></clipPath><g clip-path="url(#cp)">`;
     for (const t of trends) {
       const a = t.intercept + t.slope * t.from, b = t.intercept + t.slope * t.to;
       s += `<line x1="${xs(t.from)}" x2="${xs(t.to)}" y1="${ys(a)}" y2="${ys(b)}" stroke="#fff" stroke-width="4.2" stroke-linecap="round"/><line x1="${xs(t.from)}" x2="${xs(t.to)}" y1="${ys(a)}" y2="${ys(b)}" stroke="${INK}" stroke-width="1.5" stroke-dasharray="${t.dash}" stroke-linecap="butt"/>`;
     }
     s += '</g>';
     // seçili yıl / imleç
-    const mark = (yr, cls) => { const i = yr - years[0]; if (i < 0 || i >= n) return ''; const v = values[i]; let o = `<line x1="${xs(yr)}" x2="${xs(yr)}" y1="${M.t}" y2="${M.t + ph}" stroke="${cls === 'sel' ? '#a7311d' : INK}" stroke-width="1" ${cls === 'sel' ? '' : 'stroke-dasharray="2 3"'}/>`; if (Number.isFinite(v)) o += `<circle cx="${xs(yr)}" cy="${ys(v)}" r="3.6" fill="#fff" stroke="${cls === 'sel' ? '#a7311d' : INK}" stroke-width="1.8"/>`; return o; };
+    const mark = (yr, cls) => { const i = yr - years[0]; if (i < 0 || i >= n) return ''; const v = i < years.length ? values[i] : ex.value; let o = `<line x1="${xs(yr)}" x2="${xs(yr)}" y1="${top}" y2="${top + ph}" stroke="${cls === 'sel' ? '#a7311d' : INK}" stroke-width="1" ${cls === 'sel' ? '' : 'stroke-dasharray="2 3"'}/>`; if (Number.isFinite(v)) o += `<circle cx="${xs(yr)}" cy="${ys(v)}" r="3.6" fill="#fff" stroke="${cls === 'sel' ? '#a7311d' : INK}" stroke-width="1.8"/>`; return o; };
     if (sel != null) s += mark(sel, 'sel');
     const cur = hoverYear ?? cursor; if (cur != null && cur !== sel) s += mark(cur, 'hov');
-    s += `<rect class="hit" x="${M.l}" y="${M.t}" width="${pw}" height="${ph}" fill="transparent"/></svg>`;
+    s += `<rect class="hit" x="${M.l}" y="${M.t}" width="${pw}" height="${ph + (top - M.t)}" fill="transparent"/></svg>`;
     host.innerHTML = s;
     const hit = host.querySelector('.hit'), svg = host.querySelector('svg');
-    const yearAt = ev => { const r = svg.getBoundingClientRect(); const x = (ev.clientX - r.left) * (W / r.width); return Math.max(years[0], Math.min(years[n - 1], Math.round(years[0] + (x - M.l) / pw * n - .5))); };
+    const yearAt = ev => { const r = svg.getBoundingClientRect(); const x = (ev.clientX - r.left) * (W / r.width); return Math.max(years[0], Math.min(lastYear, Math.round(years[0] + (x - M.l) / pw * n - .5))); };
     hit.addEventListener('pointermove', ev => { hoverYear = yearAt(ev); onHover(hoverYear); draw2(); });
     hit.addEventListener('pointerleave', () => { hoverYear = null; onHover(null); draw2(); });
     hit.addEventListener('click', ev => onPick(yearAt(ev)));
@@ -67,7 +77,7 @@ export function createChart(host, { height = 220, compact = false, onHover = () 
   const draw2 = () => { if (pending) return; pending = requestAnimationFrame(() => { pending = 0; draw(); }); };
   host.addEventListener('keydown', e => {
     if (!model) return;
-    const a = model.years[0], b = model.years[model.years.length - 1];
+    const a = model.years[0], b = model.extra ? model.extra.year : model.years[model.years.length - 1];
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End') {
       e.preventDefault(); let c = cursor ?? model.sel ?? b;
       c = e.key === 'Home' ? a : e.key === 'End' ? b : Math.max(a, Math.min(b, c + (e.key === 'ArrowRight' ? 1 : -1)));

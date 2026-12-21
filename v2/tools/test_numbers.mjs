@@ -1,5 +1,5 @@
 // Sayısal doğrulama: aynı ikili dosyaları okur. Kullanım: node v2/tools/test_numbers.mjs
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import * as core from '../js/core.js';
@@ -57,5 +57,44 @@ check('81 ilin hepsinde en az bir hücre; maske dışı hücre 255', counts.size
 const iller = JSON.parse(readFileSync(path.join(root, '../../v2/data/iller.json'), 'utf8'));
 check('Kırşehir hücresi → Kırşehir', iller[prov[kr]].ad === 'Kırşehir', iller[prov[kr]].ad);
 check('İzmir hücresi → İzmir', iller[prov[iz]].ad === 'İzmir', iller[prov[iz]].ad);
+// 5) güncel yıl (yıl içi) dosyaları: ayrıştırma (sentetik) ve, varsa, gerçek dosyalar
+{
+  const N4 = 4, cl = { N: N4, wgt: Float32Array.from([1, 1, 2, 1]) };
+  const mc = { year: 2026, through: '2026-12-14', partial: true };
+  const e = { scale: 0.01, normal_scale: 0.02 };
+  const buf = { data: Int16Array.from([1000, -32768, 2000, 3000]).buffer, normal: Int16Array.from([500, 600, -32768, 1500]).buffer };
+  const cu = core.parseCur(mc, e, buf, N4);
+  check('parseCur: ölçek ve eksik değer', core.curValueAt(cu, 0) === 10 && Number.isNaN(core.curValueAt(cu, 1)) && core.curNormalAt(cu, 3) === 30 && Number.isNaN(core.curNormalAt(cu, 2)));
+  const ac = core.areaCur(cu, cl, [0, 1, 2, 3]);
+  check('areaCur: enlem ağırlıklı, yalnız geçerli hücreler', Math.abs(ac.value - (10 * 1 + 20 * 2 + 30 * 1) / 4) < 1e-9 && Math.abs(ac.normal - (10 + 12 + 30) / 3) < 1e-9, JSON.stringify(ac));
+  let threw = false; try { core.parseCur(mc, e, buf, 5); } catch { threw = true; }
+  check('parseCur: yanlış boyutta dosya reddedilir', threw);
+  const gdir = path.join(root, 'guncel');
+  if (existsSync(path.join(gdir, 'meta_cur.json'))) {
+    const mcur = JSON.parse(readFileSync(path.join(gdir, 'meta_cur.json'), 'utf8'));
+    const rg = f => { const b = readFileSync(path.join(gdir, f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+    const days = mcur.days, codes = Object.keys(meta.indices);
+    check('meta_cur: yıl = son yıl + 1, hücre sayısı, tarih', mcur.year === meta.years.last + 1 && mcur.ncells === cells.N && mcur.through.startsWith(String(mcur.year)) && days >= 1 && days <= 366, `${mcur.year} ${mcur.through} ${days} gün`);
+    check('meta_cur: bütün göstergeler var ve ölçekler ana paketle aynı', codes.every(k => mcur.indices[k] && mcur.indices[k].scale === meta.indices[k].scale));
+    let okAll = true; const notes = [];
+    for (const k of codes) {
+      const cuk = core.parseCur(mcur, mcur.indices[k], { data: rg(k + '_cur.bin'), normal: rg(k + '_cur_normal.bin') }, cells.N);
+      let fin = 0, mn = Infinity, mx = -Infinity, nfin = 0;
+      for (const c of list) { const v = core.curValueAt(cuk, c); if (Number.isFinite(v)) { fin++; mn = Math.min(mn, v); mx = Math.max(mx, v); } if (Number.isFinite(core.curNormalAt(cuk, c))) nfin++; }
+      const g = meta.indices[k].group, seasonalLate = k.startsWith('JJA') && mcur.through < mcur.year + '-06-01';
+      const lim = { counts: [0, days], percentile: [0, k === 'WSDI' || k === 'CSDI' ? days : 100.0001], extremes: [-60, 60], means: [-60, 60], seasonal: [-60, 60], degreedays: [0, 9000] }[g];
+      const good = (seasonalLate ? fin === 0 : fin / list.length > 0.99) && mn >= lim[0] - 1e-6 && mx <= lim[1] + 1e-6 && (seasonalLate ? true : nfin / list.length > 0.99);
+      if (!good) { okAll = false; notes.push(`${k}: geçerli ${fin}/${list.length}, aralık ${mn}…${mx}, normal ${nfin}`); }
+    }
+    check('güncel yıl: 29 göstergenin hepsi geçerli hücre ve beklenen değer aralığında', okAll, notes.join(' | '));
+    const cuT = core.parseCur(mcur, mcur.indices.TMEAN, { data: rg('TMEAN_cur.bin'), normal: rg('TMEAN_cur_normal.bin') }, cells.N);
+    const at = core.areaCur(cuT, cells, list);
+    check('güncel yıl: Türkiye ort. Tmean anomalisi makul (−4…+6 °C)', Math.abs(at.value - at.normal) < 6 && at.value > -5 && at.value < 25, `değer ${at.value.toFixed(2)} normal ${at.normal.toFixed(2)} fark ${(at.value - at.normal).toFixed(2)}`);
+    if (mcur.through.endsWith('-12-31')) { // yıl tamamsa, aynı pencere normali yıllık normale eşit olmalı
+      const a = core.areaNormal(TM, cells, list);
+      check('tam yılda aynı pencere normali = yıllık normal', Math.abs(at.normal - a) < 0.02, at.normal.toFixed(3) + ' / ' + a.toFixed(3));
+    }
+  } else console.log('ATLANDI güncel yıl dosyaları (veri/indisler/guncel/meta_cur.json yok)');
+}
 console.log(fail ? `\n${fail} kontrol başarısız` : '\nTüm kontroller geçti');
 process.exit(fail ? 1 : 0);

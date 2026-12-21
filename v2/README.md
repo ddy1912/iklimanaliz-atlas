@@ -11,3 +11,7 @@
 
 - `tools/build_provinces.py`: `veri/indisler/province_of_cell.bin`, `data/iller.json` (il MERKEZİ koordinatları; geonamescache), `data/geo.json`.
 - `tools/test_numbers.mjs`: `node v2/tools/test_numbers.mjs`; İzmir 2025 TR = 69, TX35 = 59, Kırşehir TR = 8, Türkiye ortalaması Tmean eğimi (+0,547 °C/10 yıl), tarayıcı p değerleri ile dosya p değerlerinin uyumu, il ataması.
+
+## Güncel yıl (yıl içi, kesin değil)
+
+`../veri/indisler/guncel/` günlük işlem hattı tarafından yazılır (`ia/ytd/` ve `ia/publish_atlas.py`, `tubitak-era5-drive` deposu): `meta_cur.json` (yıl, son gün, `partial`), her gösterge için `KOD_cur.bin` (yıl başından bugüne, `scale`) ve `KOD_cur_normal.bin` (1991–2020’nin **aynı takvim penceresindeki** ortalaması, `normal_scale`), hücre başına int16. Arayüz bunları yalnızca `meta_cur.year == meta.years.last + 1` ise kullanır; dosyalar yoksa atlas 1950–2025 ile çalışır. Yıl çubuğunun son basamağı (Yıl ve Anomali), hücre/il grafiğinin taralı son çubuğu ve Türkiye şeridi bunu gösterir. Normal, eğilim ve dönem farkı 1950–2025 kalır. Yıllık bakım: `tubitak-era5-drive/ia/YILLIK_BAKIM.md`.
