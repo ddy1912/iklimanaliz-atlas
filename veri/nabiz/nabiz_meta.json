@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "archive": "nabiz_1950-2025.csv",
+ "archive_through": "2025-12-31",
+ "years_rolling": [],
+ "through": "2025-12-31",
+ "mask_cells": 7958,
+ "weights": "cos(latitude), normalised over the mask cells",
+ "generated_utc": "2026-12-21T06:14:55Z",
+ "bad_days": [
+  "1950-01-01"
+ ]
+}
