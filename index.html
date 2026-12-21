@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Türkiye sıcaklık ve yağış atlası, 1950–2025 · İklimAnaliz</title>
-<meta name="description" content="ERA5-Land verisiyle 0,1° çözünürlükte Türkiye’nin 1950–2025 yıllık sıcaklık göstergeleri: yıllık değerler, 1991–2020 normali, anomali, eğilim ve dönem farkı; hücre ve il düzeyinde.">
+<meta name="description" content="ERA5-Land verisiyle 0,1° çözünürlükte Türkiye’nin 1950–2025 yıllık sıcaklık ve yağış göstergeleri: yıllık değerler, 1991–2020 normali, anomali, eğilim ve dönem farkı; hücre ve il düzeyinde.">
 <meta name="theme-color" content="#fcfcfa">
 <link rel="icon" href="kurumsal/assets/logo-mark.svg" type="image/svg+xml">
 <link rel="preload" href="kurumsal/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -35,7 +35,7 @@
 
 <main id="icerik">
   <section class="intro" aria-labelledby="baslik">
-    <h1 id="baslik" data-eski="Türkiye’nin sıcaklık göstergeleri, 1950–2025">Türkiye’nin sıcaklık göstergeleri, 1950–2025</h1>
+    <h1 id="baslik" data-eski="Türkiye’nin sıcaklık ve yağış göstergeleri, 1950–2025">Türkiye’nin sıcaklık ve yağış göstergeleri, 1950–2025</h1>
     <p class="lede">ERA5-Land yeniden analizinden 0,1° çözünürlükte (hücre başına yaklaşık 9 × 11 km) 29 sıcaklık ve 17 yağış göstergesi. Yıllık değer, 1991–2020 normali, anomali, eğilim ve iki dönem arasındaki fark; hücre ya da il için. 2025–2026 için ayrıca saatlik UTCI’den türetilmiş beş termal konfor göstergesi (aylık ve yıllık).</p>
   </section>
 
@@ -196,6 +196,7 @@
             <p>R95p ve R99p, günlük yağışı 1961–1990 ıslak gün yağışlarının 95. ve 99. persantilini aşan günlerin toplamıdır; persantil her hücre için bütün yıl boyunca tek değerdir (Hyndman–Fan tip 8). R95pTOT, R95p’nin PRCPTOT’a oranıdır. Normal 1991–2020 ortalamasıdır. <b>Normalin yüzdesi</b> anomalisi 100·(yıl − normal)/normal olarak hesaplanır; normali 10 mm’nin altındaki hücreler (örneğin güney kıyısında yaz) boş bırakılır. Eğilim, sıcaklıktaki yöntemle aynıdır: Theil–Sen eğimi, Hamed–Rao değiştirilmiş Mann–Kendall sınaması, Türkiye hücreleri için Benjamini–Hochberg FDR (α = 0,10).</p>
             <h3>Sınırlılıklar</h3>
             <p>Yağış, yeniden analizin en belirsiz alanlarından biridir. ERA5-Land hücrelerinde <b>çise fazlalığı</b> bilinir: 1 mm’nin altındaki yağışlı günler gözlemden çoktur, bu yüzden ıslak gün sayısı yüksek, CDD kısa çıkabilir (bu nedenle PRCPTOT ve PTOT ayrı verilir). Yerel konvektif ve çok şiddetli yağış 0,1° hücre ortalamasında sönümlenir; Rx1day ve R99p istasyon değerlerinin altında kalabilir. 1979 öncesinde yağış, uydu öncesi kuvvetleme verisiyle daha belirsizdir ve gözlem sistemi değişiklikleri sahte eğilim üretebilir; 1981–2025 daha güvenilirdir. Dağlık ve kıyı hücrelerinde yükseklik farkları önemlidir. Değerler hücre değeridir, istasyon ölçümü değildir.</p>
+            <p><b>Resmî alansal yağışla karşılaştırma.</b> Meteoroloji Genel Müdürlüğü’nün istasyon tabanlı Türkiye alansal yağış normali (1991–2020) 573,4 mm’dir. Buradaki ERA5-Land Türkiye ortalaması (PRCPTOT, aynı dönem) 672 mm, yani yaklaşık %17 daha yüksektir. 2025 için MGM 414,9 mm (normalin %27,6 altı) verirken ERA5-Land 520 mm (normalin yaklaşık %23 altı) verir; MGM’de 2025 kaydın en kurak yılıdır, burada ise 2008’in (514 mm) hemen arkasında ikinci sıradadır. Bu yüzden mutlak milimetre değerleri yerine normale göre yüzde sapmaları ve sıralamaları, onları da dikkatle, karşılaştırın. Kaynak: MGM, 2025 Yılı Alansal Yağış Değerlendirmesi.</p>
             <p><a href="veri/yagis/METHODS.md">Yağış yönteminin tam metni (METHODS.md)</a> · <a href="veri/yagis/SANITY.md">Doğrulama notları</a> · <a href="veri/yagis/meta.json">meta.json</a></p>
           </div>
         </div>
