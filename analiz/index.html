@@ -11,7 +11,7 @@
 <link rel="preload" href="../kurumsal/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../kurumsal/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../v2/vendor/leaflet.css">
-<link rel="stylesheet" href="css/analiz.css?v=1">
+<link rel="stylesheet" href="css/analiz.css?v=2">
 <link rel="stylesheet" href="/menu.css">
 <script defer src="/menu.js"></script>
 </head>
@@ -37,6 +37,11 @@
     <h1>Kişiye özel analiz</h1>
     <p class="lede">Bir alan, bir ya da birkaç gösterge ve bir yıl aralığı seçin. Eğilim, dönem farkı ve anlamlılık, 0,1° ERA5-Land hücrelerinden doğrudan tarayıcınızda hesaplanır; çıktı bir sayfalık rapor, CSV ve paylaşılabilir bağlantıdır.</p>
   </div>
+
+  <nav class="analysis-tabs" aria-label="Analiz türü">
+    <a href="./" aria-current="page">Yıllık ve mevsimlik</a>
+    <a href="./gunluk/">Günlük zaman serisi</a>
+  </nav>
 
   <div class="layout" id="layout">
     <div class="col-l">
@@ -135,3 +140,4 @@
 <script type="module" src="js/app.js?v=1"></script>
 </body>
 </html>
+
