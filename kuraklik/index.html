@@ -24,8 +24,8 @@
 <link rel="preload" href="../kurumsal/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../kurumsal/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../v2/vendor/leaflet.css">
-<link rel="stylesheet" href="kuraklik.css?v=1">
-<link rel="stylesheet" href="/menu.css">
+<link rel="stylesheet" href="kuraklik.css?v=2">
+<link rel="stylesheet" href="/menu.css?v=3">
 <script defer src="/menu.js?v=3"></script>
 </head>
 <body>
@@ -36,7 +36,7 @@
   <nav id="ia-links" aria-label="Ana gezinme">
     <a href="/">Atlas</a>
     <a href="/il/">İller</a>
-    <a href="/nabiz/">İklim nabzı</a><a href="/ozet/">Aylık özet</a>
+    <a href="/nabiz/">İklim nabzı</a><a href="/ozet/">Aylık özet</a><a href="/kuraklik/" aria-current="page">Kuraklık</a>
     <a href="/guncel/gelecek.html">Projeksiyonlar</a>
     <a href="/analiz/">Özel analiz</a>
     <a href="/kurumsal/">Kurumsal</a>
@@ -81,6 +81,7 @@
       </div>
       <div class="readout" id="ro1" aria-hidden="true"></div>
       <div class="chart" id="c1" tabindex="0" role="group"></div>
+      <p class="golge" id="golge1">Gri bant, 1965–1974: veri bu yıllarda istasyonlardan yağışlı, kuraklıklar olduğundan hafif görünebilir.</p>
     </section>
     <section class="blk" id="turkiye" aria-labelledby="h-tr">
       <div class="blk-h">
@@ -89,6 +90,7 @@
       </div>
       <div class="readout" id="ro2" aria-hidden="true"></div>
       <div class="chart" id="c2" tabindex="0" role="group"></div>
+      <p class="golge" id="golge2">Gri bant, 1965–1974: veri bu yıllarda istasyonlardan yağışlı, kuraklıklar olduğundan hafif görünebilir.</p>
       <details id="tablo"><summary>Bütün iller, seçili ay</summary><button type="button" id="csvIl">CSV indir</button><div class="tscroll" tabindex="0" role="region" aria-label="İl tablosu"></div></details>
     </section>
   </div>
@@ -112,6 +114,6 @@
 </footer>
 <noscript><p class="col">Bu sayfa JavaScript gerektirir. Türkiye serisi <a href="../veri/kuraklik/turkiye.json">veri/kuraklik/turkiye.json</a> dosyasındadır.</p></noscript>
 <script src="../v2/vendor/leaflet.js" defer></script>
-<script type="module" src="kuraklik.js?v=1"></script>
+<script type="module" src="kuraklik.js?v=2"></script>
 </body>
 </html>

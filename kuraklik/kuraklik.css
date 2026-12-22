@@ -72,3 +72,5 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 }
 @media(max-width:420px){.ayar .grup{width:100%}.ayar select{flex:1 1 0;min-width:0;padding:0 6px}#enson{padding:0 9px}.seg button{padding:0 9px}#olcek{width:100%}#olcek button{flex:1}.lej{gap:4px 12px;font-size:13px}}
 @media(max-width:900px),(pointer:coarse){button,select,.iller button{min-height:44px}.ayar .ok{width:44px}.leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important}}
+
+.golge{margin:6px 0 0;font-size:13px;color:var(--muted)}.golge::before{content:"";display:inline-block;width:14px;height:10px;margin-right:7px;background:#dfe5e7}

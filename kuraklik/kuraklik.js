@@ -37,6 +37,8 @@ function grafik(host, { gez, sec }) {
       s += '</linearGradient>';
     }
     s += '</defs>';
+    const b0 = Math.max(m.bas, (1965 - m.y0) * 12), b1 = Math.min(m.n, (1975 - m.y0) * 12); // ERA5-Land yağışının istasyonlardan belirgin yüksek olduğu dönem (ia/drought/METHODS.md)
+    if (b1 > b0) s += `<rect x="${X(b0)}" y="${M.t}" width="${X(b1) - X(b0)}" height="${ph}" fill="#e6eaeb"/>`;
     for (const v of m.cizgi) s += `<line x1="${M.l}" x2="${W - M.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#d3dcdf"/><text x="${M.l - 6}" y="${Y(v) + 4}" text-anchor="end">${m.et(v)}</text>`;
     const y0 = Math.floor(m.bas / 12), y1 = Math.ceil(m.n / 12), her = y1 - y0 > 15 ? (W < 520 ? 20 : 10) : W < 520 ? 3 : 1;
     for (let y = y0; y < y1; y++) { const yil = y + m.y0; if (yil % her || y * 12 < m.bas) continue; s += `<text x="${X(y * 12)}" y="${H - 6}" text-anchor="${y * 12 === m.bas ? 'start' : 'middle'}">${yil}</text><line x1="${X(y * 12)}" x2="${X(y * 12)}" y1="${M.t + ph}" y2="${M.t + ph + 4}" stroke="#4a5f6d"/>`; }
@@ -128,7 +130,9 @@ function grafik(host, { gez, sec }) {
   const oku1 = i => { $('ro1').innerHTML = S ? `<b>${ayAd(i)}</b> · ` + (S[i] === MISS ? (i < st.k - 1 ? `veri ${Y0} yılında başlıyor` : 'kuru mevsim, değer yok') : `${SINIF[sinif(S[i])]} (${spi(S[i])})`) : ''; };
   const g1 = grafik($('c1'), { gez: i => oku1(i ?? st.i), sec: i => ayaGit(i) }), g2 = grafik($('c2'), { gez: i => oku2(i ?? st.i), sec: i => ayaGit(i) });
   const bas = () => (st.ara ? Math.max(0, n - st.ara * 12) : 0), R = i => RENK[i], C = meta.classes, lim = meta.limit;
+  function golge() { const y = bas() >= (1975 - Y0) * 12; $('golge1').hidden = $('golge2').hidden = y; }
   function grafik1() {
+    golge();
     if (!S) return; const v = Float32Array.from(S, x => (x === MISS ? NaN : x * ADIM));
     g1({ n, bas: bas(), y0: Y0, ust: lim, alt: -lim, taban: 0, cizgi: [-3, -2, -1, 0, 1, 2, 3], et: x => f(x), secili: st.i, dizi: [v], gecis: [[[lim, C[2], R(6)], [C[2], C[1], R(5)], [C[1], C[0], R(4)], [C[0], -C[0], '#b4bfc2'], [-C[0], -C[1], R(2)], [-C[1], -C[2], R(1)], [-C[2], -lim, R(0)]]] }); oku1(st.i);
   }
@@ -193,7 +197,7 @@ function grafik(host, { gez, sec }) {
   $('okuMetin').innerHTML = [`Harita, son 1, 3, 6, 12 ya da 24 ayda düşen yağışın o yer ve o mevsim için ne kadar olağan dışı olduğunu gösterir. Eksi değer olağandan kuru, artı değer olağandan yağışlı demektir. Kısa dönemler tarım, uzun dönemler su kaynakları için daha anlamlıdır.`,
     `Zaten çok az yağış düşen mevsimlerde birkaç milimetrelik fark büyük görünür; ${meta.reference.join('–')} ortalaması ayda ${meta.dry_mm_per_month} mm’nin altında kalan dönemler bu yüzden gri bırakıldı.`,
     'Hesap yalnız yağışa bakar, sıcağın artırdığı buharlaşmayı içermez.',
-    'Yağış, istasyon ölçümü değil ERA5-Land yeniden analizidir; 1979 öncesi daha belirsizdir, özellikle 1965–1974 arasında veri istasyonlardan daha yağışlı olduğu için o yılların kuraklıkları hafif görünebilir.',
+    'Yağış, istasyon ölçümü değil ERA5-Land yeniden analizidir; 1979 öncesi daha belirsizdir, özellikle grafiklerde gri bantla gösterilen 1965–1974 yıllarında.',
     'Yöntem: Standartlaştırılmış Yağış İndisi, SPI (McKee vd. 1993; sıfır yağış için <a href="https://doi.org/10.1002/joc.4267">Stagge vd. 2015</a>).'].map(x => `<p>${x}</p>`).join('');
   const ar = (a, b) => `${f(a, 1)} ile ${f(b, 1)}`; $('sinif').innerHTML = [`${f(-C[2], 1)} ve altı`, ar(-C[2], -C[1]), ar(-C[1], -C[0]), ar(-C[0], C[0]), ar(C[0], C[1]), ar(C[1], C[2]), `${f(C[2], 1)} ve üstü`].map((a, i) => `<li>${kare(RENK[i])}<span>${buyuk(SINIF[i])}</span><span>${a}</span></li>`).join('');
   $('c2').setAttribute('aria-label', 'Türkiye’de kurak alanın payı, aylık. Sol ve sağ ok bir ay, yukarı ve aşağı ok bir yıl kaydırır; Enter o ayı haritada açar.');
