@@ -1,0 +1,54 @@
+/* /sicak-dalga/: ortak dil nabiz.css'ten gelir, burada yalnız bu sayfaya özgü olanlar */
+.cizelge{cursor:pointer;margin-top:4px}
+.cizelge .satir{stroke:#eef1ef;stroke-width:1}
+.cizelge .sec{fill:none;stroke:var(--ink);stroke-width:2}
+.cizelge .uzer{fill:none;stroke:var(--ink);stroke-width:1}
+.key i.kutu{width:22px;border:0;border-radius:1px}
+#dalga{outline:0}
+.olay{display:grid;grid-template-columns:minmax(0,17fr) minmax(0,8fr);gap:20px clamp(24px,3vw,48px);margin-top:16px;align-items:start}
+.harita-s,.ozet{min-width:0}
+#map{height:clamp(270px,38vw,470px);background:#cfe0e6;outline-offset:-3px;font-family:var(--sans);z-index:0}
+.climate{pointer-events:none}
+.maptip{position:absolute;z-index:1001;pointer-events:none;background:var(--ink);color:#fff;font-size:13px;line-height:1.35;padding:6px 10px;white-space:nowrap}
+.leaflet-bar{border:1px solid var(--ink)!important;box-shadow:none!important;border-radius:0!important}
+.leaflet-bar a{border-radius:0!important;color:var(--ink);background:var(--paper);width:34px!important;height:34px!important;line-height:34px!important;display:flex!important;align-items:center;justify-content:center;border-bottom:1px solid var(--rule)!important}
+.leaflet-bar a:last-child{border-bottom:0!important}
+.lej{margin:12px 0 8px;font-size:13px;color:var(--muted);min-height:58px}
+.lej b{display:block;font-weight:600;color:var(--ink);margin-bottom:5px}
+.lej .bar{display:flex;max-width:520px;height:12px;box-shadow:inset 0 0 0 1px rgba(22,46,64,.25)}
+.lej .bar i{flex:1}
+.lej .tk{position:relative;max-width:520px;height:18px;font-size:12px;font-variant-numeric:tabular-nums}
+.lej .tk span{position:absolute;top:2px;transform:translateX(-50%)}
+.yer{min-height:1.5em;margin:8px 0 6px;font-size:14px}
+.tools.alt{justify-content:space-between}
+.kredi{font-size:12px;color:var(--muted)}
+.ozet dl{margin:0;border-top:2px solid var(--ink)}
+.ozet dl>div{padding:9px 0 10px;border-bottom:1px solid var(--rule-soft)}
+.ozet dt{font-size:13px;color:var(--muted)}
+.ozet dd{margin:1px 0 0;font:400 21px/1.25 var(--serif);font-variant-numeric:lining-nums}
+.ozet dd small{display:block;font:400 13px/1.4 var(--sans);color:var(--muted)}
+.ozet h3{font-size:19px;margin:16px 0 4px}
+.ozet p{margin:0;font-size:14px;line-height:1.5;color:#2d4553}
+.im{display:inline-block;font:500 12px/1.3 var(--sans);letter-spacing:0;color:var(--red);border:1px solid currentColor;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}
+.tkap{overflow-x:auto;margin-top:14px}
+.tkap.uzun{max-height:430px;overflow:auto;border:1px solid var(--rule-soft)}
+.sira td.b{width:20%}
+.git{font:500 14px/1.35 var(--sans);color:var(--ink);background:none;border:0;padding:7px 0;margin:-6px 0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.git:hover{color:var(--red)}
+tr.cur td{background:var(--tint)}
+select{font:500 15px var(--sans);min-height:40px;padding:0 10px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:0;max-width:100%}
+.egilim{font-size:15px;line-height:1.55;max-width:46em;color:#2d4553}
+.method b{font-weight:600;color:var(--ink)}
+@media(max-width:860px){
+  .olay{grid-template-columns:1fr}
+  #map{height:clamp(230px,56vw,470px)}
+  .git,select{min-height:44px}
+  .leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important}
+}
+@media(max-width:620px){
+  #map .leaflet-control-container{display:none} /* düğmeler doğu illerini örtüyordu; iki parmakla yakınlaşır */
+  .dar0{display:none}
+  .sira .b{display:none}
+  .sira th,.sira td,#ilTablo th,#ilTablo td{padding:7px 6px;font-size:13.5px;white-space:normal}
+  #katman{display:flex}#katman button{flex:1 1 auto;padding:4px 6px;font-size:13px;white-space:normal}
+}
