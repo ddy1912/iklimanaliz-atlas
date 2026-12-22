@@ -38,12 +38,12 @@ const imMetin = o => (o.suruyor ? ', sürüyor' : '') + (o.kesinDegil ? ', henü
 
 // ---------- üst bölüm ----------
 function ust() {
-  const { O, sirali, Y, a, g } = D, e = sirali[0], b = Y[Y.length - 1], s = O.filter(o => o.suruyor), son = O[O.length - 1];
-  $('giris').textContent = `${a.ilk_yil}’den bugüne Mayıs–Eylül döneminde ${O.length} sıcak hava dalgası yaşandı. En şiddetlisi ${aralik(e.bas, e.bit)} dalgası${e.kesinDegil ? ' (henüz kesin değil)' : ''}.`;
+  const { O, sirali, Y, a, g } = D, e = sirali[0], e2 = sirali[1], b = Y[Y.length - 1], s = O.filter(o => o.suruyor), son = O[O.length - 1];
+  $('giris').textContent = `${a.ilk_yil}’den bugüne Mayıs–Eylül döneminde ${O.length} sıcak hava dalgası yaşandı. En şiddetli ikisi ${aralik(e.bas, e.bit)} ve ${aralik(e2.bas, e2.bit)} dalgaları${e.kesinDegil || e2.kesinDegil ? ' (henüz kesin değil)' : ''}.`;
   $('guncel').textContent = `Her gece güncellenir, veri birkaç gün geriden gelir. Son veri günü: ${gun(g.son_gun)}. ${a.son_yil + 1 === D.sonYil ? D.sonYil : `${a.son_yil + 1}–${D.sonYil}`} değerleri henüz kesin değildir.`;
   const n = Y.filter(y => y.yil >= 1991 && y.yil <= 2020).map(y => y.gun), tam = Y.filter(y => y.yil <= a.son_yil), s10 = tam.slice(-10), i10 = tam.slice(0, 10);
   const k = [
-    ['En şiddetli dalga', e.yil, '', `${aralik(e.bas, e.bit, false)}, ${e.sure} gün. Şiddet ${f(e.siddet)}.`],
+    ['En şiddetli iki dalga', `${e.yil}, ${e2.yil}`, '', `Şiddet ${f(e.siddet)} ve ${f(e2.siddet)}. Aradaki sıra, dalganın sınırının nasıl çizildiğine bağlı.`],
     [`${b.yil} yılında`, b.sayi, 'dalga', `Toplam ${b.gun} gün; henüz kesin değil. 1991–2020 ortalaması yılda ${f(ort(n), 0)} gün.`],
     ['Son veri gününde', s.length ? 'Sürüyor' : 'Dalga yok', '', s.length ? s.map(o => `${gun(o.bas, false)} tarihinde başladı.`).join(' ') : `Son dalga ${gun(son.bit)} tarihinde bitti.`],
     [`Yılda dalga günü, ${s10[0].yil}–${s10[9].yil}`, f(ort(s10.map(y => y.gun)), 0), 'gün', `${i10[0].yil}–${i10[9].yil} ortalaması ${f(ort(i10.map(y => y.gun)), 0)} gün.`],
