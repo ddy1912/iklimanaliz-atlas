@@ -54,11 +54,11 @@ for (const k of Object.keys(SINIR)) {
 
 let metaP = null;
 export const getMeta = () => (metaP ||= (async () => {
-  const get = async f => { const r = await fetch(BASE + f); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
-  const meta = await get('meta.json?v=' + V);
-  // güncel yılın tamamlanmış ayları: meta.current dosya yolunu taşıyorsa okunur (şimdilik null)
+  const get = async f => { const r = await fetch(BASE + f, { cache: 'no-cache' }); if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); };
+  const meta = await get('meta.json');
+  // güncel yılın tamamlanmış ayları: meta.current dosya yolunu taşıyorsa okunur
   let cur = null;
-  if (meta.current) { try { cur = await get(meta.current + '?t=' + Math.floor(Date.now() / 36e5)); if (cur.year !== meta.years.last + 1 || cur.ncells !== meta.ncells) cur = null; } catch (e) { console.warn('güncel aylar okunamadı', e); } }
+  if (meta.current) { try { cur = await get(meta.current); if (cur.year !== meta.years.last + 1 || cur.ncells !== meta.ncells) cur = null; } catch (e) { console.warn('güncel aylar okunamadı', e); } }
   return { meta, cur };
 })().catch(e => { metaP = null; throw e; }));
 
