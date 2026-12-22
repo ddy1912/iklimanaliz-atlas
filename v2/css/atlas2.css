@@ -76,10 +76,13 @@ output{font:420 24px/1 var(--serif);min-width:2.6em;letter-spacing:-.01em}
   .ctl-mode{display:grid;grid-template-columns:auto auto;column-gap:12px;justify-content:start;align-items:center}
   .ctl-mode .ctl-l{grid-column:1/-1}
   .ctl-mode .mod-not{margin:0;max-width:290px}
-  .plate{flex:0 0 auto;min-height:0;height:clamp(460px,calc(100vh - 330px),720px)}
-  .legend{position:absolute;left:10px;top:10px;z-index:900;width:min(400px,46%);min-height:0;padding:6px 10px 4px;background:rgba(252,252,250,.93);border:1px solid var(--rule);box-shadow:0 1px 3px rgba(22,46,64,.12)}
-  .legend .lg-title b{font-size:15px}.legend .lg-title span{font-size:11.5px;line-height:1.3;margin-bottom:4px}
-  .legend .lg-bar{height:10px}.legend .lg-ticks{height:17px;font-size:11.5px}.legend .lg-ticks span{top:2px}
+  /* lejant haritanın üstünde ince şerit: Türkiye'nin hiçbir hücresini örtmez */
+  .plate{flex:0 0 auto;min-height:0;height:clamp(460px,calc(100vh - 330px),720px);display:flex;flex-direction:column}
+  #map{position:relative;inset:auto;flex:1 1 0;min-height:0}
+  .legend{order:-1;flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:24px;min-height:62px;padding:7px 18px 5px 0}
+  .legend .lg-title{grid-column:1;grid-row:1/-1}.legend .lg-bar,.legend .lg-ticks,.legend .lg-extra{grid-column:2}
+  .legend .lg-title b{font-size:16px}.legend .lg-title span{font-size:12px;line-height:1.3;margin-bottom:0}
+  .legend .lg-bar{height:11px;margin-top:3px}.legend .lg-ticks{height:17px;font-size:11.5px}.legend .lg-ticks span{top:2px}
   .legend .lg-extra{font-size:11.5px;margin-top:0}
 }
 .lg-title b{font:420 19px/1.2 var(--serif);letter-spacing:-.01em;display:block}

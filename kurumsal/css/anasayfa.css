@@ -211,3 +211,12 @@ select{font:500 15px var(--sans);color:var(--ink);background:var(--paper);border
 .pubs-h{font-family:inherit;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:6px 0 10px}
 .pubs{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule-soft)}
 .pubs li{padding:10px 0;border-bottom:1px solid var(--rule-soft);font-size:15px;line-height:1.45}
+/* dokunma alanı: dar ekranda ve dokunmatik aygıtta bağlantı satırları en az 44 px */
+@media(max-width:1020px),(pointer:coarse){
+  .mods li{padding:7px 0 16px}
+  .mod-name a{display:flex;align-items:center;min-height:44px}
+  .mod-name:not(:has(a)){padding-top:9px}
+  .mail a,.bio+.small a{display:inline-flex;align-items:center;min-height:44px}
+  .sources dl a,.foot a{padding-block:12px}
+  .sources .small{line-height:2}.sources .small a{padding-block:6px}
+}

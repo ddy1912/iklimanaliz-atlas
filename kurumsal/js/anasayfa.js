@@ -4,6 +4,14 @@ import { create2D } from './plate-2d.js';
 // three.js 0.180.0 depodaki yerel kopyadan (kurumsal/vendor/three/, MIT); dış CDN ve SRI'siz içe aktarma yok
 const THREE_URL = new URL('../vendor/three/three.module.min.js', import.meta.url).href;
 const $ = id => document.getElementById(id);
+// three.js indirilmeden önce sınanır: bağlam kurulamıyorsa hata üretmeden düz haritaya geçilir
+function webglVar() {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return false;
+    const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext();
+    return true;
+  } catch (e) { return false; }
+}
 
 (async function main() {
   let hero;
@@ -79,13 +87,14 @@ const $ = id => document.getElementById(id);
     if (plate) { plate.destroy(); plate = null; }
     $('fallbackMsg').hidden = true;
     let used = '2d';
+    if (!st.flat && glOK && !THREE && !webglVar()) glOK = false;
     if (!st.flat && glOK) {
       try {
         if (!THREE) THREE = await Promise.race([import(THREE_URL), new Promise((_, rej) => setTimeout(() => rej(new Error('three.js zaman aşımı')), 8000))]);
-        const { createGL } = await import('./plate-gl.js');
+        const { createGL } = await import('./plate-gl.js?v=2');
         plate = createGL($('plate'), hero, THREE, { reduceMotion: reduce, onLost: () => { glOK = false; st.flat = true; mount(); } });
         used = 'gl';
-      } catch (e) { console.warn('3B görünüm açılamadı, düz haritaya geçildi:', e); glOK = false; plate = null; }
+      } catch (e) { console.info('3B görünüm açılamadı, düz haritaya geçildi:', e && e.message); glOK = false; plate = null; $('plate').querySelectorAll('canvas').forEach(c => c.remove()); }
     }
     if (!plate) plate = create2D($('plate'), hero);
     plateKind = used; wire();

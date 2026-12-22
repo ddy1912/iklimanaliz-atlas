@@ -2,6 +2,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import * as core from '../js/core.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../veri/indisler');
@@ -165,6 +166,11 @@ check('İzmir hücresi → İzmir', iller[prov[iz]].ad === 'İzmir', iller[prov[
     const c0 = core.cellAt(cells, 32.5, 37.9), pctv = (core.valueAt(PR, yy, c0) - core.normalAt(PR, c0)) / core.normalAt(PR, c0) * 100;
     check('yağış: Konya 2025 PRCPTOT normalin yüzdesi (−100…+100 aralığında)', pctv > -100 && pctv < 100, pctv.toFixed(1) + ' %');
   } else console.log('ATLANDI yağış paketi (veri/yagis/ yok)');
+}
+// 8) sıkıştırılmış kopyalar (paket/*.ikz) .bin dosyalarıyla bayt bayt aynı
+{
+  const r = spawnSync(process.execPath, [path.join(path.dirname(fileURLToPath(import.meta.url)), 'paketle.mjs'), '--denetle'], { encoding: 'utf8' });
+  check('paket/*.ikz ↔ .bin tam eşitlik', r.status === 0, (r.stdout || r.stderr).trim());
 }
 console.log(fail ? `\n${fail} kontrol başarısız` : '\nTüm kontroller geçti');
 process.exit(fail ? 1 : 0);

@@ -15,3 +15,9 @@
 ## Güncel yıl (yıl içi, kesin değil)
 
 `../veri/indisler/guncel/` günlük işlem hattı tarafından yazılır (`ia/ytd/` ve `ia/publish_atlas.py`, `tubitak-era5-drive` deposu): `meta_cur.json` (yıl, son gün, `partial`), her gösterge için `KOD_cur.bin` (yıl başından bugüne, `scale`) ve `KOD_cur_normal.bin` (1991–2020’nin **aynı takvim penceresindeki** ortalaması, `normal_scale`), hücre başına int16. Arayüz bunları yalnızca `meta_cur.year == meta.years.last + 1` ise kullanır; dosyalar yoksa atlas 1950–2025 ile çalışır. Yıl çubuğunun son basamağı (Yıl ve Anomali), hücre/il grafiğinin taralı son çubuğu ve Türkiye şeridi bunu gösterir. Normal, eğilim ve dönem farkı 1950–2025 kalır. Yıllık bakım: `tubitak-era5-drive/ia/YILLIK_BAKIM.md`.
+
+## Sıkıştırılmış yıllık diziler (`veri/<aile>/paket/<KOD>.ikz`)
+
+Kök atlas yıllık diziyi `<KOD>.bin` yerine bu kopyadan okur (46 göstergede toplam 74,2 → 28,1 MB; TMEAN 1.614 → 452 KB). İçerik `.bin` ile bit düzeyinde aynıdır: yıl ve komşu hücre farkı, bayt ayırma, gzip. Çözücü `v2/js/paket.js`; CRC32 tutmazsa, dosya yoksa ya da `DecompressionStream` desteklenmiyorsa özgün `.bin` yüklenir. `/analiz/` `.bin` dosyalarını okumayı sürdürür, bu yüzden `.bin` dosyaları silinmez.
+
+`.bin` dosyaları yeniden üretilirse: `node v2/tools/paketle.mjs`, ardından `node v2/tools/paketle.mjs --denetle` ve `app.js` içindeki `PAKET_V` ile `index.html` içindeki `app.js?v=` artırılır. `test_numbers.mjs` eşitliği de denetler.
