@@ -1,5 +1,6 @@
 import * as core from './core.js?v=6';
-import { INDICES, GROUPS, MODES, THERMAL, THERMAL_STRESS } from './indices.js?v=6';
+import { INDICES, GROUPS, MODES, THERMAL, THERMAL_STRESS } from './indices.js?v=7';
+import { YAGIS_DUZEY, YAGIS_EGILIM, ISINMA_ESKI } from './uyari.js?v=1';
 import { RAMPS, sequentialEdges, divergingEdges, classify, decimalsFor } from './colors.js?v=5';
 import { createMap } from './map.js?v=7';
 import { createChart, createMonthChart } from './chart.js?v=8';
@@ -152,7 +153,7 @@ async function getYearly(B, code, file) {
 
   const ayCache = new Map();
   const getAylik = async (code, ay) => {
-    if (!A) A = await import('./aylik.js?v=3');
+    if (!A) A = await import('./aylik.js?v=4');
     acur = (await A.getMeta()).cur;
     const k = code + '|' + ay;
     if (!ayCache.has(k)) {
@@ -179,7 +180,7 @@ async function getYearly(B, code, file) {
   for (const [id, v] of [['donemA', st.a], ['donemB', st.b]]) { const s = $(id); for (const y of yrOpts) s.append(new Option(y + '–' + (y + 29), y)); s.value = v; }
   const ilSel = $('ilSec'); ilSel.append(new Option('İl seçin…', ''));
   iller.forEach((il, i) => ilSel.append(new Option(il.ad, i)));
-  $('uyari1').textContent = 'Yeniden analiz değeridir, istasyon ölçümü değildir.';
+  $('uyari1').textContent = 'Yeniden analiz değeridir, istasyon ölçümü değildir.'; $('uyariYagis').textContent = YAGIS_DUZEY + ' 1979 öncesi daha belirsizdir.'; $('uyariYagisEgilim').textContent = YAGIS_EGILIM;
   const isCur = y => (isAy() ? y > Y1 : mcur() != null && y === mcur().year);
 
   // ---- harita ----
@@ -268,9 +269,12 @@ async function getYearly(B, code, file) {
       default: return [ind.ad + ', ' + st.b + '–' + (st.b + 29) + ' eksi ' + st.a + '–' + (st.a + 29), u + ' · iki otuz yıllık ortalamanın farkı. ' + yon];
     }
   };
+  // Haritanın başlığında ve PNG'de görünen tek cümle; aynı uyarı o sırada yan panelde yazılmaz
+  const degisim = () => st.m === 'egilim' || st.m === 'fark';
+  const haritaUyari = () => (isTh() ? '' : isP() ? (degisim() ? YAGIS_EGILIM : '') : st.m === 'egilim' && st.d === PERIODS[0] && st.g !== 'DTR' ? ISINMA_ESKI : '');
   function renderLegend() {
-    const L = cur, [t, s] = modeTitle(), n = L.palette.length;
-    let h = `<div class="lg-title"><b>${t}</b><span>${s}</span></div><div class="lg-bar" style="grid-template-columns:repeat(${n},1fr)">` + L.palette.map(c => `<i style="background:${c}"></i>`).join('') + '</div><div class="lg-ticks">';
+    const L = cur, [t, s] = modeTitle(), n = L.palette.length, dk = haritaUyari();
+    let h = `<div class="lg-title"><b>${t}</b><span>${s}</span>${dk ? `<strong>${dk}</strong>` : ''}</div><div class="lg-bar" style="grid-template-columns:repeat(${n},1fr)">` + L.palette.map(c => `<i style="background:${c}"></i>`).join('') + '</div><div class="lg-ticks">';
     $('legend').innerHTML = h + '</div>'; // çubuğun gerçek genişliği ölçülür (masaüstünde şeridin sağ sütunu)
     const skip = $('legend').querySelector('.lg-bar').clientWidth / n < 40 ? 2 : 1;
     L.edges.forEach((e, k) => { if (k % skip === 0 || skip === 1) h += `<span style="left:${(k + 1) / n * 100}%">${fmtEdge(e, L)}</span>`; });
@@ -296,7 +300,7 @@ async function getYearly(B, code, file) {
       : st.m === 'yil' ? yil : st.m === 'anomali' ? yil + '_anomali' + (pcOn() ? '_yuzde' : '')
         : (ay && 'ay' + ay + '_') + (st.m === 'normal' ? 'normal_1991-2020' : egim ? 'egilim_' + st.d : `fark_${st.b}-${st.b + 29}_eksi_${st.a}-${st.a + 29}`);
     return {
-      baslik, alt, birim, palette: cur.palette, edges: cur.edges.map(e => fmtEdge(e, cur)), katman: { cls: cur.cls, palette: cur.palette, sig: cur.sig },
+      baslik, alt, dikkat: haritaUyari(), birim, palette: cur.palette, edges: cur.edges.map(e => fmtEdge(e, cur)), katman: { cls: cur.cls, palette: cur.palette, sig: cur.sig },
       bos: maskList.some(c => cur.cls[c] === 255) ? (pcOn() ? 'Normali ' + PCT_MIN + ' mm’nin altında' : isAy() && egim ? 'Bütün yıllar aynı' : 'Veri yok') : '', soluk: egim ? 'Eğilim anlamlı değil' : '',
       uyari: !th && isP() ? 'Yeniden analiz verisi, istasyon ölçümü değildir.' : '',
       kaynak: (th ? 'ERA5-Land ve ERA5' : 'ERA5-Land') + ', Copernicus · iklimanaliz.com.tr · Sınırlar: Natural Earth', dosya: `iklimanaliz_${st.g}_${ad}.png`,
@@ -304,7 +308,7 @@ async function getYearly(B, code, file) {
   }
   $('png').addEventListener('click', async () => {
     const b = pngBilgi(); pngSuruyor = true; pngDurum();
-    try { await (await import('./png.js?v=1')).indir(b, mapApi); } catch (e) { console.error(e); $('bildirim').textContent = 'Görsel hazırlanamadı. Yeniden deneyin.'; }
+    try { await (await import('./png.js?v=3')).indir(b, mapApi); } catch (e) { console.error(e); $('bildirim').textContent = 'Görsel hazırlanamadı. Yeniden deneyin.'; }
     pngSuruyor = false; pngDurum();
   });
   const fmtEdge = (e, L) => { const d = L.edec ?? L.dec; return L.diverging ? sgn(e, d) : fmt(e, d); };
@@ -525,7 +529,7 @@ async function getYearly(B, code, file) {
     });
     $('altTermal').hidden = !th; $('termNot').hidden = !th; $('grafik').hidden = th; $('grafikT').hidden = !th; $('egilimler').hidden = th;
     $('sGrafik').hidden = th; $('sGrafikT').hidden = !th; $('termalBilgi').hidden = !th; $('uyari1').hidden = false;
-    document.querySelectorAll('.caveats .th').forEach(e => { e.hidden = !th; }); $('uyariEski').hidden = th || isP();
+    document.querySelectorAll('.caveats .th').forEach(e => { e.hidden = !th; }); $('uyariEski').hidden = th || isP() || !!haritaUyari();
     const P = isP(), ayVar = AY_KOD.has(st.g), ayM = isAy();
     $('altDonem').hidden = th;
     document.querySelectorAll('#donemSec button').forEach(b => {
@@ -540,7 +544,7 @@ async function getYearly(B, code, file) {
     $('yil').max = yMaxNow();
     $('altYuzde').hidden = !(P && IN().toplam && st.m === 'anomali');
     document.querySelectorAll('#altYuzde button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.pc === '1') === st.pc));
-    document.querySelectorAll('.caveats .yg').forEach(e => { e.hidden = !P; });
+    $('uyariYagis').hidden = !P; $('uyariYagisEgilim').hidden = !P || degisim();
     $('curBilgi').hidden = th || ayM || !isCur(st.y) || !(st.m === 'yil' || st.m === 'anomali');
     if (!$('curBilgi').hidden) $('curBilgi').textContent = tamYil() ? `${st.y} verisi ön veridir, kesin değildir.` : `${st.y} verisi ${curSpan()} dönemini kapsar ve kesin değildir; anomali aynı dönemin normaline göredir.`;
     if (th) syncTermControls();
@@ -549,7 +553,7 @@ async function getYearly(B, code, file) {
     $('yil').value = st.y;
     if (isCur(st.y)) $('yilOut').innerHTML = ayM ? `${st.y}<small>kesin değil</small>` : `${st.y}<small>${curSpan()}</small>`; else $('yilOut').textContent = st.y;
     $('yilOut').classList.toggle('cur', isCur(st.y)); document.querySelector('.yearrow').classList.toggle('cur', isCur(st.y));
-    $('tanim').innerHTML = `<b>${IN().ad}</b> ${th ? '' : `<span class="code">${kodu(st.g).replace('_', ' ')}</span> `}· ${IN().tanim} Birim: ${IN().birim}.${ayVar || th ? '' : ` <span id="donemNot">Aylık yok: ${ayYok(st.g)}</span>`}`;
+    $('tanim').innerHTML = `<b>${IN().ad}</b> ${th ? '' : `<span class="code">${kodu(st.g).replace('_', ' ')}</span> `}· ${IN().tanim} Birim: ${IN().birim}.${IN().not ? ' ' + IN().not : ''}${ayVar || th ? '' : ` <span id="donemNot">Aylık yok: ${ayYok(st.g)}</span>`}`;
     const nm = IN().ad + (ayM ? ', ' + AYLAR[st.ay - 1] : '');
     document.title = nm + (th ? ' · Termal konfor, ' + THARA + ' · İklimAnaliz' : ` · Türkiye ${P ? 'yağış' : 'sıcaklık'} atlası, ${ARA} · İklimAnaliz`);
   }

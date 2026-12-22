@@ -1,9 +1,9 @@
-import * as E from './engine.js?v=4';
-import { openData, browserIO, resolveIndicator, loadIndex, loadCur, SEASONS } from './data.js?v=4';
-import { drawChart, legendHTML } from './chart.js?v=4';
-import { createSelMap, drawResultMap } from './maps.js?v=4';
+import * as E from './engine.js?v=5';
+import { openData, browserIO, resolveIndicator, loadIndex, loadCur, SEASONS } from './data.js?v=5';
+import { drawChart, legendHTML } from './chart.js?v=5';
+import { createSelMap, drawResultMap } from './maps.js?v=5';
 import { RAMPS, divergingEdges, decimalsFor } from '../../v2/js/colors.js';
-import { fmt, sgn, fmtP, birimli, farkB } from './engine.js?v=4';
+import { fmt, sgn, fmtP, birimli, farkB } from './engine.js?v=5';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -32,7 +32,7 @@ async function main() {
   S.ind = S.ind.filter(id => D.catalog.byId.has(id)); if (!S.ind.length) S.ind = ['TMEAN'];
   uiMode = S.area ? S.area.type : 'il'; if (S.area) memo[S.area.type] = S.area;
   buildIl(); buildInd(); buildPresets(); buildSeasonOptions();
-  try { worker = new Worker(new URL('./worker.js?v=4', import.meta.url), { type: 'module' }); worker.onmessage = e => { const f = pending.get(e.data.id); if (f) { pending.delete(e.data.id); f(e.data); } }; worker.onerror = () => { worker = null; }; } catch (e) { worker = null; }
+  try { worker = new Worker(new URL('./worker.js?v=5', import.meta.url), { type: 'module' }); worker.onmessage = e => { const f = pending.get(e.data.id); if (f) { pending.delete(e.data.id); f(e.data); } }; worker.onerror = () => { worker = null; }; } catch (e) { worker = null; }
   selMap = createSelMap($('selmap'), {
     geo, cells: D.cells, provOf: D.provOf, tabs, getState: () => S,
     onProvToggle: plate => { const cur = S.area && S.area.type === 'il' ? S.area.codes.slice() : []; const i = cur.indexOf(plate); if (i >= 0) cur.splice(i, 1); else cur.push(plate); setArea({ type: 'il', codes: cur }); },
@@ -225,15 +225,18 @@ function renderReport(run) {
   let h = `<div class="printhead">İklimAnaliz, Özel analiz<b>${esc(areaText)}</b>${esc(date)}</div>`;
   h += `<h2 class="r-title">${esc(areaText)}: ${esc(names)}</h2><p class="r-sub">${S.from}–${S.to}${S.season !== 'yil' ? ', ' + esc(SEASONS.find(s => s.id === S.season).ad.toLowerCase()) : ', yıllık'}${S.cmp ? `; ${S.A.join('–')} (A) ile ${S.B.join('–')} (B) karşılaştırması` : ''}</p>`;
   if (info.n < 5) h += `<p class="warn">Seçim yalnızca ${info.n} hücre içeriyor: sonuç tek tük hücreye dayanıyor.</p>`;
+  const yagisVar = results.some(x => x.it.fam === 'yagis');
+  if (yagisVar) h += `<p class="warn">${esc(E.YAGIS_EGILIM)}</p>`;
+  if (S.from < 1979 && results.some(x => x.it.fam === 'sicaklik')) h += `<p class="warn">${esc(E.ISINMA_ESKI)}</p>`;
   h += `<div class="summary">${paras.map(p => `<p>${esc(p)}</p>`).join('')}</div>`;
   results.forEach((x, i) => {
     const { it, r } = x;
-    h += `<section class="ind" aria-labelledby="h${i}"><h3 id="h${i}">${esc(itemName(it))}</h3><p class="def">${esc(it.tanim || it.label || '')}${it.unit ? ' Birim: ' + esc(it.unit) + '.' : ''}</p>`;
+    h += `<section class="ind" aria-labelledby="h${i}"><h3 id="h${i}">${esc(itemName(it))}</h3><p class="def">${esc(it.tanim || it.label || '')}${it.unit ? ' Birim: ' + esc(it.unit) + '.' : ''}${it.not ? ' ' + esc(it.not) : ''}</p>`;
     if (it.fallback) h += `<p class="notice">Bu gösterge için mevsimli veri yok; yıllık değer kullanıldı.</p>`;
     h += `<div class="chart" id="ch${i}" role="group" aria-label="${esc(itemName(it))} grafiği; sol ve sağ ok tuşlarıyla yıllar arasında gezinin"></div><p class="readout" id="ro${i}"></p>${legendHTML(!!x.cur && !!r.cur)}<table class="ledger"><tbody>${ledgerRows(x)}</tbody></table></section>`;
   });
   h += `<section class="mapres" id="mapres" aria-labelledby="hmap"><h3 id="hmap">Alan içinde hücre başına değişim</h3><div class="row noprint" id="mapCtl"></div><canvas id="resmap" role="img" aria-label="Seçili alanda hücre başına eğilim veya dönem farkı haritası"></canvas><div class="leg" id="resleg"></div><p class="hint" id="mapCap"></p></section>`;
-  h += `<section class="notes"><h2>Yöntem ve uyarılar</h2><ul>${E.CAVEATS.map(c => `<li>${esc(c)}</li>`).join('')}<li>${results.some(x => x.it.fam === 'yagis') ? E.YAGIS_UYARI + ' ' : ''}Kaynak: ERA5-Land, <a href="https://doi.org/10.24381/cds.e2161bac">doi:10.24381/cds.e2161bac</a>.</li></ul></section>`;
+  h += `<section class="notes"><h2>Yöntem ve uyarılar</h2><ul>${E.CAVEATS.map(c => `<li>${esc(c)}</li>`).join('')}<li>${yagisVar ? E.YAGIS_DUZEY + ' ' : ''}Kaynak: ERA5-Land, <a href="https://doi.org/10.24381/cds.e2161bac">doi:10.24381/cds.e2161bac</a>.</li></ul></section>`;
   h += `<p class="printfoot">Rapor tarihi: ${esc(date)}. Bu rapor tarayıcıda, ${esc(location.origin)}/analiz/ aracıyla üretildi. Aynı seçim için bağlantı: ${esc(shareUrl())}</p>`;
   $('rapor').innerHTML = h;
   const ctl = $('mapCtl'), many = results.length > 1;
@@ -289,7 +292,7 @@ async function renderResMap(run, my) {
 function downloadCsv() {
   if (!lastRun) return;
   const { results, info } = lastRun, yrs = [...new Set(results.flatMap(x => x.r.years))].sort((a, b) => a - b);
-  const items = results.map(({ it, r }) => ({ code: it.code, name: itemName(it), unit: it.unit, season: '', r: { ...r, series: yrs.map(y => { const k = r.years.indexOf(y); return k < 0 ? NaN : r.series[k]; }) } }));
+  const items = results.map(({ it, r }) => ({ code: it.code, fam: it.fam, name: itemName(it), unit: it.unit, season: '', r: { ...r, series: yrs.map(y => { const k = r.years.indexOf(y); return k < 0 ? NaN : r.series[k]; }) } }));
   const csv = E.buildCsv({ areaText: E.describeArea(S.area, tabs), cellInfo: info, url: shareUrl(), items, years: yrs, stamp: new Date().toISOString().slice(0, 10) });
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' })); a.download = 'iklimanaliz-ozel-analiz.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   $('outStatus').textContent = 'CSV indirildi.';

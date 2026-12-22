@@ -70,6 +70,28 @@ export const INDICES = {
   R95pTOT: P('Çok ıslak günlerin payı (R95pTOT)', 'R95p’nin PRCPTOT içindeki payı.', '%', 'cold', { dec: 1, decA: 1, tdec: 2 }),
 };
 
+// Açık istasyon verisiyle karşılaştırmanın kısa sonucu (tubitak-era5-drive ia/validation/sonuc/*_gostergeler.csv); gösterge tanımının sonuna eklenir
+const NOT = {
+  TR: 'Bu sayı istasyonlarla zayıf uyuşur, yıldan yıla değişimi de.',
+  TNx: 'Yıldan yıla değişimi istasyonlarla zayıf uyuşur.',
+  SU: 'İstasyonlarda gün sayısı çoğu yerde daha yüksektir; yıllar arası fark daha güvenilirdir.',
+  TX30: 'İstasyonlarda gün sayısı çoğu yerde daha yüksektir; yıllar arası fark daha güvenilirdir.',
+  TX35: 'İstasyonlarda gün sayısı çoğu yerde daha yüksektir; yıllar arası fark daha güvenilirdir.',
+  TXx: 'İstasyonlarda çoğu yerde 2–3 °C daha yüksektir.',
+  TNn: 'İstasyonlarda çoğu yerde 2–3 °C daha yüksektir.',
+  FD: 'İstasyonlarda gün sayısı çoğu yerde daha düşüktür; yıllar arası fark daha güvenilirdir.',
+  DTR: 'İstasyonlardaki aralık daha geniştir; yıldan yıla uyum da zayıftır (yalnız 6 istasyonla sınandı).',
+  TXMEAN: 'İstasyonlarda çoğu yerde yaklaşık 2 °C daha yüksektir.',
+  JJA_TXMEAN: 'İstasyonlarda çoğu yerde yaklaşık 2 °C daha yüksektir.',
+  R1mm: 'Yalnız 26 istasyonla yapılan karşılaştırmada gün sayısı yağmurölçerlerden fazla çıktı.',
+  R20mm: 'Yalnız 26 istasyonla yapılan karşılaştırmada gün sayısı yağmurölçerlerden az çıktı.',
+  CWD: 'Yalnız 26 istasyonla yapılan karşılaştırmada dönem yağmurölçerlerden uzun çıktı.',
+  P_CDD: 'Yalnız 26 istasyonla yapılan karşılaştırmada dönem yağmurölçerlerden kısa çıktı.',
+  SDII: 'Yalnız 26 istasyonla yapılan karşılaştırmada yağmurölçerlerden düşük çıktı.',
+  Rx1day: 'Yalnız 26 istasyonla yapılan karşılaştırmada yağmurölçerlerden düşük çıktı, yıldan yıla uyumu da zayıftı.',
+};
+for (const k in NOT) INDICES[k].not = NOT[k];
+
 export const MODES = [
   { id: 'yil', ad: 'Yıl' },
   { id: 'anomali', ad: 'Anomali' },

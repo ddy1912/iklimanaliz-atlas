@@ -142,7 +142,7 @@ async function png() {
     baslik: `${aralik(o.bas, o.bit)} sıcak hava dalgası`, alt: `${K.baslik.replace(' (°C)', '')}. ${o.sure} gün, en geniş hâliyle ${alanMetin(o)}.${o.suruyor ? ' Sürüyor.' : ''}${o.kesinDegil ? ' Henüz kesin değil.' : ''}`, birim: K.birim, palette: YOR, edges: K.e.map(String),
     katman: { cls: cur.cls, palette: YOR, sig: null }, bos: 'Dalga yaşanmadı', soluk: '', uyari: '', kaynak: 'ERA5-Land, Copernicus · iklimanaliz.com.tr · Sınırlar: Natural Earth', dosya: `iklimanaliz_sicak-dalga_${o.id}_${K.dosya}.png` };
   $('png').disabled = true;
-  try { await (await import('../v2/js/png.js?v=2')).indir(b, harita); } catch (e) { console.error(e); $('yer').textContent = 'Görsel hazırlanamadı. Yeniden deneyin.'; }
+  try { await (await import('../v2/js/png.js?v=3')).indir(b, harita); } catch (e) { console.error(e); $('yer').textContent = 'Görsel hazırlanamadı. Yeniden deneyin.'; }
   $('png').disabled = false;
 }
 

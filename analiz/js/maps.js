@@ -1,5 +1,5 @@
 // İki harita: (1) Leaflet üzerinde alan seçim haritası, (2) sonuç haritası (tuval; yazdırmada da çıkar).
-import { pointInPoly, core } from './engine.js?v=4';
+import { pointInPoly, core } from './engine.js?v=5';
 import { RENK, ALAN, altlik, haritaAyar, yakinlik } from './altlik.js?v=3';
 
 const WATER = RENK.su, LAND = RENK.komsu, INK = '#162e40', RED = '#a7311d';

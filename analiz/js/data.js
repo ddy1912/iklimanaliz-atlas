@@ -1,6 +1,6 @@
 // Veri yükleme: aileler (sıcaklık, yağış…), gösterge kataloğu, önbellek. Yeni aile meta.json görününce kendiliğinden eklenir.
 import * as core from '../../v2/js/core.js';
-import { INDICES, GROUPS } from '../../v2/js/indices.js';
+import { INDICES, GROUPS } from '../../v2/js/indices.js?v=7';
 
 export const FAMILIES = [
   { id: 'sicaklik', ad: 'Sıcaklık', dir: 'veri/indisler/', cur: 'veri/indisler/guncel/' },
@@ -61,7 +61,7 @@ export function resolveIndicator(cat, id, season) {
   const code = e.seasons[season] || e.seasons.yil, fallback = season !== 'yil' && !e.seasons[season];
   const se = SEASONS.find(s => s.id === season);
   const nm = (!fallback && season !== 'yil' && INDICES[code] && INDICES[code].ad) || e.ad;
-  return { ...e, code, fallback, adMevsim: nm, mevsim: !fallback && season !== 'yil' && se ? se.ad : '' };
+  return { ...e, code, fallback, not: (INDICES[code] && INDICES[code].not) || '', adMevsim: nm, mevsim: !fallback && season !== 'yil' && se ? se.ad : '' };
 }
 
 export function loadIndex(D, famId, code) {

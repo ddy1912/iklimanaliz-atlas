@@ -34,7 +34,7 @@ svg text{font:400 12px var(--sans);fill:var(--muted)}
 svg text.ad,svg text.il-ad{fill:var(--ink);font-weight:500;paint-order:stroke;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
 svg text.il-ad{font-size:15px;font-weight:600}
 .yil text.ara{fill:var(--muted)}
-.izg{stroke:var(--soft)}.sifir{stroke:var(--rule)}
+.golge{fill:#e9edee}.izg{stroke:var(--soft)}.sifir{stroke:var(--rule)}
 .ort{stroke:var(--ink);stroke-width:2.5}.hale{stroke:var(--paper);stroke-width:5.5}
 .digerleri line{stroke:#7d929e;stroke-width:1.5}
 .g{position:relative;margin:16px 0 0 34px}.g figcaption{margin-left:-34px}
@@ -65,6 +65,7 @@ caption{text-align:left;font-size:14px;color:var(--muted);padding-bottom:4px}
 #buyil .gun{max-width:640px}
 
 .sira{margin:0;padding:0;list-style:none;border-top:1px solid var(--ink)}
+.sira.tek{max-width:420px}
 .sira li{display:flex;gap:18px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--soft);font-variant-numeric:tabular-nums}
 .sira b{font:420 22px/1.2 var(--serif);min-width:2.6em}
 .dugme{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 26px;max-width:none}

@@ -1,6 +1,6 @@
 // Yıllık seri grafiği (SVG): hücre aralığı bandı, yıllık değerler, 10 yıllık kayan ortalama, normal, Sen eğimi, A/B dönemleri.
 import { niceStep } from '../../v2/js/colors.js';
-import { fmt, sgn, birimli, farkB } from './engine.js?v=4';
+import { fmt, sgn, birimli, farkB } from './engine.js?v=5';
 
 const INK = '#162e40', MUTED = '#4a5f6d', RED = '#a7311d', GRID = '#d3dcdf', ACOL = '#dbe6ee', BCOL = '#f2e2da';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
