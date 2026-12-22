@@ -44,7 +44,7 @@ export async function ciz(b, harita) {
   b.edges.forEach((e, i) => { const x = x0 + (i + 1) * cw; ctx.fillRect(x - 1, yLej + hC, 2, 9); if (i % sig === 0) ctx.fillText(e, x, yLej + hC + 42); });
   ctx.textAlign = 'left'; ctx.font = F.not;
   ek.forEach(([tur, ad], i) => {
-    const x = W - PAY - ekEn, y = yLej + i * 48; ctx.fillStyle = BOS; ctx.fillRect(x, y, 38, 34);
+    const x = W - PAY - ekEn, y = yLej + i * 48; ctx.fillStyle = tur === 'bos' && b.bosRenk || BOS; ctx.fillRect(x, y, 38, 34);
     if (tur === 'soluk') { ctx.globalAlpha = .34; ctx.fillStyle = b.palette[n - 3]; ctx.fillRect(x, y, 38, 34); ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(22,46,64,.62)'; for (const dx of [9.5, 28.5]) for (const dy of [9, 25]) { ctx.beginPath(); ctx.arc(x + dx, y + dy, 2.6, 0, 7); ctx.fill(); } }
     cerceve(x, y, 38, 34); ctx.fillStyle = INK; ctx.fillText(ad, x + 52, y + 27);
   });
