@@ -82,6 +82,57 @@ class TestApplyOverlay(unittest.TestCase):
         self.assertFalse(ao.is_allowed_path("guncel/../CNAME"))
         self.assertFalse(ao.is_allowed_path("index.html"))
 
+    def test_require_overlay_fails_on_404_and_expected_sha_mismatch(self):
+        from unittest import mock
+        from urllib.error import HTTPError
+
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site / "CNAME").write_text("iklimanaliz.com.tr\n")
+
+            err404 = HTTPError("https://example.com/latest.json", 404, "Not Found", {}, None)
+            with mock.patch.object(ao, "urlopen", side_effect=err404):
+                # Optional mode (pre-cutover) safely returns 0 on 404.
+                self.assertEqual(ao.fetch_and_apply(site, "https://example.com/daily-overlay/v1"), 0)
+                # Required mode (repository_dispatch after cutover) must raise on 404.
+                with self.assertRaises(RuntimeError):
+                    ao.fetch_and_apply(site, "https://example.com/daily-overlay/v1", require_overlay=True)
+
+            b, m = make_bundle({"guncel/series.js": b"v2"}, through="2026-12-16")
+
+            class _Resp:
+                def __init__(self, payload):
+                    self._p = payload
+                def read(self):
+                    return self._p
+                def __enter__(self):
+                    return self
+                def __exit__(self, *a):
+                    return False
+
+            def fake_open(req, timeout=30):
+                if req.full_url.endswith("/latest.json"):
+                    return _Resp(json.dumps(m).encode())
+                return _Resp(b)
+
+            with mock.patch.object(ao, "urlopen", side_effect=fake_open):
+                with self.assertRaises(RuntimeError):
+                    ao.fetch_and_apply(
+                        site,
+                        "https://example.com/daily-overlay/v1",
+                        require_overlay=True,
+                        expected_sha256="0" * 64,
+                    )
+                self.assertEqual(
+                    ao.fetch_and_apply(
+                        site,
+                        "https://example.com/daily-overlay/v1",
+                        require_overlay=True,
+                        expected_sha256=m["bundle_sha256"],
+                    ),
+                    1,
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

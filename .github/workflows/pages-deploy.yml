@@ -28,24 +28,36 @@ jobs:
         with:
           python-version: '3.12'
       - name: Run overlay verification unit tests
-        run: python -m unittest -v tools/test_apply_overlay.py
+        run: python -m unittest discover -s tools -p 'test_*.py' -v
       - name: Assemble site with verified R2 daily overlay (non-destructive)
         env:
           OVERLAY_BASE: https://pub-315016241eac4fde98cfd848550adb1b.r2.dev/daily-overlay/v1
+          IS_DISPATCH: ${{ github.event_name == 'repository_dispatch' }}
+          EXPECTED_SHA256: ${{ github.event.client_payload.bundle_sha256 || '' }}
         run: |
           python - <<'PY'
           import shutil
           from pathlib import Path
+          root = Path(".").resolve()
           site = Path("_site")
           if site.exists():
               shutil.rmtree(site)
-          shutil.copytree(
-              ".",
-              site,
-              ignore=shutil.ignore_patterns(".git", ".github", "_site", "tests", "tools"),
-          )
+
+          def ignore_root_only(src, names):
+              if Path(src).resolve() == root:
+                  return [n for n in names if n in {".git", ".github", "_site", "tests", "tools"}]
+              return []
+
+          shutil.copytree(".", site, ignore=ignore_root_only)
           PY
-          python tools/apply_overlay.py --site _site --overlay-base "$OVERLAY_BASE"
+          args=(--site _site --overlay-base "$OVERLAY_BASE")
+          if [ "$IS_DISPATCH" = "true" ]; then
+            args+=(--require-overlay)
+            if [ -n "$EXPECTED_SHA256" ]; then
+              args+=(--expected-sha256 "$EXPECTED_SHA256")
+            fi
+          fi
+          python tools/apply_overlay.py "${args[@]}"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

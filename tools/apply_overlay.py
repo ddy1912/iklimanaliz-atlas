@@ -128,17 +128,30 @@ def apply_bundle(site_dir: Path, bundle_bytes: bytes, manifest: dict) -> int:
     return extracted
 
 
-def fetch_and_apply(site_dir: Path, overlay_base: str) -> int:
+def fetch_and_apply(
+    site_dir: Path,
+    overlay_base: str,
+    require_overlay: bool = False,
+    expected_sha256: str = "",
+) -> int:
     base = overlay_base.rstrip("/")
     try:
         req = Request(f"{base}/latest.json", headers={"User-Agent": "iklimanaliz-pages-build/1"})
         with urlopen(req, timeout=30) as r:
             manifest = json.loads(r.read())
     except HTTPError as e:
-        if e.code == 404:
+        if e.code == 404 and not require_overlay:
             print("No R2 daily overlay published yet; deploying static main snapshot as-is.", flush=True)
             return 0
+        if e.code == 404:
+            raise RuntimeError(f"Required R2 daily overlay missing (HTTP 404): {base}/latest.json") from e
         raise
+
+    if expected_sha256:
+        require(
+            manifest.get("bundle_sha256") == expected_sha256,
+            f"Overlay sha256 mismatch vs dispatch payload: {manifest.get('bundle_sha256')} != {expected_sha256}",
+        )
 
     stale, main_through = is_stale(site_dir, manifest.get("through", ""))
     if stale:
@@ -157,8 +170,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--site", required=True)
     parser.add_argument("--overlay-base", required=True)
+    parser.add_argument("--require-overlay", action="store_true")
+    parser.add_argument("--expected-sha256", default="")
     args = parser.parse_args()
-    fetch_and_apply(Path(args.site), args.overlay_base)
+    fetch_and_apply(
+        Path(args.site),
+        args.overlay_base,
+        require_overlay=args.require_overlay,
+        expected_sha256=args.expected_sha256,
+    )
 
 
 if __name__ == "__main__":
