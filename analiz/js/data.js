@@ -1,6 +1,6 @@
 // Veri yükleme: aileler (sıcaklık, yağış…), gösterge kataloğu, önbellek. Yeni aile meta.json görününce kendiliğinden eklenir.
 import * as core from '../../v2/js/core.js';
-import { INDICES, GROUPS } from '../../v2/js/indices.js?v=7';
+import { INDICES, GROUPS } from '../../v2/js/indices.js?v=8';
 
 export const FAMILIES = [
   { id: 'sicaklik', ad: 'Sıcaklık', dir: 'veri/indisler/', cur: 'veri/indisler/guncel/' },
