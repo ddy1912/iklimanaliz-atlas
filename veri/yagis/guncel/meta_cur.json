@@ -1,0 +1,113 @@
+{
+ "version": 1,
+ "family": "precipitation",
+ "year": 2026,
+ "first": "2026-01-01",
+ "through": "2026-12-16",
+ "days": 350,
+ "days_in_year": 365,
+ "partial": true,
+ "ncells": 10617,
+ "normal_period": [
+  1991,
+  2020
+ ],
+ "normal_window": "same calendar window (1 Jan .. through date) in each year 1991-2020",
+ "percentile_base_period": [
+  1961,
+  1990
+ ],
+ "notes": {
+  "seasonal": "DJF = December of the previous year + 1 Jan .. min(through, end of Feb); other seasons start on their first day, missing before",
+  "undefined": "the normal is missing where the index is undefined in any of the 30 years (e.g. SDII before the first wet day)"
+ },
+ "generated_utc": "2026-12-22T13:12:51Z",
+ "source": "ERA5-Land hourly total precipitation (doi:10.24381/cds.e2161bac), Turkiye local day UTC+3",
+ "indices": {
+  "PTOT": {
+   "scale": 0.5,
+   "normal_scale": 0.5,
+   "finite_cells": 10617
+  },
+  "PRCPTOT": {
+   "scale": 0.5,
+   "normal_scale": 0.5,
+   "finite_cells": 10617
+  },
+  "DJF_PTOT": {
+   "scale": 0.1,
+   "normal_scale": 0.1,
+   "finite_cells": 10617
+  },
+  "MAM_PTOT": {
+   "scale": 0.1,
+   "normal_scale": 0.1,
+   "finite_cells": 10617
+  },
+  "JJA_PTOT": {
+   "scale": 0.1,
+   "normal_scale": 0.1,
+   "finite_cells": 10617
+  },
+  "SON_PTOT": {
+   "scale": 0.1,
+   "normal_scale": 0.1,
+   "finite_cells": 10617
+  },
+  "R1mm": {
+   "scale": 1,
+   "normal_scale": 0.02,
+   "finite_cells": 10617
+  },
+  "R10mm": {
+   "scale": 1,
+   "normal_scale": 0.02,
+   "finite_cells": 10617
+  },
+  "R20mm": {
+   "scale": 1,
+   "normal_scale": 0.02,
+   "finite_cells": 10617
+  },
+  "P_CDD": {
+   "scale": 1,
+   "normal_scale": 0.02,
+   "finite_cells": 10617
+  },
+  "CWD": {
+   "scale": 1,
+   "normal_scale": 0.02,
+   "finite_cells": 10617
+  },
+  "SDII": {
+   "scale": 0.01,
+   "normal_scale": 0.01,
+   "finite_cells": 10617
+  },
+  "Rx1day": {
+   "scale": 0.1,
+   "normal_scale": 0.1,
+   "finite_cells": 10617
+  },
+  "Rx5day": {
+   "scale": 0.1,
+   "normal_scale": 0.1,
+   "finite_cells": 10617
+  },
+  "R95p": {
+   "scale": 0.5,
+   "normal_scale": 0.5,
+   "finite_cells": 10617
+  },
+  "R99p": {
+   "scale": 0.5,
+   "normal_scale": 0.5,
+   "finite_cells": 10617
+  },
+  "R95pTOT": {
+   "scale": 0.01,
+   "normal_scale": 0.01,
+   "finite_cells": 10617
+  }
+ }
+}

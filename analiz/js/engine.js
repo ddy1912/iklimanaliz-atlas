@@ -196,7 +196,7 @@ export const CAVEATS = [
   'Değerler ERA5-Land hücrelerinin alan ağırlıklı ortalamasıdır, istasyon ölçümü değildir. 1979 öncesi daha belirsizdir.',
   'Eğilim: Theil–Sen eğimi, Hamed–Rao düzeltmeli Mann–Kendall. Dönem farkı: Mann–Whitney. p değerleri çoklu karşılaştırma için düzeltilmemiştir.',
 ];
-export const YAGIS_UYARI = 'ERA5-Land yağışı Meteoroloji Genel Müdürlüğü normalinden yaklaşık %17 yüksektir.';
+export const YAGIS_UYARI = 'ERA5-Land yağışı Meteoroloji Genel Müdürlüğü normalinden yaklaşık %23 yüksektir.';
 
 // ---------- CSV ----------
 export function buildCsv({ areaText, cellInfo, url, items, years, stamp }) {
