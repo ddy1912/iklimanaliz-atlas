@@ -124,7 +124,7 @@ check('İzmir hücresi → İzmir', iller[prov[iz]].ad === 'İzmir', iller[prov[
     check('termal: yanlış boyutta dosya reddedilir', thrown);
   } else console.log('ATLANDI termal dosyalar (veri/termal/ yok)');
 }
-// 7) yağış paketi (veri/yagis/): üretici sağlık denetimleri (SANITY.md) ve tarayıcı hesabı
+// 7) yağış paketi (veri/yagis/): üretici sağlık denetimleri ve tarayıcı hesabı
 {
   const yroot = path.resolve(root, '../yagis');
   if (existsSync(path.join(yroot, 'meta.json'))) {
@@ -194,7 +194,7 @@ check('İzmir hücresi → İzmir', iller[prov[iz]].ad === 'İzmir', iller[prov[
         const ix = loadA(k, m);
         for (let y = 0, i = 0; y < NYa; y++) { const g = k.endsWith('MEAN') || k === 'DTR' ? gunler(1950 + y, m) : 1; w[y] += g; for (let c = 0; c < cells.N; c++, i++) { const v = ix.data[i]; if (v === core.MISSING) { acc[i] = NaN; continue; } acc[i] = k === 'Rx1day' ? Math.max(acc[i], v) : acc[i] + v * g; } }
         for (const per of am.trend_periods) { const t = ix.trend[per]; for (let c = 0; c < cells.N; c++) if ((t.p[c] === 255) !== (t.fdr[c] === 255) || (t.p[c] === 255) !== (t.slope[c] === core.MISSING)) fdrBad++; }
-        if (SAY.has(k)) for (const per of am.trend_periods) { const [a, b] = per.split('-').map(Number), t = ix.trend[per]; for (let c = 0; c < cells.N; c += 5) { const h = new Map(); let mx = 0; for (let y = a; y <= b; y++) { const v = ix.data[(y - 1950) * cells.N + c], q = (h.get(v) || 0) + 1; h.set(v, q); if (q > mx) mx = q; } if ((b - a + 1 - mx < 10) !== (t.p[c] === 255)) kural++; } }
+        if (SAY.has(k)) for (const per of am.trend_periods) { const [a, b] = per.split('-').map(Number), t = ix.trend[per]; for (let c = 0; c < cells.N; c += 5) { const h = new Map(); let mx = 0; for (let y = a; y <= b; y++) { const v = ix.data[(y - 1950) * cells.N + c], q = (h.get(v) || 0) + 1; h.set(v, q); if (q > mx) mx = q; } if ((b - a + 1 === mx) !== (t.p[c] === 255)) kural++; } }
         for (const [ad, r] of Object.entries(sehir)) { const [, la, lo, t] = ad.split('|'), [y, mm] = t.split('-').map(Number); if (mm !== m) continue; const v = core.valueAt(ix, y - 1950, core.cellAt(cells, +lo, +la)); sN++; if (Math.abs(v - r[k]) > (SAY.has(k) ? 0 : ix.scale / 2 + 1e-6)) { sBad++; console.log('   ', ad, k, v, r[k]); } }
       }
       let bad = 0, mx = 0; const sc = am.indices[k].scale, ort = k.endsWith('MEAN') || k === 'DTR', pay = SAY.has(k) ? 0 : (ort || k === 'Rx1day' ? sc / 2 : 6 * sc) + e.scale / 2 + 1e-4;

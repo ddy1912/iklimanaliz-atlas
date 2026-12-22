@@ -1,5 +1,5 @@
 // Veri çözme ve istatistik çekirdeği (DOM yok; tarayıcıda ve Node'da aynı kod çalışır).
-// Biçimler: veri/indisler/meta.json ve METHODS.md.
+// Biçimler: veri/indisler/meta.json.
 
 export const GRID = { lat0: 42.5, lon0: 25.0, step: 0.1, nlat: 71, nlon: 201 };
 export const MISSING = -32768;

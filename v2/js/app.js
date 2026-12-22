@@ -144,7 +144,7 @@ async function getYearly(B, code, file) {
 
   const ayCache = new Map();
   const getAylik = async (code, ay) => {
-    if (!A) A = await import('./aylik.js?v=1');
+    if (!A) A = await import('./aylik.js?v=2');
     acur = (await A.getMeta()).cur;
     const k = code + '|' + ay;
     if (!ayCache.has(k)) {
@@ -270,7 +270,7 @@ async function getYearly(B, code, file) {
     const skip = $('legend').querySelector('.lg-bar').clientWidth / n < 40 ? 2 : 1;
     L.edges.forEach((e, k) => { if (k % skip === 0 || skip === 1) h += `<span style="left:${(k + 1) / n * 100}%">${fmtEdge(e, L)}</span>`; });
     h += '</div>';
-    let extra = '<span class="lg-x"><i class="miss"></i>' + (isAy() && st.m === 'egilim' ? 'Eğilim tanımsız: 10’dan az yıl farklı' : 'Veri yok') + '</span>';
+    let extra = '<span class="lg-x"><i class="miss"></i>' + (isAy() && st.m === 'egilim' ? 'Bütün yıllar aynı' : 'Veri yok') + '</span>';
     if (st.m === 'egilim' && !isTh()) extra += '<span class="lg-x"><i class="weak"></i>Eğilim anlamlı değil (FDR, α = 0,10)</span>';
     if (st.nb) extra += '<span class="lg-x">Komşu ülkeler soluk</span>';
     $('legend').innerHTML = h + '<div class="lg-extra">' + extra + '</div>';
@@ -303,13 +303,13 @@ async function getYearly(B, code, file) {
     el.textContent = Number.isFinite(v) ? yT(yy) + ': ' + fmt(v, o.dec) + ' ' + ind.birim + (Number.isFinite(o.normal) ? ' · normalden ' + sgn(v - o.normal, o.decN) : '') : yT(yy) + ': veri yok';
   }
 
-  const seyrek = xs => { const d = decFor(IN(), true), m = new Map(); let n = 0, k = 0; for (const x of xs) if (Number.isFinite(x)) { const t = x.toFixed(d); n++; m.set(t, (m.get(t) || 0) + 1); k = Math.max(k, m.get(t)); } return n - k < 10; };
+  const seyrek = xs => { const d = decFor(IN(), true), m = new Map(); let n = 0, k = 0; for (const x of xs) if (Number.isFinite(x)) { const t = x.toFixed(d); n++; m.set(t, (m.get(t) || 0) + 1); k = Math.max(k, m.get(t)); } return n === k; };
   function trendInfo(series, ix, cellId, areaMode) {
     const years = core.yearsOf(ix), out = [];
     for (const per of PERIODS) {
       const [a, b] = per.split('-').map(Number), ts = [], xs = [];
       years.forEach((y, i) => { if (y >= a && y <= b) { ts.push(y); xs.push(series[i]); } });
-      // aylık: dönemde en sık değerden farklı 10'dan az yıl varsa eğilim tanımsızdır (dosyadaki kuralla aynı; alan ortalamasında gösterim basamağında)
+      // aylık: dönemdeki bütün yıllar aynıysa eğilim tanımsızdır (dosyadaki kuralla aynı; alan ortalamasında gösterim basamağında)
       if (isAy() && (areaMode ? seyrek(xs) : ix.trend[per].p[cellId] === 255)) { out.push({ per, a, b, none: true, seyrek: true }); continue; }
       const r = core.senMK(ts, xs);
       if (!r) { out.push({ per, a, b, none: true }); continue; }
@@ -325,7 +325,7 @@ async function getYearly(B, code, file) {
   function trendHTML(tr, ind, areaMode) {
     const dec = tdecN(), u = ind.birim + ' / 10 yıl';
     return tr.map(t => {
-      if (t.seyrek) return `<p><b>${t.per.replace('-', '–')}</b> Eğilim tanımsız: ${AYLAR[st.ay - 1]} ayında değer yılların neredeyse hepsinde aynı.</p>`;
+      if (t.seyrek) return `<p><b>${t.per.replace('-', '–')}</b> Eğilim tanımsız: ${AYLAR[st.ay - 1]} ayında bütün yılların değeri aynı.</p>`;
       if (t.none) return `<p><b>${t.per.replace('-', '–')}</b> Eğilim hesaplanamadı (yeterli veri yok).</p>`;
       const dir = t.slope10 > 0 ? 'artış' : t.slope10 < 0 || !isAy() ? 'azalış' : 'değişim'; let w;
       if (!areaMode) {
@@ -407,7 +407,7 @@ async function getYearly(B, code, file) {
       + (cs ? row(curT(), Number.isFinite(v) ? fmt(v, dec) + ' ' + ind.birim + `<small>aynı dönemin normali ${fmt(nv, decN)}; fark ${sgn(v - nv, decN)}</small>` : 'veri yok')
         : row(isAy() ? yT(st.y) : st.y + ' değeri', Number.isFinite(v) ? fmt(v, dec) + ' ' + ind.birim + `<small>normalden ${sgn(v - nv, decN)}${pctTxt(v, nv)}</small>` : 'veri yok'));
     for (const t of tr.slice().reverse()) {
-      if (t.seyrek) h += row('Eğilim ' + t.per.replace('-', '–'), 'tanımsız<small>değer yılların neredeyse hepsinde aynı</small>');
+      if (t.seyrek) h += row('Eğilim ' + t.per.replace('-', '–'), 'tanımsız<small>bütün yılların değeri aynı</small>');
       if (t.none && !t.seyrek) continue;
       const tt = ix.trend[t.per]; let tested = 0, sig = 0, up = 0, down = 0;
       for (const c of maskList) { const f = tt.fdr[c]; if (f !== 255) tested++; if (f === 1) { sig++; if (tt.slope[c] > 0) up++; else if (tt.slope[c] < 0) down++; } }
@@ -473,7 +473,7 @@ async function getYearly(B, code, file) {
     mapApi.setLayer({ cls: cur.cls, palette: cur.palette, sig: cur.sig });
     mapApi.setSelected(st.il >= 0 ? -1 : st.cell, st.il);
     renderLegend();
-    $('bildirim').textContent = uyar || (none ? isAy() ? (st.m === 'egilim' ? 'Bu ayda eğilim hiçbir hücrede tanımlı değil: değer yılların neredeyse hepsinde aynı.' : 'Bu görünüm için veri yok.') : (isCur(st.y) ? 'Bu gösterge için güncel yıl verisi yok.' : st.y === Y0 && (st.m === 'yil' || st.m === 'anomali') ? INDICES[st.g].ad + ' için ' + Y0 + ' değeri yok (kış göstergeleri 1951’de başlar).' : 'Bu görünüm için veri yok.') : $('bildirim').textContent);
+    $('bildirim').textContent = uyar || (none ? isAy() ? (st.m === 'egilim' ? 'Bu ayda eğilim hiçbir hücrede tanımlı değil: bütün yılların değeri aynı.' : 'Bu görünüm için veri yok.') : (isCur(st.y) ? 'Bu gösterge için güncel yıl verisi yok.' : st.y === Y0 && (st.m === 'yil' || st.m === 'anomali') ? INDICES[st.g].ad + ' için ' + Y0 + ' değeri yok (kış göstergeleri 1951’de başlar).' : 'Bu görünüm için veri yok.') : $('bildirim').textContent);
     renderPanel(ix); renderStrip(ix); syncControls(); syncUrl();
   }
   function syncControls() {
