@@ -42,17 +42,15 @@ export function createMap(host, o) {
   let raf = 0;
   const usable = c => c >= 0 && st.layer && st.layer.cls[c] !== 255 && cells.mask[c];
 
-  function render() {
-    const { x: w, y: h } = map.getSize(), q = Math.min(2, devicePixelRatio || 1), factor = 2 ** (map.getZoom() - 8), origin = map.getPixelBounds().min;
-    L.DomUtil.setPosition(cv, map.containerPointToLayerPoint([0, 0]));
-    cv.width = w * q; cv.height = h * q; cv.style.width = w + 'px'; cv.style.height = h + 'px';
-    ctx.scale(q, q); ctx.fillStyle = WATER; ctx.fillRect(0, 0, w, h); ctx.save();
+  // Ekrandaki harita ve PNG aynı çizimi kullanır. v: {w, h, factor, origin, relief, provinces, dotMin (noktaların çizildiği en küçük hücre, px), sel, selProv}
+  function drawWorld(ctx, L0, v) {
+    const { w, h, factor, origin } = v;
+    ctx.fillStyle = WATER; ctx.fillRect(0, 0, w, h); ctx.save();
     ctx.translate(-origin.x, -origin.y); ctx.scale(factor, factor); ctx.lineJoin = 'round';
     const line = (p, c, wd) => { ctx.strokeStyle = c; ctx.lineWidth = wd / factor; ctx.stroke(p); };
-    const shade = a => { if (!st.opts.relief || !relief.naturalWidth) return; ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = a; ctx.drawImage(relief, RELIEF_BOX.x, RELIEF_BOX.y, RELIEF_BOX.w, RELIEF_BOX.h); ctx.restore(); };
+    const shade = a => { if (!v.relief || !relief.naturalWidth) return; ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = a; ctx.drawImage(relief, RELIEF_BOX.x, RELIEF_BOX.y, RELIEF_BOX.w, RELIEF_BOX.h); ctx.restore(); };
     ctx.save(); ctx.fillStyle = LAND; ctx.fill(paths.land); ctx.clip(paths.land); shade(.5); ctx.restore();
     line(paths.land, '#9faeae', .65);
-    const L0 = st.layer;
     if (L0) {
       const { cls, palette, sig } = L0, px = CW[0] * factor; // hücre piksel boyutu
       const inView = c => { const x = X0[c], y = Y0[c]; return !(x * factor > origin.x + w || (x + CW[c]) * factor < origin.x || y * factor > origin.y + h || (y + CH[c]) * factor < origin.y); };
@@ -63,7 +61,7 @@ export function createMap(host, o) {
       const dots = [];
       for (let c = 0; c < N; c++) {
         if (!cells.mask[c] || cls[c] === 255 || !inView(c)) continue;
-        const weak = sig && sig[c] !== 1; paint(c, weak ? .34 : 1); if (weak && px >= 5.5) dots.push(c);
+        const weak = sig && sig[c] !== 1; paint(c, weak ? .34 : 1); if (weak && px >= v.dotMin) dots.push(c);
       }
       ctx.globalAlpha = 1;
       if (px >= 12) { ctx.strokeStyle = 'rgba(22,46,64,.14)'; ctx.lineWidth = .6 / factor; for (let c = 0; c < N; c++) if (cells.mask[c] && cls[c] !== 255 && inView(c)) ctx.strokeRect(X0[c], Y0[c], CW[c], CH[c]); }
@@ -72,13 +70,29 @@ export function createMap(host, o) {
       ctx.restore();
     }
     ctx.save(); ctx.clip(paths.tr);
-    if (st.opts.provinces) { line(paths.provinces, 'rgba(255,255,255,.55)', 1.5); line(paths.provinces, 'rgba(38,58,72,.62)', .55); }
+    if (v.provinces) { line(paths.provinces, 'rgba(255,255,255,.55)', 1.5); line(paths.provinces, 'rgba(38,58,72,.62)', .55); }
     ctx.restore();
     line(paths.tr, '#fff', 2.7); line(paths.tr, '#253e49', 1.2);
-    if (st.selProv >= 0) { const p = provPath(st.selProv); line(p, '#fff', 4.2); line(p, '#a7311d', 2.2); }
+    if (v.selProv >= 0) { const p = provPath(v.selProv); line(p, '#fff', 4.2); line(p, '#a7311d', 2.2); }
     ctx.fillStyle = WATER; ctx.fill(paths.lakes); line(paths.lakes, '#7596a6', .5);
-    if (st.sel >= 0) { const c = st.sel, m = Math.max(1.5 / factor, 0); ctx.lineWidth = 4.4 / factor; ctx.strokeStyle = '#fff'; ctx.strokeRect(X0[c] - m * .3, Y0[c] - m * .3, CW[c] + m * .6, CH[c] + m * .6); ctx.lineWidth = 2 / factor; ctx.strokeStyle = INK; ctx.strokeRect(X0[c] - m * .3, Y0[c] - m * .3, CW[c] + m * .6, CH[c] + m * .6); }
+    if (v.sel >= 0) { const c = v.sel, m = Math.max(1.5 / factor, 0); ctx.lineWidth = 4.4 / factor; ctx.strokeStyle = '#fff'; ctx.strokeRect(X0[c] - m * .3, Y0[c] - m * .3, CW[c] + m * .6, CH[c] + m * .6); ctx.lineWidth = 2 / factor; ctx.strokeStyle = INK; ctx.strokeRect(X0[c] - m * .3, Y0[c] - m * .3, CW[c] + m * .6, CH[c] + m * .6); }
     ctx.restore();
+  }
+  // PNG için: bütün Türkiye, kullanıcının yakınlaştırmasından, seçiminden ve kabartmadan bağımsız. w tuval pikseli, k çizgi kalınlığı çarpanı; yüksekliği döndürür.
+  const worldBox = (() => { const m = .35, x = toX(25.66 - m), y = toY(42.1 + m); return { x, y, w: toX(44.81 + m) - x, h: toY(35.81 - m) - y }; })();
+  const turkeyHeight = w => Math.round(w * worldBox.h / worldBox.w);
+  function drawTurkey(ctx, layer, w, k = 2) {
+    const h = turkeyHeight(w), factor = w / k / worldBox.w;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.clip(); ctx.scale(k, k);
+    drawWorld(ctx, layer, { w: w / k, h: h / k, factor, origin: { x: worldBox.x * factor, y: worldBox.y * factor }, relief: false, provinces: true, dotMin: 0, sel: -1, selProv: -1 });
+    ctx.restore();
+  }
+  function render() {
+    const { x: w, y: h } = map.getSize(), q = Math.min(2, devicePixelRatio || 1), factor = 2 ** (map.getZoom() - 8), origin = map.getPixelBounds().min;
+    L.DomUtil.setPosition(cv, map.containerPointToLayerPoint([0, 0]));
+    cv.width = w * q; cv.height = h * q; cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    ctx.scale(q, q);
+    drawWorld(ctx, st.layer, { w, h, factor, origin, relief: st.opts.relief, provinces: st.opts.provinces, dotMin: 5.5, sel: st.sel, selProv: st.selProv });
     const pxX = x => toX(x) * factor - origin.x, pxY = y => toY(y) * factor - origin.y;
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.font = 'italic 14px Newsreader, Georgia, serif'; ctx.fillStyle = '#4f7385';
     for (const [n, x, y] of [['K a r a d e n i z', 34.2, 42.42], ['A k d e n i z', 32, 35.9], ['Ege', 25.6, 38], ['Marmara', 28.3, 40.67]]) if (w > 650 || y > 41) ctx.fillText(n, pxX(x), pxY(y));
@@ -134,6 +148,6 @@ export function createMap(host, o) {
     setSelected(c, prov = -1) { st.sel = c; st.selProv = prov; paint(); },
     setOptions(opts) { Object.assign(st.opts, opts); paint(); },
     flyTo(lon, lat) { if (!map.getBounds().pad(-.12).contains([lat, lon])) map.panTo([lat, lon]); },
-    cellFromLatLng: cellFrom, redraw: paint, home,
+    cellFromLatLng: cellFrom, redraw: paint, home, drawTurkey, turkeyHeight,
   };
 }

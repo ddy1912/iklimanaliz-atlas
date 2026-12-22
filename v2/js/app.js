@@ -1,7 +1,7 @@
 import * as core from './core.js?v=5';
 import { INDICES, GROUPS, MODES, THERMAL, THERMAL_STRESS } from './indices.js?v=5';
 import { RAMPS, sequentialEdges, divergingEdges, classify, decimalsFor } from './colors.js?v=5';
-import { createMap } from './map.js?v=6';
+import { createMap } from './map.js?v=7';
 import { createChart, createMonthChart } from './chart.js?v=7';
 import { supported as paketVar, loadPacked } from './paket.js?v=2';
 
@@ -272,6 +272,34 @@ async function getYearly(B, code, file) {
     if (st.m === 'egilim' && !isTh()) extra += '<span class="lg-x"><i class="weak"></i>Eğilim anlamlı değil</span>';
     $('legend').innerHTML = h + '<div class="lg-extra">' + extra + '</div>';
   }
+  // ---- haritayı PNG olarak indir (çizim: png.js, yalnız düğmeye basılınca yüklenir) ----
+  let pngVar = false, pngSuruyor = false;
+  const pngDurum = v => { if (v !== undefined) pngVar = v; $('png').disabled = !pngVar || pngSuruyor; };
+  function pngBilgi() { // düğmeye basıldığı andaki seçim
+    const ind = IN(), u = ind.birim, th = isTh(), per = th ? thPer() : null, egim = !th && st.m === 'egilim', cu = !th && (st.m === 'yil' || st.m === 'anomali') && isCur(st.y);
+    const birim = pcOn() ? '%' : egim ? farkB(u) + ' / 10 yıl' : !th && (st.m === 'anomali' || st.m === 'fark') ? farkB(u) : u;
+    const [baslik, s] = modeTitle();
+    // birim lejantta yazıldığı için alt satırdan çıkar
+    let alt = (s.startsWith(u) ? s.split(' · ').slice(1) : [s]).filter(x => !/^(renk sınırları|yıllık değer$|aylık değer$)/.test(x)).join(' · ').trim();
+    if (cu && !isAy()) alt = st.m === 'yil' ? 'Tam yıllarla karşılaştırılamaz, kesin değil.' : 'Aynı dönemin 1991–2020 normalinden fark, kesin değil.';
+    alt = alt.charAt(0).toLocaleUpperCase('tr') + (alt.includes('. ') ? alt.slice(1) : alt.slice(1).replace(/\.$/, ''));
+    const iki = n => String(n).padStart(2, '0'), ay = !th && isAy() ? iki(st.ay) : '';
+    const yil = cu && !ay ? mcur.first + '_' + mcur.through : st.y + (ay && '-' + ay);
+    const ad = th ? (per.k === 'ay' ? (m => (thPart(per) ? m + '-01_' + thThrough : m))(per.y + '-' + iki(per.m)) : per.k === 'jja' ? per.y + '_yaz' : thPart(per) ? per.y + '-01-01_' + thThrough : String(per.y))
+      : st.m === 'yil' ? yil : st.m === 'anomali' ? yil + '_anomali' + (pcOn() ? '_yuzde' : '')
+        : (ay && 'ay' + ay + '_') + (st.m === 'normal' ? 'normal_1991-2020' : egim ? 'egilim_' + st.d : `fark_${st.b}-${st.b + 29}_eksi_${st.a}-${st.a + 29}`);
+    return {
+      baslik, alt, birim, palette: cur.palette, edges: cur.edges.map(e => fmtEdge(e, cur)), katman: { cls: cur.cls, palette: cur.palette, sig: cur.sig },
+      bos: maskList.some(c => cur.cls[c] === 255) ? (pcOn() ? 'Normali ' + PCT_MIN + ' mm’nin altında' : isAy() && egim ? 'Bütün yıllar aynı' : 'Veri yok') : '', soluk: egim ? 'Eğilim anlamlı değil' : '',
+      uyari: !th && isP() ? 'Yeniden analiz verisi, istasyon ölçümü değildir.' : '',
+      kaynak: (th ? 'ERA5-Land ve ERA5' : 'ERA5-Land') + ', Copernicus · iklimanaliz.com.tr · Sınırlar: Natural Earth', dosya: `iklimanaliz_${st.g}_${ad}.png`,
+    };
+  }
+  $('png').addEventListener('click', async () => {
+    const b = pngBilgi(); pngSuruyor = true; pngDurum();
+    try { await (await import('./png.js?v=1')).indir(b, mapApi); } catch (e) { console.error(e); $('bildirim').textContent = 'Görsel hazırlanamadı. Yeniden deneyin.'; }
+    pngSuruyor = false; pngDurum();
+  });
   const fmtEdge = (e, L) => { const d = L.edec ?? L.dec; return L.diverging ? sgn(e, d) : fmt(e, d); };
 
   // ---- seçim ve panel ----
@@ -464,7 +492,7 @@ async function getYearly(B, code, file) {
     let ix = ixNow && ixNow.code === key ? ixNow : null;
     if (!ix) {
       $('legend').innerHTML = '<div class="lg-title"><b>Yükleniyor…</b><span>' + INDICES[st.g].ad + '</span></div>';
-      document.body.setAttribute('aria-busy', 'true');
+      document.body.setAttribute('aria-busy', 'true'); pngDurum(false);
       try { ix = await (ay ? getAylik(st.g, ay) : getIndex(st.g)); ix.code = key; } catch (e) { console.error(e); if (my === token) { syncControls(); $('legend').innerHTML = '<div class="lg-title"><b>Yüklenemedi</b><span>' + INDICES[st.g].ad + '</span></div>'; $('bildirim').textContent = (ay ? 'Aylık dosya' : 'Gösterge dosyası') + ' yüklenemedi. Bağlantınızı denetleyip yeniden deneyin.'; document.body.removeAttribute('aria-busy'); } return; }
       if (my !== token) return;
       document.body.removeAttribute('aria-busy'); ixNow = ix;
@@ -474,7 +502,7 @@ async function getYearly(B, code, file) {
     const none = !cur.cls.some(v => v !== 255);
     mapApi.setLayer({ cls: cur.cls, palette: cur.palette, sig: cur.sig });
     mapApi.setSelected(st.il >= 0 ? -1 : st.cell, st.il);
-    renderLegend();
+    renderLegend(); pngDurum(!none);
     $('bildirim').textContent = uyar || (none ? isAy() ? (st.m === 'egilim' ? 'Bu ayda eğilim hiçbir hücrede tanımlı değil: bütün yılların değeri aynı.' : 'Bu görünüm için veri yok.') : (isCur(st.y) ? 'Bu gösterge için güncel yıl verisi yok.' : st.y === Y0 && (st.m === 'yil' || st.m === 'anomali') ? INDICES[st.g].ad + ' için ' + Y0 + ' değeri yok (kış göstergeleri 1951’de başlar).' : 'Bu görünüm için veri yok.') : $('bildirim').textContent);
     renderPanel(ix); renderStrip(ix); syncControls(); syncUrl();
   }
@@ -638,7 +666,7 @@ async function getYearly(B, code, file) {
     let t = thNow && thNow.cfg.ad === THERMAL[st.g].ad ? thNow : null;
     if (!t) {
       $('legend').innerHTML = '<div class="lg-title"><b>Yükleniyor…</b><span>' + INDICES[st.g].ad + '</span></div>';
-      document.body.setAttribute('aria-busy', 'true');
+      document.body.setAttribute('aria-busy', 'true'); pngDurum(false);
       try { t = await getTherm(st.g); } catch (e) { console.error(e); if (my === token) { $('bildirim').textContent = 'Termal gösterge dosyası yüklenemedi. Bağlantınızı denetleyip yeniden deneyin.'; document.body.removeAttribute('aria-busy'); } return; }
       if (my !== token) return;
       document.body.removeAttribute('aria-busy'); thNow = t;
@@ -647,7 +675,7 @@ async function getYearly(B, code, file) {
     const none = !cur.cls.some(v => v !== 255);
     mapApi.setLayer({ cls: cur.cls, palette: cur.palette, sig: null });
     mapApi.setSelected(st.il >= 0 ? -1 : st.cell, st.il);
-    renderLegend();
+    renderLegend(); pngDurum(!none);
     $('bildirim').textContent = none ? 'Bu dönem için termal veri yok.' : '';
     renderPanelTh(t); renderStripTh(t); syncControls(); syncUrl();
   }
