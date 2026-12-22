@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/anasayfa.css?v=8">
+<link rel="stylesheet" href="css/anasayfa.css?v=9">
 <link rel="stylesheet" href="/menu.css?v=3">
 <script defer src="/menu.js?v=3"></script>
 </head>
@@ -141,9 +141,14 @@
         <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>Pilot</div>
       </li>
       <li>
-        <div class="mod-name">Kuraklık ve saatlik veri</div>
-        <div class="mod-desc">Yağış ve toprak nemi tabanlı kuraklık göstergeleri; seçilen hücre için saatlik değerler.</div>
-        <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2.4"/></svg>Planlandı</div>
+        <div class="mod-name"><a href="../kuraklik/">Kuraklık</a></div>
+        <div class="mod-desc">Son 1 ile 24 ayın yağışına göre kuraklık haritası (SPI); il ve hücre serileri, 1950’den bugüne.</div>
+        <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg>Yayında</div>
+      </li>
+      <li>
+        <div class="mod-name"><a href="../sicak-dalga/">Sıcak dalgalar</a></div>
+        <div class="mod-desc">1950’den bugüne sıcak hava dalgaları: tarihleri, etkilenen iller ve haritaları.</div>
+        <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg>Yayında</div>
       </li>
     </ul>
   </div>
@@ -151,8 +156,8 @@
 
 <!-- ============ KURUMSAL ============ -->
 <section class="sec sec-tint" id="kurumsal" aria-labelledby="h-kurumsal">
-  <div class="wrap two">
-    <div class="two-a">
+  <div class="wrap">
+    <div class="kurumsal-tek">
       <h2 id="h-kurumsal">Kurumsal analiz</h2>
       <dl class="services">
         <div>
@@ -171,12 +176,6 @@
       </dl>
       <p class="actions"><a class="btn" href="mailto:bilgi@iklimanaliz.com.tr?subject=Kurumsal%20analiz">Analiz talep et</a></p>
     </div>
-    <figure class="sample two-b">
-      <a class="sample-img" href="assets/iklimanaliz-ornek-analiz.pdf" aria-describedby="sampleCap">
-        <img src="assets/iklimanaliz-ornek-analiz-onizleme.webp" width="1000" height="1415" alt="Örnek analiz raporunun ilk sayfası: kurgusal bir tekstil tesisi için fiziksel iklim riski özeti" loading="lazy" decoding="async">
-      </a>
-      <figcaption id="sampleCap"><strong>Örnek analiz (PDF).</strong> Kurgusal bir tekstil tesisi için hazırlanmış, temsilî bir çalışmadır; gerçek bir müşteriye ait değildir.</figcaption>
-    </figure>
   </div>
 </section>
 
@@ -210,7 +209,6 @@
       <h2 id="h-kim">Kim yapıyor</h2>
       <p class="bio">İklimAnaliz’i Doç. Dr. Doğukan Doğu Yavaşlı yürütüyor. Kırşehir Ahi Evran Üniversitesi’nde fiziki coğrafya ve klimatoloji alanında çalışıyor. Doktorasını 2015’te Ege Üniversitesi’nde tamamladı; doktora araştırmasının bir bölümünü Fulbright bursuyla University of Maryland’de yürüttü, 2009–2015 arasında birkaç dönem NASA Goddard Uzay Uçuş Merkezi’nde misafir araştırmacı olarak bulundu.</p>
       <p class="bio">Çalışmaları Akdeniz ve Türkiye’de sıcaklık ve yağış ekstremleri, tropikal geceler, karasallık, uzun süreli ısı stresi ve iklim projeksiyonları üzerine. Atlastaki göstergeler bu hakemli çalışmalarda kullanılan yöntemlere dayanıyor.</p>
-      <p class="small"><a href="https://dergipark.org.tr/tr/pub/@dogukanyavasli">DergiPark profili</a></p>
     </div>
     <div class="two-b">
       <h3 class="pubs-h">Seçili çalışmalar</h3>

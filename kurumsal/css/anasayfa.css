@@ -194,3 +194,4 @@ select{font:500 15px var(--sans);color:var(--ink);background:var(--paper);border
   .sources dl a,.foot a{padding-block:12px}
   .sources .small{line-height:2}.sources .small a{padding-block:6px}
 }
+@media(min-width:900px){.kurumsal-tek .services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(24px,3.4vw,48px)}.kurumsal-tek .services>div,.kurumsal-tek .services>div:last-child{border-bottom:0;border-top:1px solid var(--rule)}}
