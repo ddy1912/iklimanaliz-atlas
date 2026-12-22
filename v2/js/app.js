@@ -540,7 +540,6 @@ async function getYearly(B, code, file) {
     });
     if (A) for (const o of selG.options) if (AY_KOD.has(o.value)) { const t = (ayM ? A.IND[o.value] : INDICES[o.value]).ad + ' (' + kodu(o.value) + ') · ' + INDICES[o.value].birim; if (o.text !== t) o.text = t; } // “Yıllık …” adları aylıkta yanıltmasın
     $('ay').hidden = !ayM; if (ayM) $('ay').value = st.ay;
-    $('baslik').textContent = th ? 'Termal konfor göstergeleri, ' + THARA : P ? 'Türkiye’nin yağış göstergeleri, ' + ARA : 'Türkiye’nin sıcaklık ve yağış göstergeleri, ' + ARA;
     $('yil').max = yMaxNow();
     $('altYuzde').hidden = !(P && IN().toplam && st.m === 'anomali');
     document.querySelectorAll('#altYuzde button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.pc === '1') === st.pc));
