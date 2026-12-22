@@ -32,15 +32,15 @@ h1,h2,h3{font-family:var(--serif);font-weight:420;margin:0;letter-spacing:-.02em
 
 main>*{margin-inline:auto}
 .intro,.controls,.def,.stage{width:min(1480px,94%)}
-.intro{padding:14px 0 12px;display:flex;gap:10px 48px;align-items:baseline;flex-wrap:wrap;justify-content:space-between}
-.intro h1{font-size:clamp(26px,2.4vw,34px);line-height:1.1;letter-spacing:-.03em;font-weight:410;max-width:20em}
-.lede{margin:0;max-width:46em;color:#2d4553;font-size:14.5px;line-height:1.45;flex:1 1 360px}
+.intro{padding:10px 0 8px;display:flex;gap:6px 40px;align-items:baseline;flex-wrap:wrap;justify-content:space-between}
+.intro h1{font-size:clamp(23px,2vw,29px);line-height:1.1;letter-spacing:-.03em;font-weight:410;max-width:24em;flex:0 1 auto}
+.lede{margin:0;max-width:52em;color:#2d4553;font-size:13.5px;line-height:1.4;flex:1 1 420px}
 
 /* denetimler */
-.controls{display:flex;flex-wrap:wrap;gap:12px 30px;align-items:flex-end;padding:12px 0 12px;border-top:1px solid var(--ink)}
+.controls{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:flex-start;padding:10px 0 8px;border-top:1px solid var(--ink)}
 .ctl{display:flex;flex-direction:column;gap:4px;min-width:0}
 .ctl-l{font-size:13px;color:var(--muted);font-weight:500}
-.ctl-ind{flex:1 1 340px;max-width:520px}
+.ctl-ind{flex:0 1 360px;min-width:260px}
 select{font:500 15px var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--ink);padding:0 30px 0 10px;min-height:42px;border-radius:0;appearance:none;max-width:100%;min-width:0;cursor:pointer;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23162e40' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
 .seg{display:inline-flex;border:1px solid var(--ink);flex-wrap:nowrap}
@@ -49,13 +49,13 @@ select{font:500 15px var(--sans);color:var(--ink);background:var(--paper);border
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .seg button:not([aria-pressed=true]):hover{background:#e6ecee}
 .yearrow{display:flex;align-items:center;gap:12px;min-height:42px}
-.yearrow input{width:min(34vw,340px);min-width:170px;accent-color:var(--ink);height:42px;margin:0}
+.yearrow input{width:min(18vw,280px);min-width:160px;accent-color:var(--ink);height:42px;margin:0}
 output{font:420 24px/1 var(--serif);min-width:2.6em;letter-spacing:-.01em}
 .play{font:600 14.5px var(--sans);min-height:42px;padding:0 16px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;min-width:88px}
 .play:hover{background:#e6ecee}.play[aria-pressed=true]{background:var(--ink);color:#fff}
 .farkrow{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;font-size:14.5px}
-.def{margin-top:2px;margin-bottom:12px;font-size:14.5px;color:#2d4553;max-width:none;padding-bottom:12px;border-bottom:1px solid var(--rule-soft)}
-.def b{color:var(--ink);font-weight:650;font-family:var(--serif);font-size:17px;font-weight:500}
+.def{margin-top:0;margin-bottom:8px;font-size:14px;color:#2d4553;max-width:none;padding-bottom:8px;border-bottom:1px solid var(--rule-soft)}
+.def b{color:var(--ink);font-family:var(--serif);font-size:16px;font-weight:500}
 .def .code{color:var(--muted);margin-right:2px}
 
 /* sahne */
@@ -72,6 +72,16 @@ output{font:420 24px/1 var(--serif);min-width:2.6em;letter-spacing:-.01em}
 .leaflet-bar a:hover{background:#e6ecee}
 .leaflet-top.leaflet-right{margin:8px 8px 0 0}
 .legend{padding:10px 18px 8px 0;min-height:92px}
+@media(min-width:1101px){
+  .ctl-mode{display:grid;grid-template-columns:auto auto;column-gap:12px;justify-content:start;align-items:center}
+  .ctl-mode .ctl-l{grid-column:1/-1}
+  .ctl-mode .mod-not{margin:0;max-width:290px}
+  .plate{flex:0 0 auto;min-height:0;height:clamp(460px,calc(100vh - 330px),720px)}
+  .legend{position:absolute;left:10px;top:10px;z-index:900;width:min(400px,46%);min-height:0;padding:6px 10px 4px;background:rgba(252,252,250,.93);border:1px solid var(--rule);box-shadow:0 1px 3px rgba(22,46,64,.12)}
+  .legend .lg-title b{font-size:15px}.legend .lg-title span{font-size:11.5px;line-height:1.3;margin-bottom:4px}
+  .legend .lg-bar{height:10px}.legend .lg-ticks{height:17px;font-size:11.5px}.legend .lg-ticks span{top:2px}
+  .legend .lg-extra{font-size:11.5px;margin-top:0}
+}
 .lg-title b{font:420 19px/1.2 var(--serif);letter-spacing:-.01em;display:block}
 .lg-title span{display:block;font-size:13px;color:var(--muted);margin:1px 0 8px;max-width:62em}
 .lg-bar{display:grid;height:13px;max-width:640px}
@@ -88,6 +98,7 @@ output{font:420 24px/1 var(--serif);min-width:2.6em;letter-spacing:-.01em}
 .layers input{margin:0;accent-color:var(--ink);width:16px;height:16px}
 .credit{flex:1 1 100%;font-size:11.5px;color:var(--muted);line-height:1.4}
 .notice{margin:0;min-height:1.4em;padding:2px 0 8px;font-size:13.5px;color:var(--red)}
+.mapcol>.cur-note{width:auto;margin:10px 18px 2px 0;border-bottom:0;padding-bottom:2px}
 
 /* yan panel */
 .panel{border-left:1px solid var(--rule);padding:16px 0 20px 22px;min-width:0}
@@ -143,9 +154,11 @@ output{font:420 24px/1 var(--serif);min-width:2.6em;letter-spacing:-.01em}
 
 @media(max-width:1100px){
   .stage{grid-template-columns:1fr}
-  .plate{min-height:0;height:clamp(300px,64vw,560px);flex:none}
+  .plate{min-height:0;height:auto;flex:none;border-bottom:0}
+  #map{position:relative;inset:auto;height:clamp(300px,64vw,560px);border-bottom:1px solid var(--rule)}
   .panel{border-left:0;border-top:1px solid var(--ink);padding:16px 0 20px}
-  .legend{padding-right:0}
+  .legend{padding-right:0;padding-top:8px}
+  .mapcol>.cur-note{margin-right:0}
   .strip-grid,.method-grid{grid-template-columns:1fr}
 }
 @media(max-width:720px){
@@ -153,12 +166,16 @@ output{font:420 24px/1 var(--serif);min-width:2.6em;letter-spacing:-.01em}
   .top{flex-direction:column;align-items:flex-start;gap:0;padding-block:8px 0}
   .logo img{width:150px}
   .top nav{width:100%;gap:2px 16px;flex-wrap:wrap}.top nav a{white-space:nowrap;font-size:14px;padding:8px 0}
-  .controls{gap:10px 14px}
-  .ctl-ind{flex:1 1 100%;max-width:none}.ctl-ind select{width:100%}
-  .ctl-mode{width:100%}.ctl-mode .seg{border:0;flex-wrap:wrap;gap:6px}.ctl-mode .seg button{border:1px solid var(--ink)!important;flex:1 1 auto}
+  .controls{gap:8px 14px;padding-top:8px}
+  .intro{padding-top:8px}.intro h1{font-size:23px}
+  .lede{font-size:13px;line-height:1.4;flex-basis:100%}
+  .def{font-size:13.5px;line-height:1.4}
+  .ctl-ind{flex:1 1 100%;max-width:none;min-width:0}.ctl-ind select{width:100%}
+  .ctl{gap:3px}
+  select,.play{min-height:40px}
+  .ctl-mode{width:100%}.ctl-mode .seg{border:0;flex-wrap:wrap;gap:5px}.ctl-mode .seg button{border:1px solid var(--ink)!important;flex:1 1 auto;min-height:36px}
   .seg button{padding:0 11px;font-size:14px}
   .yearrow{flex-wrap:wrap}.yearrow input{flex:1;min-width:120px;width:auto}
-  .intro{padding-top:14px}
   .keys-wide>div{grid-template-columns:1fr}
   .panel h2{font-size:22px}
   .nudge{margin-left:0}
@@ -177,8 +194,9 @@ output.cur{border-bottom:2px dashed #9a4a1a;padding-bottom:2px}
 .termrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .ctl-termal .yearrow input{width:min(30vw,300px)}
 .ctl-termal output{min-width:5.6em}
-.seg button:disabled{color:#8a9aa4;background:repeating-linear-gradient(135deg,var(--paper) 0 5px,#eef1f0 5px 10px);cursor:not-allowed}
-.term-note{margin-top:-4px;color:#2d4553;border-left-color:var(--ink)}
+.seg button[aria-disabled=true]{color:#8a9aa4;background:repeating-linear-gradient(135deg,var(--paper) 0 5px,#eef1f0 5px 10px);cursor:not-allowed}
+.term-note{color:#2d4553;border-left-color:var(--ink)}
+.mod-not{margin:3px 0 0;max-width:50em;font-size:12.5px;line-height:1.35;color:var(--muted)}
 .tinfo{margin:6px 0 10px;padding:10px 0 0;border-top:1px solid var(--rule-soft)}
 .tinfo h3{font-size:17px;margin:0 0 4px}
 .tinfo p{margin:0 0 8px;font-size:13.5px;line-height:1.5;max-width:38em}
@@ -189,5 +207,6 @@ output.cur{border-bottom:2px dashed #9a4a1a;padding-bottom:2px}
 @media(max-width:720px){
   .ctl-termal{width:100%}
   .termrow>.seg{flex-wrap:wrap}.termrow .yearrow{flex:1 1 100%}
-  .ctl-termal .yearrow input{width:auto;flex:1}
+  .ctl-termal .yearrow input{width:auto;flex:1;min-width:100px}
+  .ctl-termal output{font-size:20px;min-width:0;white-space:nowrap}
 }

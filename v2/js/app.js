@@ -421,11 +421,13 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
     const th = isTh();
     document.querySelectorAll('#modlar button').forEach(b => {
       b.setAttribute('aria-pressed', th ? b.dataset.m === 'yil' : b.dataset.m === st.m);
-      b.disabled = th && b.dataset.m !== 'yil';
-      b.title = b.disabled ? 'Termal kayıt şimdilik 2025’ten başlıyor; normal, anomali ve eğilim için yeterli yıl yok.' : '';
+      // disabled yerine aria-disabled: düğme odaklanabilir kalır, üzerine gelince nedeni (title) görünür; tıklama aşağıda yok sayılır
+      const off = th && b.dataset.m !== 'yil';
+      if (off) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
+      b.title = off ? 'Termal göstergeler yalnız 2025–2026 için; ' + b.textContent.replace(' 1991–2020', '').toLocaleLowerCase('tr') + ' hesaplanmaz, çünkü termal kayıt 2025’te başlıyor.' : '';
       if (b.dataset.m === 'yil') b.textContent = th ? 'Değer' : 'Yıl';
     });
-    $('altTermal').hidden = !th; $('termNot').hidden = !th; $('grafik').hidden = th; $('grafikT').hidden = !th; $('egilimler').hidden = th;
+    $('altTermal').hidden = !th; $('termNot').hidden = !th; $('modNot').hidden = !th; $('grafik').hidden = th; $('grafikT').hidden = !th; $('egilimler').hidden = th;
     $('sGrafik').hidden = th; $('sGrafikT').hidden = !th; $('termalBilgi').hidden = !th; $('uyari1').hidden = false;
     document.querySelectorAll('.caveats .th').forEach(e => { e.hidden = !th; }); $('uyariEski').hidden = th || isP();
     const P = isP();

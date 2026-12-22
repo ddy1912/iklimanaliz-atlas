@@ -10,7 +10,7 @@
 <link rel="preload" href="kurumsal/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="kurumsal/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="v2/vendor/leaflet.css">
-<link rel="stylesheet" href="v2/css/atlas2.css?v=7">
+<link rel="stylesheet" href="v2/css/atlas2.css?v=8">
 <link rel="stylesheet" href="/menu.css">
 <script defer src="/menu.js"></script>
 </head>
@@ -46,7 +46,8 @@
     </div>
     <div class="ctl ctl-mode">
       <span class="ctl-l" id="lMod">Gösterim</span>
-      <div class="seg" role="group" aria-labelledby="lMod" id="modlar"></div>
+      <div class="seg" role="group" aria-labelledby="lMod" aria-describedby="modNot" id="modlar"></div>
+      <p class="mod-not" id="modNot" hidden>Termal göstergeler yalnız 2025–2026 için; anomali, normal, eğilim ve dönem farkı hesaplanmaz.</p>
     </div>
     <div class="ctl ctl-sub" id="altYil">
       <label class="ctl-l" for="yil">Yıl</label>
@@ -91,13 +92,15 @@
     </div>
   </form>
   <p class="def" id="tanim"></p>
-  <p class="def cur-note term-note" id="termNot" hidden></p>
-  <p class="def cur-note" id="curBilgi" hidden></p>
 
   <section class="stage" id="harita" aria-label="Harita ve seçili konum">
     <div class="mapcol">
-      <div class="plate"><div id="map" aria-label="Türkiye’nin 0,1° hücrelerle gösterildiği harita. Odaktayken oklar kaydırır, Enter harita ortasındaki hücreyi seçer."></div></div>
-      <div class="legend" id="legend" aria-live="polite"></div>
+      <div class="plate">
+        <div id="map" aria-label="Türkiye’nin 0,1° hücrelerle gösterildiği harita. Odaktayken oklar kaydırır, Enter harita ortasındaki hücreyi seçer."></div>
+        <div class="legend" id="legend" aria-live="polite"></div>
+      </div>
+      <p class="def cur-note term-note" id="termNot" hidden></p>
+      <p class="def cur-note" id="curBilgi" hidden></p>
       <div class="layers">
         <label><input type="checkbox" id="kRelief" checked> Kabartma</label>
         <label><input type="checkbox" id="kIl" checked> İl sınırları</label>
@@ -233,6 +236,6 @@
 </footer>
 
 <script src="v2/vendor/leaflet.js"></script>
-<script type="module" src="v2/js/app.js?v=5"></script>
+<script type="module" src="v2/js/app.js?v=6"></script>
 </body>
 </html>
