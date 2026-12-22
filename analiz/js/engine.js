@@ -6,6 +6,9 @@ export { core };
 // ---------- biçimleme ----------
 export const fmt = (v, d = 1) => v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 export const sgn = (v, d = 1) => { const r = +v.toFixed(d); return (r > 0 ? '+' : r < 0 ? '−' : '') + fmt(Math.abs(r), d); };
+// Yüzde Türkçe yazımla (%12,3); yüzdelerin farkı yüzde puandır.
+export const birimli = (s, u) => (!u ? s : u[0] === '%' ? '%' + s : s + ' ' + u);
+export const farkB = u => (u && u[0] === '%' ? 'puan' : u);
 export const fmtP = p => (p < 0.001 ? 'p < 0,001' : p < 0.01 ? 'p < 0,01' : 'p = ' + fmt(p, p < 0.1 ? 3 : 2));
 export const slug = s => s.replace(/İ/g, 'i').replace(/I/g, 'ı').toLowerCase().replace(/[âî]/g, m => (m === 'â' ? 'a' : 'i')).replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u');
 export const lcTr = s => s.charAt(0).toLocaleLowerCase('tr') + s.slice(1);
@@ -169,7 +172,7 @@ export const slopeDec = unit => (unit === '°C' ? 2 : unit === 'mm/gün' ? 3 : 1
 export function buildSummary({ areaText, cellInfo, items }) {
   const out = [`${areaText}: ${fmt(cellInfo.n, 0)} hücre, yaklaşık ${fmt(Math.round(cellInfo.km2 / 10) * 10, 0)} km².`];
   items.forEach(it => {
-    const { name, unit, r, season } = it, u = unit ? ' ' + unit : '', d = decOf(unit), sd = slopeDec(unit), nm = `“${name}${season ? ' (' + season + ')' : ''}”`;
+    const { name, unit, r, season } = it, u = unit ? ' ' + farkB(unit) : '', d = decOf(unit), sd = slopeDec(unit), nm = `“${name}${season ? ' (' + season + ')' : ''}”`;
     const parts = [];
     if (r.trend) {
       const t = r.trend;
@@ -178,11 +181,11 @@ export function buildSummary({ areaText, cellInfo, items }) {
     if (r.cmp && Number.isFinite(r.cmp.diff)) {
       const c = r.cmp, tst = c.test;
       const sig = tst ? (tst.p < 0.05 ? `fark istatistiksel olarak anlamlı (Mann–Whitney ${fmtP(tst.p)})` : `fark istatistiksel olarak anlamlı değil (Mann–Whitney ${fmtP(tst.p)})`) : 'yıl sayısı azlığından farkın anlamlılığı sınanamadı';
-      parts.push(`${c.B.range[0]}–${c.B.range[1]} ortalaması (${fmt(c.B.mean, d)}${u}), ${c.A.range[0]}–${c.A.range[1]} ortalamasından (${fmt(c.A.mean, d)}${u}) ${fmt(Math.abs(c.diff), sd)}${u} ${c.diff >= 0 ? 'yüksek' : 'düşük'}; ${sig}.`);
+      parts.push(`${c.B.range[0]}–${c.B.range[1]} ortalaması (${birimli(fmt(c.B.mean, d), unit)}), ${c.A.range[0]}–${c.A.range[1]} ortalamasından (${birimli(fmt(c.A.mean, d), unit)}) ${fmt(Math.abs(c.diff), sd)}${u} ${c.diff >= 0 ? 'yüksek' : 'düşük'}; ${sig}.`);
     }
     if (r.keys) {
       const l = r.keys.last, a = l.anom;
-      if (Number.isFinite(a)) parts.push(`${l.year} değeri (${fmt(l.value, d)}${u}), 1991–2020 normalinin ${fmt(Math.abs(a), d)}${u} ${a >= 0 ? 'üstünde' : 'altında'}; seçilen aralıktaki ${l.of} yıl içinde yüksekten ${l.rank}. sırada.`);
+      if (Number.isFinite(a)) parts.push(`${l.year} değeri (${birimli(fmt(l.value, d), unit)}), 1991–2020 normalinin ${fmt(Math.abs(a), d)}${u} ${a >= 0 ? 'üstünde' : 'altında'}; seçilen aralıktaki ${l.of} yıl içinde yüksekten ${l.rank}. sırada.`);
     }
     out.push(parts.join(' '));
   });
@@ -190,12 +193,10 @@ export function buildSummary({ areaText, cellInfo, items }) {
 }
 
 export const CAVEATS = [
-  'Değerler ERA5-Land yeniden analizinin 0,1° (yaklaşık 9 × 11 km) hücreleridir; istasyon gözlemi değildir. Tek bir yer için istasyon verisiyle karşılaştırın.',
-  'Alan değeri, seçilen hücrelerin cos(enlem) ağırlıklı ortalamasıdır; ağırlıklar eşit alan değil hücre merkezine göredir.',
-  '1979 öncesi dönem, yeniden analizin uydu öncesi gözlem ağına dayandığı için daha belirsizdir; 1950–1978 eğilimleri dikkatle yorumlanmalıdır.',
-  'Eğilim: Theil–Sen eğimi; anlamlılık: Hamed–Rao (1998) otokorelasyon düzeltmeli Mann–Kendall. Dönem farkı: yıllık alan ortalamalarında Mann–Whitney (yıllar arası özilinti nedeniyle p değeri iyimser olabilir).',
-  'Çok sayıda gösterge veya alan denerseniz bazı sonuçlar yalnızca şans eseri anlamlı çıkabilir; p değerleri çoklu karşılaştırma için düzeltilmemiştir.',
+  'Değerler ERA5-Land hücrelerinin alan ağırlıklı ortalamasıdır, istasyon ölçümü değildir. 1979 öncesi daha belirsizdir.',
+  'Eğilim: Theil–Sen eğimi, Hamed–Rao düzeltmeli Mann–Kendall. Dönem farkı: Mann–Whitney. p değerleri çoklu karşılaştırma için düzeltilmemiştir.',
 ];
+export const YAGIS_UYARI = 'ERA5-Land yağışı Meteoroloji Genel Müdürlüğü normalinden yaklaşık %17 yüksektir.';
 
 // ---------- CSV ----------
 export function buildCsv({ areaText, cellInfo, url, items, years, stamp }) {

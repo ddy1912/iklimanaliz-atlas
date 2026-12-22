@@ -38,9 +38,9 @@ export function createMap(host, o) {
   const N = cells.N, X0 = new Float64Array(N), Y0 = new Float64Array(N), CW = new Float64Array(N), CH = new Float64Array(N);
   for (let c = 0; c < N; c++) { const lo = cells.lon[c], la = cells.lat[c]; X0[c] = toX(lo - .05); Y0[c] = toY(la + .05); CW[c] = toX(lo + .05) - X0[c]; CH[c] = toY(la - .05) - Y0[c]; }
 
-  const st = { layer: null, sel: -1, selProv: -1, opts: { relief: true, provinces: true, cities: true, neighbours: false }, focused: false };
+  const st = { layer: null, sel: -1, selProv: -1, opts: { relief: true, provinces: true, cities: true }, focused: false };
   let raf = 0;
-  const usable = c => c >= 0 && st.layer && st.layer.cls[c] !== 255 && (cells.mask[c] || st.opts.neighbours);
+  const usable = c => c >= 0 && st.layer && st.layer.cls[c] !== 255 && cells.mask[c];
 
   function render() {
     const { x: w, y: h } = map.getSize(), q = Math.min(2, devicePixelRatio || 1), factor = 2 ** (map.getZoom() - 8), origin = map.getPixelBounds().min;
@@ -59,7 +59,6 @@ export function createMap(host, o) {
       const paint = (c, a) => {
         ctx.globalAlpha = a; ctx.fillStyle = palette[cls[c]]; ctx.fillRect(X0[c], Y0[c], CW[c] + .45 / factor, CH[c] + .45 / factor);
       };
-      if (st.opts.neighbours) { ctx.save(); for (let c = 0; c < N; c++) if (!cells.mask[c] && cls[c] !== 255 && inView(c)) paint(c, .42); ctx.restore(); }
       ctx.save(); ctx.fillStyle = '#edeee9'; ctx.fill(paths.tr); ctx.clip(paths.tr);
       const dots = [];
       for (let c = 0; c < N; c++) {
@@ -75,8 +74,8 @@ export function createMap(host, o) {
     ctx.save(); ctx.clip(paths.tr);
     if (st.opts.provinces) { line(paths.provinces, 'rgba(255,255,255,.55)', 1.5); line(paths.provinces, 'rgba(38,58,72,.62)', .55); }
     ctx.restore();
-    if (st.selProv >= 0) { const p = provPath(st.selProv); line(p, '#fff', 4.2); line(p, '#a7311d', 2.2); }
     line(paths.tr, '#fff', 2.7); line(paths.tr, '#253e49', 1.2);
+    if (st.selProv >= 0) { const p = provPath(st.selProv); line(p, '#fff', 4.2); line(p, '#a7311d', 2.2); }
     ctx.fillStyle = WATER; ctx.fill(paths.lakes); line(paths.lakes, '#7596a6', .5);
     if (st.sel >= 0) { const c = st.sel, m = Math.max(1.5 / factor, 0); ctx.lineWidth = 4.4 / factor; ctx.strokeStyle = '#fff'; ctx.strokeRect(X0[c] - m * .3, Y0[c] - m * .3, CW[c] + m * .6, CH[c] + m * .6); ctx.lineWidth = 2 / factor; ctx.strokeStyle = INK; ctx.strokeRect(X0[c] - m * .3, Y0[c] - m * .3, CW[c] + m * .6, CH[c] + m * .6); }
     ctx.restore();
@@ -84,7 +83,7 @@ export function createMap(host, o) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.font = 'italic 14px Newsreader, Georgia, serif'; ctx.fillStyle = '#4f7385';
     for (const [n, x, y] of [['K a r a d e n i z', 34.2, 42.42], ['A k d e n i z', 32, 35.9], ['Ege', 25.6, 38], ['Marmara', 28.3, 40.67]]) if (w > 650 || y > 41) ctx.fillText(n, pxX(x), pxY(y));
     if (st.opts.cities) {
-      const boxes = []; ctx.font = '600 ' + (w < 600 ? 10.5 : 12) + 'px "IBM Plex Sans", Arial, sans-serif'; ctx.lineJoin = 'round';
+      const boxes = []; ctx.font = '600 ' + (w < 600 ? 11 : 12) + 'px "IBM Plex Sans", Arial, sans-serif'; ctx.lineJoin = 'round';
       const zoomBoost = map.getZoom();
       for (const lb of o.labels) {
         if (lb.rank > 24 && zoomBoost < 7.2) continue;
@@ -121,6 +120,11 @@ export function createMap(host, o) {
   host.addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); map.setZoomAround(map.mouseEventToContainerPoint(e), map.getZoom() - Math.sign(e.deltaY) * .6); }, { passive: false });
   host.tabIndex = 0;
   host.addEventListener('focus', () => { st.focused = true; paint(); }); host.addEventListener('blur', () => { st.focused = false; paint(); });
+  // Shift + ok: seçili hücreyi bir hücre kaydırır (yalnız ok haritayı kaydırır)
+  host.addEventListener('keydown', e => {
+    const d = e.shiftKey && { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+    if (d) { e.preventDefault(); e.stopImmediatePropagation(); o.onNudge && o.onNudge(...d); }
+  }, true);
   host.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const c = cellFrom(map.getCenter()); if (c >= 0) { e.preventDefault(); o.onPick(c); } } });
   new ResizeObserver(() => { map.invalidateSize(); if (!userMoved) home(); paint(); }).observe(host);
 

@@ -3,14 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Türkiye sıcaklık ve yağış atlası, 1950–2025 · İklimAnaliz</title>
-<meta name="description" content="ERA5-Land verisiyle 0,1° çözünürlükte Türkiye’nin 1950–2025 yıllık sıcaklık ve yağış göstergeleri: yıllık değerler, 1991–2020 normali, anomali, eğilim ve dönem farkı; hücre ve il düzeyinde.">
+<title>Türkiye iklim atlası, 1950–2025 · İklimAnaliz</title>
+<meta name="description" content="Türkiye’nin 1950’den bugüne sıcaklık, yağış ve ısı stresi göstergeleri: yıllık ve aylık harita, 1991–2020 normali, eğilim; istediğiniz hücre ya da il için.">
 <meta name="theme-color" content="#fcfcfa">
-<link rel="icon" href="kurumsal/assets/logo-mark.svg" type="image/svg+xml">
+<link rel="canonical" href="https://iklimanaliz.com.tr/">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="İklimAnaliz">
+<meta property="og:title" content="Türkiye iklim atlası, 1950–2025">
+<meta property="og:description" content="Türkiye’nin 1950’den bugüne sıcaklık, yağış ve ısı stresi göstergeleri: yıllık ve aylık harita, 1991–2020 normali, eğilim; istediğiniz hücre ya da il için.">
+<meta property="og:url" content="https://iklimanaliz.com.tr/">
+<meta property="og:image" content="https://iklimanaliz.com.tr/kurumsal/assets/og-atlas.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Türkiye haritası: 2025 sıcaklığının 1991–2020 normalinden farkı">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="kurumsal/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="kurumsal/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="v2/vendor/leaflet.css">
-<link rel="stylesheet" href="v2/css/atlas2.css?v=10">
+<link rel="stylesheet" href="v2/css/atlas2.css?v=11">
 <link rel="stylesheet" href="/menu.css?v=2">
 <script defer src="/menu.js?v=2"></script>
 </head>
@@ -30,12 +44,11 @@
     <a href="/kurumsal/#iletisim">İletişim</a>
   </nav>
 </header>
-<div class="ia-tools"><a href="#yontem">Atlas yöntemi</a></div>
 
 <main id="icerik">
   <section class="intro" aria-labelledby="baslik">
     <h1 id="baslik" data-eski="Türkiye’nin sıcaklık ve yağış göstergeleri, 1950–2025">Türkiye’nin sıcaklık ve yağış göstergeleri, 1950–2025</h1>
-    <p class="lede">ERA5-Land yeniden analizinden 0,1° çözünürlükte (hücre başına yaklaşık 9 × 11 km) 29 sıcaklık ve 17 yağış göstergesi. Yıllık ya da aylık değer, 1991–2020 normali, anomali, eğilim ve iki dönem arasındaki fark; hücre ya da il için. 2025–2026 için ayrıca saatlik UTCI’den türetilmiş beş termal konfor göstergesi (aylık ve yıllık).</p>
+    <p class="lede">ERA5-Land yeniden analizinden, yaklaşık 9 × 11 km’lik hücrelerle. Bir hücreye dokunun ya da il seçin. <a href="#yontem">Yöntem</a></p>
   </section>
 
   <form class="controls" id="denetim" aria-label="Harita denetimleri" autocomplete="off">
@@ -55,8 +68,7 @@
     </div>
     <div class="ctl ctl-mode">
       <span class="ctl-l" id="lMod">Gösterim</span>
-      <div class="seg" role="group" aria-labelledby="lMod" aria-describedby="modNot" id="modlar"></div>
-      <p class="mod-not" id="modNot" hidden>Termal göstergeler yalnız 2025–2026 için; anomali, normal, eğilim ve dönem farkı hesaplanmaz.</p>
+      <div class="seg" role="group" aria-labelledby="lMod" aria-describedby="termNot" id="modlar"></div>
     </div>
     <div class="ctl ctl-sub" id="altYil">
       <label class="ctl-l" for="yil">Yıl</label>
@@ -105,7 +117,7 @@
   <section class="stage" id="harita" aria-label="Harita ve seçili konum">
     <div class="mapcol">
       <div class="plate">
-        <div id="map" aria-label="Türkiye’nin 0,1° hücrelerle gösterildiği harita. Odaktayken oklar kaydırır, Enter harita ortasındaki hücreyi seçer."></div>
+        <div id="map" role="application" aria-label="Türkiye’nin 0,1° hücrelerle gösterildiği harita. Odaktayken oklar kaydırır, Enter harita ortasındaki hücreyi seçer, Shift + ok seçili hücreyi bir hücre kaydırır."></div>
         <div class="legend" id="legend" aria-live="polite"></div>
       </div>
       <p class="def cur-note term-note" id="termNot" hidden></p>
@@ -114,8 +126,7 @@
         <label><input type="checkbox" id="kRelief" checked> Kabartma</label>
         <label><input type="checkbox" id="kIl" checked> İl sınırları</label>
         <label><input type="checkbox" id="kKent" checked> İl merkezleri</label>
-        <label><input type="checkbox" id="kKomsu"> Komşu ülke hücreleri</label>
-        <span class="credit">Yakınlaştırma: düğmeler, çift tıklama ya da Ctrl + tekerlek. Sınırlar © <a href="https://www.naturalearthdata.com/">Natural Earth</a>; kabartma © <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Tilezen / Mapzen</a>; <a href="https://leafletjs.com/">Leaflet</a></span>
+        <span class="credit"><span class="fare">Ctrl + tekerlek yakınlaştırır. </span>Sınırlar © <a href="https://www.naturalearthdata.com/">Natural Earth</a>; kabartma © <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Tilezen / Mapzen</a>; <a href="https://leafletjs.com/">Leaflet</a></span>
       </div>
       <p class="notice" id="bildirim" role="status"></p>
     </div>
@@ -124,7 +135,7 @@
       <h2 id="pBaslik">Konum seçin</h2>
       <p class="p-sub" id="pAlt">Haritada bir hücreye dokunun ya da il seçin.</p>
       <div class="pickrow">
-        <label for="ilSec">İl özeti</label>
+        <label for="ilSec">İl ortalaması</label>
         <select id="ilSec"></select>
       </div>
       <div id="pGovde" hidden>
@@ -135,39 +146,29 @@
         <p class="chartkey" id="grafikAnahtar"></p>
         <div class="tinfo" id="termalBilgi" hidden>
           <h3>UTCI ne söyler?</h3>
-          <p>UTCI (evrensel termal iklim indeksi), sıcaklık, nem, rüzgâr ve güneş ile yer ışınımını birlikte hesaba katarak havanın insan üzerindeki etkisini °C olarak anlatır. Sınıflar: <b>26 °C ve üstü</b> orta, <b>32 °C</b> kuvvetli, <b>38 °C</b> çok kuvvetli, <b>46 °C</b> aşırı ısı stresi.</p>
-          <p><b>Rahatlamasız gece:</b> gündüz (saat 09–18) en az bir saat UTCI 32 °C’ye ulaşmış ve izleyen gecede (21–05) UTCI’si 26 °C’nin altına inen saat sayısı 3’ten az kalmış gece. Vücut, geceleyin serinleyerek dinlenemiyor.</p>
+          <p>Sıcaklık, nem, rüzgâr ve ışınımın insan üzerindeki ortak etkisini °C olarak verir. 26 °C ve üstü orta, 32 °C kuvvetli, 38 °C çok kuvvetli, 46 °C aşırı ısı stresidir.</p>
         </div>
         <div class="trends" id="egilimler"></div>
         <div class="acts">
           <button type="button" class="btn" id="csv">CSV indir</button>
           <button type="button" class="btn ghost" id="ilBtn" hidden></button>
-          <div class="nudge" id="itme" role="group" aria-label="Seçili hücreyi bir hücre kaydır"></div>
         </div>
         <ul class="caveats">
           <li id="uyari1"></li>
-          <li class="th" hidden>Yöntem sürüm 1.0. ERA5-HEAT ile (Temmuz 2025) karşılaştırmada UTCI sapması +0,40 °C, RMSE 1,34 °C; açıklanamayan yaklaşık +0,4 °C’lik bir kayma vardır. Ölçümle doğrulanmamıştır.</li>
-          <li class="th" hidden>Rüzgâr 0,5–17 m/s aralığına sıkıştırılır; kara hücre-saatlerinin %5,1’inde rüzgâr alttan sıkıştırılmıştır. Ayrıntı: Yöntem bölümü.</li>
-          <li class="th" hidden>Işınım 0,25° çözünürlükten ara değerlenir; hücre içi gölge ve bulut yapısı yoktur. Aralık 2026 ve 2026 yıllığı 14 Aralık’a kadardır, kesin değil.</li>
-          <li class="yg" hidden>ERA5-Land yağışı çise (günlük 1 mm altı) gün sayısını fazla, yerel konvektif ve çok şiddetli yağışı ise eksik gösterebilir; ıslak gün sayıları ve CDD/CWD bundan etkilenir. 1979 öncesinde belirsizlik daha büyüktür; 1981–2025 eğilimleri daha güvenilirdir. Ayrıntı: Yöntem bölümü.</li>
+          <li class="th" hidden>UTCI ölçümle doğrulanmamıştır; Temmuz 2025’te ERA5-HEAT ürününden ortalama 0,4 °C yüksektir.</li>
+          <li class="yg" hidden>Yağış, Meteoroloji Genel Müdürlüğü normalinden yaklaşık %17 yüksektir. Çiseli günler fazla, yerel sağanaklar eksik görünebilir.</li>
           <li id="uyariEski">1979 öncesinde ERA5-Land daha belirsizdir; 1981–2025 eğilimleri daha güvenilirdir.</li>
         </ul>
       </div>
     </aside>
-  </section>
 
-  <section class="strip" id="turkiye" aria-labelledby="sBaslik">
-    <div class="wrap">
+    <section class="strip" id="turkiye" aria-labelledby="sBaslik">
       <div class="strip-head"><h2 id="sBaslik">Türkiye ortalaması</h2><p class="p-sub" id="sAlt"></p></div>
-      <div class="strip-grid">
-        <div>
-          <p class="readout" id="sOkuma" aria-live="polite"></p>
-          <div class="chart" id="sGrafik"></div>
-          <div class="chart" id="sGrafikT" hidden></div>
-        </div>
-        <dl class="keys keys-wide" id="sAnahtar"></dl>
-      </div>
-    </div>
+      <p class="readout" id="sOkuma" aria-live="polite"></p>
+      <div class="chart" id="sGrafik"></div>
+      <div class="chart" id="sGrafikT" hidden></div>
+      <dl class="keys keys-wide" id="sAnahtar"></dl>
+    </section>
   </section>
 
   <section class="method" id="yontem" aria-labelledby="yBaslik">
@@ -202,6 +203,6 @@
 </footer>
 
 <script src="v2/vendor/leaflet.js"></script>
-<script type="module" src="v2/js/app.js?v=9"></script>
+<script type="module" src="v2/js/app.js?v=10"></script>
 </body>
 </html>

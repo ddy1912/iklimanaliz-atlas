@@ -1,18 +1,20 @@
 // Yıllık seri grafiği (SVG): normalden sapma çubukları, 10 yıllık kayan ortalama, Sen eğim çizgileri.
 import { niceStep } from './colors.js?v=5';
 
-const INK = '#162e40', WARM0 = '#d6604d', COLD0 = '#4393c3', PART = '#9a4a1a';
+const INK = '#162e40', WARM0 = '#d6604d', COLD0 = '#4393c3', PART = '#9a4a1a', EGIM = '#a7311d';
 const WARM = WARM0, COLD = COLD0; // aylık (termal) grafik bunları kullanır
+let kimlik = 0; // SVG kimlikleri belge genelinde tekildir: aynı ad iki grafikte olursa url(#…) ilkine bağlanır
 const fmt = (v, d) => v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 export function createChart(host, { height = 220, compact = false, onHover = () => {}, onPick = () => {} } = {}) {
   host.classList.add('chart-host');
   host.tabIndex = 0;
+  const uid = 'g' + (++kimlik);
   let model = null, W = 0, hoverYear = null, cursor = null;
   const M = compact ? { l: 44, r: 10, t: 10, b: 22 } : { l: 46, r: 10, t: 12, b: 22 };
 
   function draw() {
-    if (!model || !W) return;
+    if (!model || W < 120) return;
     const { years, values, normal, run, trends, dir, dec, sel } = model;
     const WARM = (model.colors && model.colors.up) || WARM0, COLD = (model.colors && model.colors.down) || COLD0;
     const ex = model.extra || null; // güncel (kısmi) yıl: {year, value, normal (aynı dönem normali), label}
@@ -34,7 +36,7 @@ export function createChart(host, { height = 220, compact = false, onHover = () 
     let s = `<svg viewBox="0 0 ${W} ${height}" width="${W}" height="${height}" role="img" aria-label="${(model.aria || '').replace(/"/g, '&quot;')}" focusable="false">`;
     // normal dönemi
     const nx0 = xs(1991) - pw / n / 2, nx1 = xs(2020) + pw / n / 2;
-    s += `<defs><pattern id="hW" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><line x1="0" y1="0" x2="0" y2="5" stroke="${WARM}" stroke-width="2.4"/></pattern><pattern id="hC" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><line x1="0" y1="0" x2="0" y2="5" stroke="${COLD}" stroke-width="2.4"/></pattern></defs>`;
+    s += `<defs><pattern id="hW${uid}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><line x1="0" y1="0" x2="0" y2="5" stroke="${WARM}" stroke-width="2.4"/></pattern><pattern id="hC${uid}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><line x1="0" y1="0" x2="0" y2="5" stroke="${COLD}" stroke-width="2.4"/></pattern></defs>`;
     s += `<rect x="${nx0}" y="${top}" width="${nx1 - nx0}" height="${ph}" fill="#eef2f1"/>`;
     for (let v = y0; v <= y1 + 1e-9; v += step) { const y = ys(v); s += `<line x1="${M.l}" x2="${W - M.r}" y1="${y}" y2="${y}" stroke="#d3dcdf" stroke-width="1"/><text x="${M.l - 6}" y="${y + 4}" text-anchor="end" class="ct">${fmt(+v.toFixed(6), tdec)}</text>`; }
     const every = W < 420 ? 20 : 10;
@@ -44,27 +46,27 @@ export function createChart(host, { height = 220, compact = false, onHover = () 
     for (let i = 0; i < years.length; i++) {
       const v = values[i]; if (!Number.isFinite(v)) continue;
       const up = (v - base) * dir >= 0, ya = ys(v), yb = ys(base);
-      s += `<rect x="${xs(years[i]) - bw / 2}" y="${Math.min(ya, yb)}" width="${bw}" height="${Math.max(.8, Math.abs(ya - yb))}" fill="${up ? WARM : COLD}" fill-opacity=".8"/>`;
+      s += `<rect x="${xs(years[i]) - bw / 2}" y="${Math.min(ya, yb)}" width="${bw}" height="${Math.max(.8, Math.abs(ya - yb))}" fill="${up ? WARM : COLD}" fill-opacity=".62"/>`;
     }
     if (Number.isFinite(normal)) s += `<line x1="${M.l}" x2="${W - M.r}" y1="${ys(normal)}" y2="${ys(normal)}" stroke="${INK}" stroke-width="1"/>`;
     if (ex && Number.isFinite(ex.value)) { // kısmi yıl: taralı, çerçeveli çubuk; tabanı aynı takvim penceresinin normali
       const b0 = Number.isFinite(ex.normal) ? ex.normal : (Number.isFinite(normal) ? normal : y0), up = (ex.value - b0) * dir >= 0, ya = ys(ex.value), yb = ys(b0), bx = xs(ex.year), cw = Math.max(bw * 1.7, 5.5);
-      s += `<rect x="${bx - cw / 2}" y="${Math.min(ya, yb)}" width="${cw}" height="${Math.max(1.2, Math.abs(ya - yb))}" fill="url(#${up ? 'hW' : 'hC'})" stroke="${up ? WARM : COLD}" stroke-width="1.2"/>`;
+      s += `<rect x="${bx - cw / 2}" y="${Math.min(ya, yb)}" width="${cw}" height="${Math.max(1.2, Math.abs(ya - yb))}" fill="url(#${(up ? 'hW' : 'hC') + uid})" stroke="${up ? WARM : COLD}" stroke-width="1.2"/>`;
       if (Number.isFinite(ex.normal)) s += `<line x1="${bx - cw}" x2="${bx + cw}" y1="${yb}" y2="${yb}" stroke="${PART}" stroke-width="1.6"/>`;
       s += `<text x="${W - M.r}" y="${M.t + 7}" text-anchor="end" class="ct" font-weight="600" fill="${PART}" stroke="#fff" stroke-width="3" paint-order="stroke">${ex.label}</text>`;
     }
+    // eğimler (çizim alanına kırpılır)
+    s += `<clipPath id="cp${uid}"><rect x="${M.l}" y="${top}" width="${pw}" height="${ph}"/></clipPath><g clip-path="url(#cp${uid})">`;
+    for (const t of trends) {
+      const a = t.intercept + t.slope * t.from, b = t.intercept + t.slope * t.to;
+      s += `<line x1="${xs(t.from)}" x2="${xs(t.to)}" y1="${ys(a)}" y2="${ys(b)}" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><line x1="${xs(t.from)}" x2="${xs(t.to)}" y1="${ys(a)}" y2="${ys(b)}" stroke="${EGIM}" stroke-width="2" stroke-dasharray="${t.dash}" stroke-linecap="butt"/>`;
+    }
+    s += '</g>';
     // kayan ortalama
     let d = ''; run.forEach((v, i) => { if (Number.isFinite(v)) d += (d ? 'L' : 'M') + xs(years[i]).toFixed(1) + ' ' + ys(v).toFixed(1); });
     if (d) s += `<path d="${d}" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    // eğimler (çizim alanına kırpılır)
-    s += `<clipPath id="cp"><rect x="${M.l}" y="${top}" width="${pw}" height="${ph}"/></clipPath><g clip-path="url(#cp)">`;
-    for (const t of trends) {
-      const a = t.intercept + t.slope * t.from, b = t.intercept + t.slope * t.to;
-      s += `<line x1="${xs(t.from)}" x2="${xs(t.to)}" y1="${ys(a)}" y2="${ys(b)}" stroke="#fff" stroke-width="4.2" stroke-linecap="round"/><line x1="${xs(t.from)}" x2="${xs(t.to)}" y1="${ys(a)}" y2="${ys(b)}" stroke="${INK}" stroke-width="1.5" stroke-dasharray="${t.dash}" stroke-linecap="butt"/>`;
-    }
-    s += '</g>';
     // seçili yıl / imleç
-    const mark = (yr, cls) => { const i = yr - years[0]; if (i < 0 || i >= n) return ''; const v = i < years.length ? values[i] : ex.value; let o = `<line x1="${xs(yr)}" x2="${xs(yr)}" y1="${top}" y2="${top + ph}" stroke="${cls === 'sel' ? '#a7311d' : INK}" stroke-width="1" ${cls === 'sel' ? '' : 'stroke-dasharray="2 3"'}/>`; if (Number.isFinite(v)) o += `<circle cx="${xs(yr)}" cy="${ys(v)}" r="3.6" fill="#fff" stroke="${cls === 'sel' ? '#a7311d' : INK}" stroke-width="1.8"/>`; return o; };
+    const mark = (yr, cls) => { const i = yr - years[0]; if (i < 0 || i >= n) return ''; const v = i < years.length ? values[i] : ex.value; let o = `<line x1="${xs(yr)}" x2="${xs(yr)}" y1="${top}" y2="${top + ph}" stroke="${INK}" stroke-width="1" ${cls === 'sel' ? '' : 'stroke-dasharray="2 3"'}/>`; if (Number.isFinite(v)) o += `<circle cx="${xs(yr)}" cy="${ys(v)}" r="3.6" fill="#fff" stroke="${INK}" stroke-width="1.8"/>`; return o; };
     if (sel != null) s += mark(sel, 'sel');
     const cur = hoverYear ?? cursor; if (cur != null && cur !== sel) s += mark(cur, 'hov');
     s += `<rect class="hit" x="${M.l}" y="${M.t}" width="${pw}" height="${ph + (top - M.t)}" fill="transparent"/></svg>`;
@@ -96,10 +98,11 @@ export function createChart(host, { height = 220, compact = false, onHover = () 
 const MON1 = ['O', 'Ş', 'M', 'N', 'M', 'H', 'T', 'A', 'E', 'E', 'K', 'A'];
 export function createMonthChart(host, { height = 220, onHover = () => {}, onPick = () => {} } = {}) {
   host.classList.add('chart-host'); host.tabIndex = 0;
+  const uid = 'a' + (++kimlik);
   let model = null, W = 0, hover = null, cursor = null;
   const M = { l: 40, r: 6, t: 10, b: 34 }, GAP = 14;
   function draw() {
-    if (!model || !W) return;
+    if (!model || W < 120) return;
     const { years, values, sel, partial, dec } = model;
     const pw = W - M.l - M.r, ph = height - M.t - M.b, gw = (pw - GAP) / 2, mw = gw / 12;
     const xm = (yi, m) => M.l + yi * (gw + GAP) + (m + .5) * mw; // m: 0..11
@@ -109,7 +112,7 @@ export function createMonthChart(host, { height = 220, onHover = () => {}, onPic
     const step = niceStep((hi - lo) / 4), y0 = Math.floor(lo / step) * step, y1 = Math.ceil(hi / step) * step;
     const ys = v => M.t + (1 - (v - y0) / (y1 - y0)) * ph, tdec = step >= 1 ? 0 : 1;
     let s = `<svg viewBox="0 0 ${W} ${height}" width="${W}" height="${height}" role="img" aria-label="${(model.aria || '').replace(/"/g, '&quot;')}" focusable="false">`;
-    s += `<defs><pattern id="hT" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><line x1="0" y1="0" x2="0" y2="5" stroke="${WARM}" stroke-width="2.4"/></pattern></defs>`;
+    s += `<defs><pattern id="hT${uid}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><line x1="0" y1="0" x2="0" y2="5" stroke="${WARM}" stroke-width="2.4"/></pattern></defs>`;
     for (let v = y0; v <= y1 + 1e-9; v += step) { const y = ys(v); s += `<line x1="${M.l}" x2="${W - M.r}" y1="${y}" y2="${y}" stroke="#d3dcdf"/><text x="${M.l - 6}" y="${y + 4}" text-anchor="end" class="ct">${fmt(+v.toFixed(6), tdec)}</text>`; }
     for (const r of model.refs || []) if (r.v > y0 && r.v < y1) s += `<line x1="${M.l}" x2="${W - M.r}" y1="${ys(r.v)}" y2="${ys(r.v)}" stroke="${INK}" stroke-dasharray="4 3" stroke-width="1"/><text x="${W - M.r}" y="${ys(r.v) - 3}" text-anchor="end" class="ct" stroke="#fff" stroke-width="3" paint-order="stroke">${r.text}</text>`;
     years.forEach((yr, yi) => {
@@ -117,11 +120,11 @@ export function createMonthChart(host, { height = 220, onHover = () => {}, onPic
       values[yr].forEach((v, m) => {
         const x = xm(yi, m), isSel = sel && sel.y === yr && sel.m === m + 1, isPart = partial && partial.y === yr && partial.m === m + 1;
         if (isSel) s += `<rect x="${x - mw / 2}" y="${M.t}" width="${mw}" height="${ph}" fill="#f3e4dc"/>`;
-        if (Number.isFinite(v)) { const a = ys(v), b = ys(0); s += `<rect x="${x - bw / 2}" y="${Math.min(a, b)}" width="${bw}" height="${Math.max(.8, Math.abs(a - b))}" fill="${isPart ? 'url(#hT)' : WARM}" ${isPart ? `stroke="${WARM}" stroke-width="1.1"` : 'fill-opacity=".88"'}/>`; }
+        if (Number.isFinite(v)) { const a = ys(v), b = ys(0); s += `<rect x="${x - bw / 2}" y="${Math.min(a, b)}" width="${bw}" height="${Math.max(.8, Math.abs(a - b))}" fill="${isPart ? `url(#hT${uid})` : WARM}" ${isPart ? `stroke="${WARM}" stroke-width="1.1"` : 'fill-opacity=".88"'}/>`; }
         else s += `<line x1="${x - bw / 2}" x2="${x + bw / 2}" y1="${ys(0)}" y2="${ys(0)}" stroke="#9aa8b0" stroke-width="1.4" stroke-dasharray="2 2"/>`;
         s += `<text x="${x}" y="${M.t + ph + 13}" text-anchor="middle" class="ct" ${isSel ? 'font-weight="700" fill="#162e40"' : ''}>${MON1[m]}</text>`;
       });
-      s += `<text x="${M.l + yi * (gw + GAP) + gw / 2}" y="${height - 5}" text-anchor="middle" class="ct" font-weight="600" fill="${INK}">${yr}${partial && partial.y === yr ? ' (1 Oca–14 Ara)' : ''}</text>`;
+      s += `<text x="${M.l + yi * (gw + GAP) + gw / 2}" y="${height - 5}" text-anchor="middle" class="ct" font-weight="600" fill="${INK}">${yr}${partial && partial.y === yr ? ' (' + model.partial.span + ')' : ''}</text>`;
     });
     s += `<line x1="${M.l}" x2="${W - M.r}" y1="${ys(0)}" y2="${ys(0)}" stroke="${INK}"/>`;
     const cur = hover ?? cursor;

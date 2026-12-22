@@ -3,14 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Türkiye’nin iklim nabzı · İklimAnaliz</title>
-<meta name="description" content="Türkiye ortalama sıcaklığı her gece güncellenen bir panoda: 1991–2020 normaline göre bu yılın seyri, günlük anomaliler, yıl içi karşılaştırma ve 1950’den bugüne her gün. ERA5-Land verisi.">
-<link rel="canonical" href="https://iklimanaliz.com.tr/nabiz/">
+<title>Türkiye’nin iklim nabzı: bu yıl normale göre nerede? · İklimAnaliz</title>
+<meta name="description" content="Türkiye ortalama sıcaklığının bu yılki seyri, 1991–2020 normaline göre günlük sapmalar ve 1950’den bugüne her gün. Her gece güncellenir.">
 <meta name="theme-color" content="#fcfcfa">
-<link rel="icon" href="../kurumsal/assets/logo-mark.svg" type="image/svg+xml">
+<link rel="canonical" href="https://iklimanaliz.com.tr/nabiz/">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="İklimAnaliz">
+<meta property="og:title" content="Türkiye’nin iklim nabzı: bu yıl normale göre nerede?">
+<meta property="og:description" content="Türkiye ortalama sıcaklığının bu yılki seyri, 1991–2020 normaline göre günlük sapmalar ve 1950’den bugüne her gün. Her gece güncellenir.">
+<meta property="og:url" content="https://iklimanaliz.com.tr/nabiz/">
+<meta property="og:image" content="https://iklimanaliz.com.tr/kurumsal/assets/og-atlas.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Türkiye haritası: 2025 sıcaklığının 1991–2020 normalinden farkı">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="../kurumsal/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../kurumsal/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="nabiz.css?v=1">
+<link rel="stylesheet" href="nabiz.css?v=2">
 <link rel="stylesheet" href="/menu.css">
 <script defer src="/menu.js"></script>
 </head>
@@ -47,7 +60,7 @@
       <div class="blk-h">
         <div>
           <h2 id="h-suan">Şu an</h2>
-          <p class="p-sub" id="p-suan">Türkiye ortalaması günlük sıcaklık, 1991–2020 normalinden sapma olarak. Gri çizgi her günü, koyu çizgi son 365 günün ortalamasını gösterir.</p>
+          <p class="p-sub" id="p-suan">Türkiye ortalamasının 1991–2020 normalinden sapması.</p>
         </div>
         <div class="tools">
           <div class="seg" role="group" aria-label="Zaman çözünürlüğü">
@@ -68,7 +81,7 @@
       <div class="blk-h">
         <div>
           <h2 id="h-yil">Yıl bağlamında</h2>
-          <p class="p-sub">Son 30 günün ortalama anomalisi, yılın her gününde. Renkli bantlar, geçmiş dönemlerde bu değerin yüzde 5 ile yüzde 95 arasında kaldığı aralığı gösterir.</p>
+          <p class="p-sub">Otuz günlük ortalamanın normalden sapması. Aralıklar geçmiş yılların %5–%95 sınırlarıdır.</p>
         </div>
         <div class="tools"><button type="button" class="dl" id="dl2">CSV indir</button></div>
       </div>
@@ -82,7 +95,7 @@
       <div class="blk-h">
         <div>
           <h2 id="h-uzun">Uzun bakış</h2>
-          <p class="p-sub">Her satır bir yıl, her sütun yılın bir günü; renk o günün 1991–2020 normalinden sapması. En üstte 1950, en altta bugün.</p>
+          <p class="p-sub">Her satır bir yıl, her sütun yılın bir günü.</p>
         </div>
         <div class="tools">
           <div class="seg" role="group" aria-label="Isı haritası ölçeği">
@@ -101,10 +114,9 @@
         <div>
           <h3>En sıcak on yıl</h3>
           <p id="rkNot"></p>
-          <table class="rk" id="rk"></table>
-          <div class="tools" style="margin-top:12px"><button type="button" class="dl" id="dl4">Tüm yılları CSV indir</button> <button type="button" class="dl" id="dl5">Günlük veriyi CSV indir</button></div>
+          <div class="tools"><button type="button" class="dl" id="dl4">Tüm yıllar (CSV)</button> <button type="button" class="dl" id="dl5">Günlük veri (CSV)</button></div>
         </div>
-        <div id="rkYan"></div>
+        <table class="rk" id="rk"></table>
       </div>
     </section>
     </div>
@@ -112,16 +124,9 @@
 
   <section class="method" id="yontem" aria-labelledby="h-yontem">
     <div class="col">
-      <h2 id="h-yontem">Yöntem ve veri</h2>
-      <div class="mgrid">
-        <div>
-          <p>Değerler ERA5-Land yeniden analizinden, Türkiye saatine göre günlerle hesaplanır ve Türkiye içindeki ızgara hücrelerinin alan ağırlıklı ortalamasıdır. İstasyon ölçümü değildir; Meteoroloji Genel Müdürlüğü’nün sayılarından farklı olabilir. Tropikal gece sayısı hücre başına ortalamadır.</p>
-        </div>
-        <div>
-          <p>Normal 1991–2020 dönemidir. Veri yaklaşık beş gün geriden gelir ve son günler düzeltilebilir. Kısa süreli oynamalar iklim değişikliğinin tek başına göstergesi değildir.</p>
-          <p id="yntGuncel"></p>
-        </div>
-      </div>
+      <h2 id="h-yontem">Yöntem</h2>
+      <p>Değerler ERA5-Land yeniden analizinden, Türkiye içindeki ızgara hücrelerinin alan ağırlıklı ortalamasıdır; istasyon ölçümü değildir. Son günler sonradan düzeltilebilir.</p>
+      <p>Tropikal gece, en düşük sıcaklığın 20 °C’yi aştığı gecedir; sayı hücre başına ortalamadır.</p>
     </div>
   </section>
 </main>
@@ -133,6 +138,6 @@
   </div>
 </footer>
 <noscript><p class="col status err">Bu pano JavaScript gerektirir. Günlük seri CSV olarak <a href="../veri/nabiz/nabiz_1950-2025.csv">veri/nabiz/nabiz_1950-2025.csv</a> dosyasındadır.</p></noscript>
-<script src="nabiz.js?v=2" defer></script>
+<script src="nabiz.js?v=3" defer></script>
 </body>
 </html>

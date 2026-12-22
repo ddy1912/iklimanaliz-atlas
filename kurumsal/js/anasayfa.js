@@ -41,7 +41,7 @@ function webglVar() {
   }
   const cityCell = idx => hero.nearestCell(meta.cities[idx][1], meta.cities[idx][2]);
   const cLabel = i => { const nc = hero.nearestCity(hero.lon[i], hero.lat[i]); return { name: meta.cities[nc.index][0], km: nc.km, idx: nc.index }; };
-  const coord = i => fmtD(hero.lat[i], 1) + '°K ' + fmtD(hero.lon[i], 1) + '°D';
+  const coord = i => fmtD(hero.lat[i], 1) + '° K, ' + fmtD(hero.lon[i], 1) + '° D';
 
   // ---- değerler ----
   const vals = () => { const f = hero.frameOf(st.ind, st.year), v = new Int16Array(N); for (let i = 0; i < N; i++) v[i] = f[i]; return v; };
@@ -71,11 +71,11 @@ function webglVar() {
     const el = $('readout');
     if (st.sel < 0) { el.textContent = 'Bir hücreye dokunun ya da konum seçin.'; return; }
     const i = st.sel, c = cLabel(i), v = real(st.ind, st.year, i), u = unitTxt(st.ind), d = dec(st.ind);
-    el.innerHTML = '<b>' + c.name + '</b> il merkezine ≈ ' + fmtN(c.km) + ' km · ' + coord(i) + '<br>' + IND[st.ind].label + ', ' + st.year + ': <b>' + sgn(v, d + (st.ind === 'tmean' ? 1 : 0)) + '</b> ' + u;
+    el.innerHTML = '<b>' + c.name + '</b> il merkezine ' + fmtN(c.km) + ' km · ' + coord(i) + '<br>' + IND[st.ind].label + ', ' + st.year + ': <b>' + sgn(v, d + (st.ind === 'tmean' ? 1 : 0)) + '</b> ' + u;
   }
   function updateUI() {
     const ind = IND[st.ind];
-    $('indDef').innerHTML = '<b>' + ind.label + '.</b> ' + ind.long + '. Sütun yüksekliği ve rengi aynı değeri gösterir; normalin altındaki hücreler aşağı doğru uzar.';
+    $('indDef').innerHTML = '<b>' + ind.label + '.</b> ' + ind.long + '.';
     $('plateTitle').innerHTML = '<b>' + ind.label + ' · ' + st.year + '</b>' + ind.unit + ', 1991–2020 normaline göre';
     $('monthOut').textContent = st.year; $('month').value = st.year;
     buildLegend(); readout(); sparkline();
@@ -102,7 +102,7 @@ function webglVar() {
     if (used === '2d' && !glOK) { fb.hidden = false; fb.textContent = '3B görünüm bu cihazda açılamadı; düz harita gösteriliyor.'; }
     const flatBtn = $('flat'); flatBtn.hidden = !glOK && used === '2d';
     flatBtn.textContent = used === 'gl' ? 'Düz harita' : '3B görünüm'; flatBtn.setAttribute('aria-pressed', used === 'gl' ? 'false' : 'true');
-    $('caption').innerHTML = 'ERA5-Land, 0,1°, ' + Y0 + '–' + Y1 + ' · yıllık değerler, ' + meta.clock + ' · Her sütun bir hücredir; ' + (used === 'gl' ? 'sürükleyerek döndürün, çift tıklayarak sıfırlayın.' : 'bir hücreye dokunarak değerini görün.');
+    $('caption').innerHTML = used === 'gl' ? 'Her sütun bir hücredir. Sürükleyerek döndürün, çift tıklayarak sıfırlayın.' : 'Bir hücreye dokunarak değerini görün.';
     if (used === 'gl' && !reduce) plate.setValues(new Int16Array(N), RAMP[st.ind], { duration: 0 });
     push({ duration: used === 'gl' && !reduce ? 1700 : 0 });
     plate.setSelected(st.sel);
@@ -134,16 +134,16 @@ function webglVar() {
   function facts() {
     const t = IND.tmean, c81 = t.cells['1981-2025'], pct = 100 * c81.sig / c81.tested;
     $('r1v').innerHTML = sgn(t.slope1981, 2) + ' °C / 10 yıl';
-    $('r1n').textContent = 'Türkiye ortalamasının Theil–Sen eğimi. 1950–2025 için ' + sgn(t.slope1950, 2) + ' °C / 10 yıl; 1979 öncesinde yeniden analiz daha belirsiz olduğundan 1981–2025 daha güvenilirdir.';
+    $('r1n').textContent = '1950–2025 için ' + sgn(t.slope1950, 2) + ' °C / 10 yıl; 1979 öncesi daha belirsizdir.';
     $('r2v').textContent = t.warmest.join(', ');
-    $('r2n').textContent = 'Sıralama: en sıcaktan başlayarak. Yıllık ortalama sıcaklık anomalisi ' + t.warmest.map(y => sgn(t.series[y - Y0], 2)).join(', ') + ' °C (1991–2020 normaline göre).';
+    $('r2n').textContent = 'En sıcaktan başlayarak; normalden ' + t.warmest.map(y => sgn(t.series[y - Y0], 2)).join('; ') + ' °C.';
     $('r3v').innerHTML = '%' + fmtD(pct, 0) + ' <small>' + fmtN(c81.sig) + ' / ' + fmtN(c81.tested) + ' hücre</small>';
-    $('r3n').textContent = 'Anlamlı ısınan hücre: yanlış keşif oranı denetiminden (FDR, α = 0,10) sonra anlamlı artış. ' + (c81.down ? fmtN(c81.down) + ' hücrede anlamlı azalış var.' : 'Anlamlı azalış gösteren hücre yok.');
+    $('r3n').textContent = (c81.down ? fmtN(c81.down) + ' hücrede anlamlı azalış var.' : 'Anlamlı azalış gösteren hücre yok.');
     const i = st.sel; if (i < 0) return;
     const ser = hero.cellSeries('tmean', i), sl = hero.sen(ser, 1981, Y1), v = ser[Y1 - Y0], c = cLabel(i);
     const place = $('city2').value === 'map' ? 'Seçilen hücrede (' + coord(i) + ')' : c.name + ' il merkezine en yakın hücrede';
     $('r4v').innerHTML = sgn(sl, 2) + ' °C / 10 yıl';
-    $('r4n').textContent = place + ', 1981–2025 eğimi; ' + Y1 + ' anomalisi ' + sgn(v, 1) + ' °C. Tek ızgara hücresidir, il ortalaması değildir.';
+    $('r4n').textContent = place + ', 1981–2025; ' + Y1 + ' anomalisi ' + sgn(v, 1) + ' °C. İl ortalaması değildir.';
   }
 
   // ---- denetimler ----
