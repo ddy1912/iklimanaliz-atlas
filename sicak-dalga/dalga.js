@@ -15,7 +15,7 @@ const ort = a => a.reduce((x, y) => x + y, 0) / a.length;
 const RENK = ['#eac79f', '#f0a45c', '#e4702c', '#c4331d', '#8c0f22', '#45000f'], SINIR = [.5, 1, 2, 4, 8];
 const YOR = ['#ffffcc', '#ffeda0', '#fed976', '#feb24c', '#fd8d3c', '#fc4e2a', '#e31a1c', '#bd0026', '#800026'];
 const KATMAN = [
-  { ad: 'Şiddet', baslik: 'Şiddet (HWMId), dalga boyunca toplam', birim: 'HWMId', olcek: .01, d: 1, e: [1, 2, 4, 6, 9, 12, 16, 22], metin: v => 'şiddet ' + f(v), dosya: 'siddet' },
+  { ad: 'Şiddet', baslik: 'Şiddet (HWMId’ye dayalı), dalga boyunca toplam', birim: 'puan', olcek: .01, d: 1, e: [1, 2, 4, 6, 9, 12, 16, 22], metin: v => 'şiddet ' + f(v), dosya: 'siddet' },
   { ad: 'Gün sayısı', baslik: 'Dalga içinde geçen gün', birim: 'gün', olcek: 1, d: 0, e: [4, 6, 8, 10, 12, 15, 18, 22], metin: v => v + ' gün', dosya: 'gun' },
   { ad: 'En yüksek sıcaklık', baslik: 'Dalga günlerinin en yüksek sıcaklığı (°C)', birim: '°C', olcek: .1, d: 0, e: [20, 24, 28, 32, 35, 38, 41, 44], metin: v => f(v) + ' °C', dosya: 'sicaklik' },
 ];
@@ -72,7 +72,7 @@ function cizelge() {
     });
   }
   C = { X, kutu, W, rh, m, y0, g0, g1, yil, uz: el('rect', { class: 'uzer', visibility: 'hidden' }, svg), sec: el('rect', { class: 'sec', visibility: 'hidden' }, svg) };
-  $('cizelgeKey').innerHTML = '<span>Şiddet (HWMId)</span>' + RENK.map((c, i) => `<span class="k"><i class="kutu" style="background:${c};height:${3 + i * 1.4}px"></i>${i === 0 ? f(SINIR[0]) + ' altı' : i === RENK.length - 1 ? f(SINIR[i - 1], 0) + ' ve üstü' : `${f(SINIR[i - 1], SINIR[i - 1] % 1 ? 1 : 0)}–${f(SINIR[i], SINIR[i] % 1 ? 1 : 0)}`}</span>`).join('');
+  $('cizelgeKey').innerHTML = '<span>Şiddet puanı</span>' + RENK.map((c, i) => `<span class="k"><i class="kutu" style="background:${c};height:${3 + i * 1.4}px"></i>${i === 0 ? f(SINIR[0]) + ' altı' : i === RENK.length - 1 ? f(SINIR[i - 1], 0) + ' ve üstü' : `${f(SINIR[i - 1], SINIR[i - 1] % 1 ? 1 : 0)}–${f(SINIR[i], SINIR[i] % 1 ? 1 : 0)}`}</span>`).join('');
   isaret(); goster(uzer >= 0 ? uzer : D.no.get(st.id));
 }
 const cerceve = (r, i) => { if (!(i >= 0)) return r.setAttribute('visibility', 'hidden'); const b = C.kutu[i]; for (const [k, v] of Object.entries({ x: b.x - 2, y: b.y - 2, width: b.w + 4, height: b.h + 4, visibility: 'visible' })) r.setAttribute(k, v); };
@@ -93,7 +93,7 @@ function sec(id, { git = false, url = true } = {}) {
   $('dalgaAlt').textContent = `${D.O.length} dalga içinde şiddette ${o.sira}. sırada.` + (o.tek && o.sira <= 10 ? ` HWMId’nin kendi eşiğiyle ${aralik(o.tek[0], o.tek[1])} arasındaki daha uzun tek bir dalganın parçası sayılır.` : '');
   const satir = [
     ['Süre', `${o.sure} gün`, o.suruyor ? `${gun(D.g.son_gun)} itibarıyla sürüyor.` : `En yoğun günü ${gun(o.tepe, false)}.`],
-    ['Şiddet (HWMId)', f(o.siddet), o.siddet < .05 ? 'Sıcaklıklar mevsimine göre yüksek, yaz ortasının en sıcak günlerine göre düşük kaldı.' : ''],
+    ['Şiddet puanı', f(o.siddet), o.siddet < .05 ? 'Sıcaklıklar mevsimine göre yüksek, yaz ortasının en sıcak günlerine göre düşük kaldı.' : ''],
     ['En geniş alan', alanMetin(o), `${f(o.alan_km2, 0)} km², ${gun(o.alan_gunu, false)}. Dalga boyunca %${f(o.etkilenen_pay, 0)} etkilendi.`],
     ['En yüksek sıcaklık', `${f(o.tmax)} °C`, `${o.tmax_il} ilinde (${f(o.tmax_yer[0])}° K, ${f(o.tmax_yer[1])}° D), ${gun(o.tmax_gunu, false)}. ERA5-Land hücresi, istasyon rekoru değil.`],
   ];
@@ -112,7 +112,7 @@ function adres(yaz) { if (!yaz) return; const q = new URLSearchParams(); q.set('
 let altlik = null, cur = null; const yillar = new Map();
 const hazirla = () => altlik ??= (async () => {
   const buf = async u => { const r = await fetch(new URL(u, KOK)); if (!r.ok) throw new Error(u); return r; };
-  const [cb, pb, geo, iller, M, P] = await Promise.all([buf('veri/indisler/cells.bin').then(r => r.arrayBuffer()), buf('veri/indisler/province_of_cell.bin').then(r => r.arrayBuffer()), buf('v2/data/geo.json').then(r => r.json()), buf('v2/data/iller.json').then(r => r.json()), import('../v2/js/map.js?v=7'), import('../v2/js/paket.js?v=2')]);
+  const [cb, pb, geo, iller, M, P] = await Promise.all([buf('veri/indisler/cells.bin').then(r => r.arrayBuffer()), buf('veri/indisler/province_of_cell.bin').then(r => r.arrayBuffer()), buf('v2/data/geo.json').then(r => r.json()), buf('v2/data/iller.json').then(r => r.json()), import('../v2/js/map.js?v=8'), import('../v2/js/paket.js?v=2')]);
   const cells = parseCells(cb), il = parseProvinces(pb, cells.N), once = ['İstanbul', 'Ankara', 'İzmir', 'Antalya', 'Adana', 'Trabzon', 'Diyarbakır', 'Van', 'Erzurum', 'Konya', 'Samsun', 'Şanlıurfa', 'Sivas', 'Kayseri', 'Bursa', 'Muğla', 'Edirne', 'Kars'];
   const labels = iller.map(i => ({ name: i.ad, lon: i.lon, lat: i.lat, rank: once.indexOf(i.ad) + 1 || 99 })).sort((a, b) => a.rank - b.rank);
   const metin = c => `${iller[il[c]].ad}, ${f(cells.lat[c])}° K ${f(cells.lon[c])}° D: ${KATMAN[st.k].metin(cur.v[c])}`;

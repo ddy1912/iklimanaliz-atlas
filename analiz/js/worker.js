@@ -1,5 +1,5 @@
 // Hücre başına eğilim haritası için Web Worker (ana iş parçacığını bloklamaz).
-import { cellTrendsRaw } from './engine.js?v=5';
+import { cellTrendsRaw } from './engine.js?v=6';
 self.onmessage = e => {
   const { id, series, ncell, years } = e.data;
   const r = cellTrendsRaw(series, ncell, years);

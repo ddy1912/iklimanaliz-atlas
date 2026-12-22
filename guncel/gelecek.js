@@ -38,7 +38,7 @@ function update(){
  const a=by('download');
  if(a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);
  a.href=URL.createObjectURL(new Blob([['west,south,east,north,JJA_'+(spread?'range':'delta')+'_C',...grids[layer].map(p=>[...p.slice(0,4),p[idx]].join(','))].join('\n')],{type:'text/csv'}));
- a.download=layer+'_'+by('ssp').value+'_'+by('time').value+'.csv';
+ a.download=(layer+'_'+by('ssp').value+'_'+by('time').value).replace(/[^\w.-]+/g,'-')+'.csv';
 }
 by('city').onchange=e=>{[,x,y]=points[e.target.value];cart.focus(x,y);update()};
 for(let id of ['time','model','ssp'])by(id).onchange=update;

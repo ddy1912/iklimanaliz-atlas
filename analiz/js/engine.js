@@ -1,7 +1,7 @@
 // Kişiye özel analiz: DOM'suz hesap çekirdeği (tarayıcıda, Web Worker'da ve Node'da aynı kod).
 // Hücre çözme, Hamed–Rao MK, Sen eğimi ve cos(enlem) ağırlıklı alan ortalaması v2/js/core.js'ten gelir; burada tekrar yazılmaz.
 import * as core from '../../v2/js/core.js';
-import { YAGIS_DUZEY, YAGIS_EGILIM, ISINMA_ESKI } from '../../v2/js/uyari.js?v=1';
+import { YAGIS_DUZEY, YAGIS_EGILIM, ISINMA_ESKI } from '../../v2/js/uyari.js?v=2';
 export { core, YAGIS_DUZEY, YAGIS_EGILIM, ISINMA_ESKI };
 
 // ---------- biçimleme ----------
