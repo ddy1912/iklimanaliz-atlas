@@ -1,9 +1,9 @@
 import * as core from './core.js?v=6';
 import { INDICES, GROUPS, MODES, THERMAL, THERMAL_STRESS } from './indices.js?v=7';
-import { YAGIS_DUZEY, YAGIS_EGILIM, ISINMA_ESKI } from './uyari.js?v=1';
+import { YAGIS_DUZEY, YAGIS_EGILIM, ISINMA_ESKI } from './uyari.js?v=2';
 import { RAMPS, sequentialEdges, divergingEdges, classify, decimalsFor } from './colors.js?v=5';
-import { createMap } from './map.js?v=7';
-import { createChart, createMonthChart } from './chart.js?v=8';
+import { createMap } from './map.js?v=8';
+import { createChart, createMonthChart } from './chart.js?v=9';
 import { supported as paketVar, loadPacked } from './paket.js?v=2';
 
 const HERE = new URL('../', import.meta.url); // v2/ klasörü; sayfa kökten de yüklenebilir

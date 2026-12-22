@@ -1,5 +1,5 @@
 // İki harita: (1) Leaflet üzerinde alan seçim haritası, (2) sonuç haritası (tuval; yazdırmada da çıkar).
-import { pointInPoly, core } from './engine.js?v=5';
+import { pointInPoly, core } from './engine.js?v=6';
 import { RENK, ALAN, altlik, haritaAyar, yakinlik } from './altlik.js?v=3';
 
 const WATER = RENK.su, LAND = RENK.komsu, INK = '#162e40', RED = '#a7311d';
@@ -89,9 +89,10 @@ export function drawResultMap(cv, { geo, cells, list, vals, edges, pal, sig, are
   ctx.fillStyle = LAND; ctx.beginPath(); geo.land.forEach(ring); ctx.fill();
   ctx.fillStyle = RENK.turkiye; ctx.beginPath(); (geo.tr || []).forEach(ring); ctx.fill();
   ctx.fillStyle = WATER; ctx.beginPath(); geo.lakes.forEach(ring); ctx.fill();
-  const cw = .1 * k * sc, ch = .1 * sc;
-  list.forEach((c, i) => { const v = vals[i]; if (v !== v) { ctx.fillStyle = '#d9dede'; ctx.globalAlpha = 1; } else { let b = 0; while (b < edges.length && v >= edges[b]) b++; ctx.fillStyle = pal[b]; ctx.globalAlpha = sig && sig[i] ? .38 : 1; } ctx.fillRect(X(cells.lon[c]) - cw / 2 - .3, Y(cells.lat[c]) - ch / 2 - .3, cw + .6, ch + .6); });
-  ctx.globalAlpha = 1;
+  const cw = .1 * k * sc, ch = .1 * sc, pk = v => Math.round(Math.round(v * q * 1e3) / 1e3); // tam piksel: Safari'de hücreler arasında çizgi kalmaz
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  list.forEach((c, i) => { const v = vals[i]; if (v !== v) { ctx.fillStyle = '#d9dede'; ctx.globalAlpha = 1; } else { let b = 0; while (b < edges.length && v >= edges[b]) b++; ctx.fillStyle = pal[b]; ctx.globalAlpha = sig && sig[i] ? .38 : 1; } const x = X(cells.lon[c]), y = Y(cells.lat[c]), a = pk(x - cw / 2), b2 = pk(y - ch / 2); ctx.fillRect(a, b2, pk(x + cw / 2) - a, pk(y + ch / 2) - b2); });
+  ctx.restore();
   ctx.strokeStyle = '#7f929b'; ctx.lineWidth = .6; ctx.beginPath(); geo.provinces.forEach(ring); ctx.stroke();
   ctx.strokeStyle = '#9faeae'; ctx.lineWidth = .9; ctx.beginPath(); geo.land.forEach(ring); ctx.stroke();
   ctx.strokeStyle = INK; ctx.lineWidth = 1.8;

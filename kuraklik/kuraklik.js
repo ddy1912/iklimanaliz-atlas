@@ -1,7 +1,7 @@
 // Kuraklık sayfası. Bütün sayılar ve cümleler veri/kuraklik/ paketinden üretilir (yazan: tubitak-era5-drive ia/drought/build.py).
 import * as core from '../v2/js/core.js?v=5';
 import { RAMPS } from '../v2/js/colors.js?v=5';
-import { createMap } from '../v2/js/map.js?v=7';
+import { createMap } from '../v2/js/map.js?v=8';
 import { loadPacked, supported } from '../v2/js/paket.js?v=2';
 
 const $ = id => document.getElementById(id), KOK = new URL('../', import.meta.url).href, VERI = KOK + 'veri/kuraklik/', MISS = core.MISSING;
@@ -155,8 +155,8 @@ function grafik(host, { gez, sec }) {
     try { s = c >= 0 ? await hucreSeri(k, c) : iller_(k, st.il); } catch (e) { console.error(e); if (no === sNo) $('bildirim').textContent = 'Hücre serisi yüklenemedi. Yeniden deneyin.'; return; }
     if (no !== sNo) return; S = s; const ad = iller[st.il].ad; sAd = c >= 0 ? `${slugs[st.il]}_${cells.lat[c].toFixed(1)}K_${cells.lon[c].toFixed(1)}D` : slugs[st.il];
     $('h-seri').textContent = c >= 0 ? `${ad} ilinde seçilen hücre` : ad;
-    let en = -1; for (let i = (GUVEN - Y0) * 12 + k - 1; i < n; i++) if (S[i] !== MISS && (en < 0 || S[i] < S[en])) en = i;
-    $('p-seri').textContent = (c >= 0 ? `${f(cells.lat[c], 1)}° K, ${f(cells.lon[c], 1)}° D. ` : '') + `Son ${k} ayın yağış durumu, ${Y0}’den bugüne. ` + (S[en] * ADIM <= -meta.limit ? `Ölçeğin alt sınırına (${f(-meta.limit)}) en son ${donem(S.lastIndexOf(S[en]))} döneminde indi.` : `${GUVEN}’dan bu yana en kurak dönem: ${donem(en)} (${spi(S[en])}).`);
+    let en = -1; for (let i = k - 1; i < n; i++) if (S[i] !== MISS && (en < 0 || S[i] < S[en])) en = i;
+    $('p-seri').textContent = (c >= 0 ? `${f(cells.lat[c], 1)}° K, ${f(cells.lon[c], 1)}° D. ` : '') + `Son ${k} ayın yağış durumu, ${Y0}’den bugüne. ` + (S[en] * ADIM <= -meta.limit ? `Ölçeğin alt sınırına (${f(-meta.limit)}) en son ${donem(S.lastIndexOf(S[en]))} döneminde indi.` : `${Y0}’den bu yana en kurak dönem: ${donem(en)} (${spi(S[en])}).`);
     $('c1').setAttribute('aria-label', `${$('h-seri').textContent}, aylık kuraklık grafiği. Sol ve sağ ok bir ay, yukarı ve aşağı ok bir yıl kaydırır; Enter o ayı haritada açar.`); grafik1();
   }
   function adres() { const p = new URLSearchParams({ k: st.k }); if (st.i !== SON) p.set('t', iso(st.i)); if (st.c >= 0) p.set('h', st.c); else p.set('il', slugs[st.il]); history.replaceState(null, '', '?' + p); }

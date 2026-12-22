@@ -54,16 +54,20 @@ export function createMap(host, o) {
     if (L0) {
       const { cls, palette, sig } = L0, px = CW[0] * factor; // hücre piksel boyutu
       const inView = c => { const x = X0[c], y = Y0[c]; return !(x * factor > origin.x + w || (x + CW[c]) * factor < origin.x || y * factor > origin.y + h || (y + CH[c]) * factor < origin.y); };
+      // Hücre kenarları tam aygıt pikseline oturur ve komşular aynı kenarı paylaşır; yoksa Safari hücreler arasında açık çizgi bırakır
+      const T = ctx.getTransform(), kx = x => Math.round(Math.round((x * T.a + T.e) * 1e3) / 1e3), ky = y => Math.round(Math.round((y * T.d + T.f) * 1e3) / 1e3);
       const paint = (c, a) => {
-        ctx.globalAlpha = a; ctx.fillStyle = palette[cls[c]]; ctx.fillRect(X0[c], Y0[c], CW[c] + .45 / factor, CH[c] + .45 / factor);
+        const x = kx(X0[c]), y = ky(Y0[c]);
+        ctx.globalAlpha = a; ctx.fillStyle = palette[cls[c]]; ctx.fillRect(x, y, kx(X0[c] + CW[c]) - x, ky(Y0[c] + CH[c]) - y);
       };
       ctx.save(); ctx.fillStyle = '#edeee9'; ctx.fill(paths.tr); ctx.clip(paths.tr);
       const dots = [];
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
       for (let c = 0; c < N; c++) {
         if (!cells.mask[c] || cls[c] === 255 || !inView(c)) continue;
         const weak = sig && sig[c] !== 1; paint(c, weak ? .34 : 1); if (weak && px >= v.dotMin) dots.push(c);
       }
-      ctx.globalAlpha = 1;
+      ctx.restore();
       if (px >= 12) { ctx.strokeStyle = 'rgba(22,46,64,.14)'; ctx.lineWidth = .6 / factor; for (let c = 0; c < N; c++) if (cells.mask[c] && cls[c] !== 255 && inView(c)) ctx.strokeRect(X0[c], Y0[c], CW[c], CH[c]); }
       if (dots.length) { ctx.fillStyle = 'rgba(22,46,64,.62)'; const r = Math.min(2.2, px / 7) / factor; ctx.beginPath(); for (const c of dots) { const cx = X0[c] + CW[c] / 2, cy = Y0[c] + CH[c] / 2; ctx.moveTo(cx + r, cy); ctx.arc(cx, cy, r, 0, 6.2832); } ctx.fill(); }
       shade(.28);

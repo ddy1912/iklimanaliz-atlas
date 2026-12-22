@@ -223,3 +223,5 @@ output.cur{border-bottom:2px dashed #9a4a1a;padding-bottom:2px}
   .skip{padding-block:12px}
   .fare{display:none}
 }
+
+@media(max-width:680px){.leaflet-control-zoom{display:none!important}} /* doğu illerini örtüyordu; iki parmakla yakınlaşır */

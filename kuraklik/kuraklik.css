@@ -74,3 +74,5 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 @media(max-width:900px),(pointer:coarse){button,select,.iller button{min-height:44px}.ayar .ok{width:44px}.leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important}}
 
 .golge{margin:6px 0 0;font-size:13px;color:var(--muted)}.golge::before{content:"";display:inline-block;width:14px;height:10px;margin-right:7px;background:#dfe5e7}
+
+@media(max-width:680px){.leaflet-control-zoom{display:none!important}} /* doğu illerini örtüyordu; iki parmakla yakınlaşır */
