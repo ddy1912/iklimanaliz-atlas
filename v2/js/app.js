@@ -152,7 +152,7 @@ async function getYearly(B, code, file) {
 
   const ayCache = new Map();
   const getAylik = async (code, ay) => {
-    if (!A) A = await import('./aylik.js?v=2');
+    if (!A) A = await import('./aylik.js?v=3');
     acur = (await A.getMeta()).cur;
     const k = code + '|' + ay;
     if (!ayCache.has(k)) {

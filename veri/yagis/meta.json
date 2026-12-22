@@ -1,6 +1,7 @@
 {
  "version": 1,
  "family": "precipitation",
+ "current": "guncel/meta_cur.json",
  "ncells": 10617,
  "grid": {
   "lat0": 42.5,

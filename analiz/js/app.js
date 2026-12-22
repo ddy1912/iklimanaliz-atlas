@@ -1,5 +1,5 @@
 import * as E from './engine.js?v=3';
-import { openData, browserIO, resolveIndicator, loadIndex, loadCur, SEASONS } from './data.js?v=3';
+import { openData, browserIO, resolveIndicator, loadIndex, loadCur, SEASONS } from './data.js?v=4';
 import { drawChart, legendHTML } from './chart.js?v=3';
 import { createSelMap, drawResultMap } from './maps.js?v=3';
 import { RAMPS, divergingEdges, decimalsFor } from '../../v2/js/colors.js';

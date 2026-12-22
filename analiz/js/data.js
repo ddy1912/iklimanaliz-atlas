@@ -4,8 +4,7 @@ import { INDICES, GROUPS } from '../../v2/js/indices.js';
 
 export const FAMILIES = [
   { id: 'sicaklik', ad: 'Sıcaklık', dir: 'veri/indisler/', cur: 'veri/indisler/guncel/' },
-  // yağışın yıl içi paketi yayımlanınca cur: 'veri/yagis/guncel/' yazılır; yokken istenmez (404 üretmesin)
-  { id: 'yagis', ad: 'Yağış', dir: 'veri/yagis/', cur: null },
+  { id: 'yagis', ad: 'Yağış', dir: 'veri/yagis/', cur: 'veri/yagis/guncel/' },
 ];
 export const SEASONS = [
   { id: 'yil', ad: 'Yıllık', pre: '' },
@@ -18,8 +17,8 @@ export const SEASONS = [
 export function browserIO(root) {
   const U = p => new URL(p, root).href;
   return {
-    json: async p => { const r = await fetch(U(p)); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); },
-    buf: async p => { const r = await fetch(U(p)); if (!r.ok) throw new Error(p + ' ' + r.status); return r.arrayBuffer(); },
+    json: async p => { const r = await fetch(U(p), { cache: 'no-cache' }); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); },
+    buf: async (p, v) => { const r = await fetch(U(p) + (v ? '?v=' + encodeURIComponent(v) : '')); if (!r.ok) throw new Error(p + ' ' + r.status); return r.arrayBuffer(); },
   };
 }
 
@@ -30,7 +29,7 @@ export async function openData(io) {
   for (const f of FAMILIES) {
     let meta; try { meta = await io.json(f.dir + 'meta.json'); } catch (e) { continue; }
     if (meta.ncells !== cells.N || !meta.indices) continue;
-    let cur = null; if (f.cur) try { cur = await io.json(f.cur + 'meta_cur.json'); } catch (e) { /* güncel yıl yok */ }
+    let cur = null; if (f.cur && (f.id === 'sicaklik' || meta.current)) try { cur = await io.json(f.cur + 'meta_cur.json'); } catch (e) { /* güncel yıl yok */ }
     fams.push({ ...f, meta, curMeta: cur });
   }
   return { io, cells, provOf, fams, cache: new Map(), catalog: buildCatalog(fams) };
@@ -81,6 +80,6 @@ export function loadCur(D, famId, code) {
   const fam = D.fams.find(f => f.id === famId), cm = fam && fam.curMeta, e = cm && cm.indices && cm.indices[code];
   if (!e) return Promise.resolve(null);
   const key = 'cur/' + famId + '/' + code;
-  if (!D.cache.has(key)) D.cache.set(key, Promise.all([D.io.buf(fam.cur + code + '_cur.bin'), D.io.buf(fam.cur + code + '_cur_normal.bin')]).then(([data, normal]) => core.parseCur(cm, e, { data, normal }, D.cells.N)).catch(() => null));
+  if (!D.cache.has(key)) D.cache.set(key, Promise.all([D.io.buf(fam.cur + code + '_cur.bin', cm.generated_utc), D.io.buf(fam.cur + code + '_cur_normal.bin', cm.generated_utc)]).then(([data, normal]) => core.parseCur(cm, e, { data, normal }, D.cells.N)).catch(() => null));
   return D.cache.get(key);
 }
