@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Türkiye’nin sıcak hava dalgaları, 1950’den bugüne · İklimAnaliz</title>
+<meta name="description" content="1950’den bugüne Türkiye’deki sıcak hava dalgaları: zaman çizelgesi, en şiddetliler, her dalganın haritası ve illere göre liste. Her gece güncellenir.">
+<meta name="theme-color" content="#fcfcfa">
+<link rel="canonical" href="https://iklimanaliz.com.tr/sicak-dalga/">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="İklimAnaliz">
+<meta property="og:title" content="Türkiye’nin sıcak hava dalgaları, 1950’den bugüne">
+<meta property="og:description" content="1950’den bugüne Türkiye’deki sıcak hava dalgaları: zaman çizelgesi, en şiddetliler, her dalganın haritası ve illere göre liste. Her gece güncellenir.">
+<meta property="og:url" content="https://iklimanaliz.com.tr/sicak-dalga/">
+<meta property="og:image" content="https://iklimanaliz.com.tr/kurumsal/assets/og-atlas.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Türkiye haritası: 2025 sıcaklığının 1991–2020 normalinden farkı">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/kurumsal/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/kurumsal/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/v2/vendor/leaflet.css">
+<link rel="stylesheet" href="/nabiz/nabiz.css?v=2">
+<link rel="stylesheet" href="dalga.css?v=1">
+<link rel="stylesheet" href="/menu.css?v=3">
+<script defer src="/menu.js?v=3"></script>
+</head>
+<body>
+<a class="skip" href="#icerik">İçeriğe geç</a>
+<header id="ia-menu">
+  <a href="/" aria-label="İklimAnaliz ana sayfa"><img src="/kurumsal/assets/logo-light.svg" alt="İklimAnaliz" width="190" height="60"></a>
+  <button type="button" hidden aria-controls="ia-links" aria-expanded="false">Menü ☰</button>
+  <nav id="ia-links" aria-label="Ana gezinme">
+    <a href="/">Atlas</a>
+    <a href="/il/">İller</a>
+    <a href="/nabiz/">İklim nabzı</a><a href="/ozet/">Aylık özet</a><a href="/kuraklik/">Kuraklık</a>
+    <a href="/guncel/gelecek.html">Projeksiyonlar</a>
+    <a href="/analiz/">Özel analiz</a>
+    <a href="/kurumsal/">Kurumsal</a>
+    <a href="/kurumsal/#kim">Hakkında</a>
+    <a href="/kurumsal/#iletisim">İletişim</a>
+  </nav>
+</header>
+
+<main id="icerik">
+  <div class="col">
+    <section class="lead" aria-labelledby="baslik">
+      <h1 id="baslik">Türkiye’nin sıcak hava dalgaları</h1>
+      <p class="sub" id="giris">Veri yükleniyor…</p>
+      <p class="asof" id="guncel"></p>
+    </section>
+    <div id="durum" class="status" role="status" hidden></div>
+
+    <div id="govde" hidden>
+    <dl class="keys" id="anahtar" aria-label="Öne çıkan sayılar"></dl>
+
+    <section class="blk" aria-labelledby="h-cizelge">
+      <div class="blk-h">
+        <div>
+          <h2 id="h-cizelge">Zaman çizelgesi</h2>
+          <p class="p-sub">Her satır bir yıl, her çubuk bir dalga. Renk koyulaştıkça ve çubuk kalınlaştıkça dalga şiddetlenir. Haritası için dalgayı seçin.</p>
+        </div>
+        <div class="tools"><button type="button" class="dl" id="csvHepsi">Tüm dalgalar (CSV)</button></div>
+      </div>
+      <div class="readout" id="ro"></div>
+      <div class="chart cizelge" id="cizelge" tabindex="0" role="group" aria-label="Yıllara göre sıcak hava dalgaları. Sol ve sağ oklar dalgalar, yukarı ve aşağı oklar yıllar arasında gezdirir, Enter seçer."></div>
+      <div class="key" id="cizelgeKey"></div>
+    </section>
+
+    <section class="blk" id="dalga" aria-labelledby="h-dalga" tabindex="-1">
+      <div class="blk-h">
+        <div>
+          <h2 id="h-dalga"></h2>
+          <p class="p-sub" id="dalgaAlt"></p>
+        </div>
+        <div class="tools">
+          <button type="button" class="dl" id="onceki">Önceki dalga</button>
+          <button type="button" class="dl" id="sonraki">Sonraki dalga</button>
+        </div>
+      </div>
+      <div class="olay">
+        <div class="harita-s">
+          <div class="seg" role="group" aria-label="Harita katmanı" id="katman">
+            <button type="button" data-k="0" aria-pressed="true">Şiddet</button>
+            <button type="button" data-k="1" aria-pressed="false">Gün sayısı</button>
+            <button type="button" data-k="2" aria-pressed="false">En yüksek sıcaklık</button>
+          </div>
+          <div class="lej" id="lejant" aria-live="polite"></div>
+          <div id="map" role="application" aria-label="Seçilen dalganın haritası. Odaktayken oklar kaydırır, artı ve eksi yakınlaştırır."></div>
+          <p class="yer" id="yer" role="status"></p>
+          <div class="tools alt"><button type="button" class="dl" id="png" disabled>Haritayı indir (PNG)</button><span class="kredi">Sınırlar © <a href="https://www.naturalearthdata.com/">Natural Earth</a>; <a href="https://leafletjs.com/">Leaflet</a></span></div>
+        </div>
+        <div class="ozet"><dl id="ozet"></dl><h3>Etkilenen iller</h3><p id="iller"></p></div>
+      </div>
+    </section>
+
+    <section class="blk" aria-labelledby="h-sira">
+      <div class="blk-h">
+        <div>
+          <h2 id="h-sira">En şiddetli dalgalar</h2>
+          <p class="p-sub">Şiddet; dalganın süresini, alanını ve sıcaklığını birlikte ölçen HWMId büyüklüğüdür.<span id="siraNot"></span></p>
+        </div>
+      </div>
+      <div class="tkap"><table class="rk sira" id="sira"></table></div>
+    </section>
+
+    <section class="blk" id="il" aria-labelledby="h-il">
+      <div class="blk-h">
+        <div>
+          <h2 id="h-il">İlinizdeki dalgalar</h2>
+          <p class="p-sub" id="ilAlt"></p>
+        </div>
+        <div class="tools"><label for="ilSec">İl</label> <select id="ilSec"></select> <button type="button" class="dl" id="csvIl">CSV indir</button></div>
+      </div>
+      <div class="tkap uzun" tabindex="0" role="region" aria-labelledby="h-il"><table id="ilTablo"></table></div>
+    </section>
+
+    <section class="blk" aria-labelledby="h-yil">
+      <div class="blk-h">
+        <div>
+          <h2 id="h-yil">Yılda kaç gün?</h2>
+          <p class="p-sub">Türkiye’nin bir bölümünde sıcak hava dalgası yaşanan gün sayısı, Mayıs–Eylül dalgaları.</p>
+        </div>
+        <div class="tools"><button type="button" class="dl" id="csvYil">CSV indir</button></div>
+      </div>
+      <div class="readout" id="roY"></div>
+      <div class="chart" id="yillik" tabindex="0" role="group" aria-label="Yıllara göre sıcak hava dalgası günleri. Sol ve sağ oklar yıllar arasında gezdirir."></div>
+      <p class="egilim" id="egilim"></p>
+    </section>
+    </div>
+  </div>
+
+  <section class="method" aria-labelledby="h-okur">
+    <div class="col">
+      <h2 id="h-okur">Okurken</h2>
+      <div class="mgrid">
+        <div>
+          <p><b>Dalga nedir?</b> En yüksek sıcaklığın en az üç gün üst üste, o yerin o takvim günü için sıcak sayılan sınırını (1991–2020’nin en sıcak %10’u) aştığı ve ülkenin en az %5’ini kapladığı dönem. Burada Mayıs–Eylül dalgaları yer alır.</p>
+          <p><b>Şiddet nasıl ölçülür?</b> Her gün ve yer için sıcaklık, oranın 1981–2010 arasındaki yıllık en yüksek sıcaklıklarıyla karşılaştırılır (HWMId, Russo vd. 2015); puanlar dalga boyunca toplanıp Türkiye alanına bölünür. Bu yüzden yaz ortasının dalgaları öne çıkar, mayıs ve eylül dalgaları geride kalır.</p>
+        </div>
+        <div>
+          <p>Şiddet sıralaması tanıma bağlıdır; başka bir ölçüt başka bir sıralama verir.</p>
+          <p>Değerler ERA5-Land hücresidir (yaklaşık 9 km), istasyon rekoru değildir.</p>
+          <p>1979 öncesi daha az gözleme dayanır, daha belirsizdir.</p>
+          <p>Dalgalar Türkiye sınırında kesilir; gerçek boyutları daha geniş olabilir.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="col">
+    <p>İklimAnaliz · Doç. Dr. Doğukan Doğu Yavaşlı</p>
+    <p>Veri: Copernicus Climate Change Service, ERA5-Land (doi:10.24381/cds.e2161bac). Copernicus verilerinden türetilmiştir.</p>
+  </div>
+</footer>
+<noscript><p class="col status err">Bu sayfa JavaScript gerektirir.</p></noscript>
+<script defer src="/v2/vendor/leaflet.js"></script>
+<script type="module" src="dalga.js?v=1"></script>
+</body>
+</html>
