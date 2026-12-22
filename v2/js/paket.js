@@ -37,8 +37,37 @@ export function decode(buf) { // gzip'i açılmış ArrayBuffer → .bin ile ayn
   if (crc32(new Uint8Array(a.buffer)) !== dv.getUint32(12, true)) throw new Error('paket sağlaması tutmadı');
   return a.buffer;
 }
+// IKZ2 (aylık paket, veri/aylik/): 'IKZ2' | NY | N | CRC32 | R | (NY+1)×N düşük bayt | (NY+1)×N yüksek bayt. Satır 0 = ilk R satırın hücre ortalaması;
+// sonraki satırlar (i < R ise ortalaması çıkarılmış) ızgaradaki batı/kuzey/kuzeybatı komşularından öngörünün kalanıdır. Yazıcı: tubitak-era5-drive ia/monthly/ikz.py.
+export function neighbours(cells, nlon = 201) {
+  const N = cells.N, W = new Int32Array(N), K = new Int32Array(N), KB = new Int32Array(N);
+  for (let c = 0; c < N; c++) {
+    const x = cells.ix[c], y = cells.iy[c], g = (yy, xx) => (yy < 0 || xx < 0 ? -1 : cells.grid[yy * nlon + xx]);
+    W[c] = g(y, x - 1); K[c] = g(y - 1, x); KB[c] = g(y - 1, x - 1);
+  }
+  return { W, K, KB };
+}
+export function decode2(buf, { W, K, KB }) {
+  const u = new Uint8Array(buf), dv = new DataView(buf);
+  if (u.length < 20 || u[0] !== 73 || u[1] !== 75 || u[2] !== 90 || u[3] !== 50) throw new Error('paket biçimi tanınmadı');
+  const NY = dv.getUint32(4, true), N = dv.getUint32(8, true), R = dv.getUint32(16, true), M = (NY + 1) * N;
+  if (u.length !== 20 + 2 * M || W.length !== N) throw new Error('paket eksik');
+  const r = new Int16Array(M); // Int16Array ataması mod 2^16 sarar
+  for (let y = 0, i = 0; y <= NY; y++) {
+    const o = y * N;
+    for (let c = 0; c < N; c++, i++) {
+      const z = u[20 + i] | (u[20 + M + i] << 8), w = W[c], k = K[c], q = KB[c];
+      const p = w >= 0 && k >= 0 && q >= 0 ? (3 * (r[o + w] + r[o + k]) - 2 * r[o + q]) >> 2 : w >= 0 ? r[o + w] : k >= 0 ? r[o + k] : c ? r[i - 1] : 0;
+      r[i] = ((z >>> 1) ^ -(z & 1)) + p;
+    }
+  }
+  const a = r.slice(N);
+  for (let y = 0, i = 0; y < R; y++) for (let c = 0; c < N; c++, i++) a[i] += r[c];
+  if (crc32(new Uint8Array(a.buffer)) !== dv.getUint32(12, true)) throw new Error('paket sağlaması tutmadı');
+  return a.buffer;
+}
 export const supported = () => typeof DecompressionStream === 'function' && new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
-export async function loadPacked(url) {
+export async function loadPacked(url, nb = null) { // nb verilirse IKZ2
   const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status);
-  return decode(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  return (nb ? b => decode2(b, nb) : decode)(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 }

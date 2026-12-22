@@ -73,6 +73,9 @@ output{font:420 24px/1 var(--serif);min-width:2.6em;letter-spacing:-.01em}
 .leaflet-top.leaflet-right{margin:8px 8px 0 0}
 .legend{padding:10px 18px 8px 0;min-height:92px}
 @media(min-width:1101px){
+  /* Dönem denetimi eklenince yıl çubuğu 1440 px'te aynı satırda kalsın */
+  .controls{column-gap:20px}.ctl-ind{flex-basis:300px}
+  #altYil{flex:1 1 334px;max-width:480px}#altYil input{flex:1;width:auto;min-width:120px}
   .ctl-mode{display:grid;grid-template-columns:auto auto;column-gap:12px;justify-content:start;align-items:center}
   .ctl-mode .ctl-l{grid-column:1/-1}
   .ctl-mode .mod-not{margin:0;max-width:290px}

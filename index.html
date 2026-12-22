@@ -10,7 +10,7 @@
 <link rel="preload" href="kurumsal/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="kurumsal/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="v2/vendor/leaflet.css">
-<link rel="stylesheet" href="v2/css/atlas2.css?v=9">
+<link rel="stylesheet" href="v2/css/atlas2.css?v=10">
 <link rel="stylesheet" href="/menu.css?v=2">
 <script defer src="/menu.js?v=2"></script>
 </head>
@@ -35,13 +35,23 @@
 <main id="icerik">
   <section class="intro" aria-labelledby="baslik">
     <h1 id="baslik" data-eski="Türkiye’nin sıcaklık ve yağış göstergeleri, 1950–2025">Türkiye’nin sıcaklık ve yağış göstergeleri, 1950–2025</h1>
-    <p class="lede">ERA5-Land yeniden analizinden 0,1° çözünürlükte (hücre başına yaklaşık 9 × 11 km) 29 sıcaklık ve 17 yağış göstergesi. Yıllık değer, 1991–2020 normali, anomali, eğilim ve iki dönem arasındaki fark; hücre ya da il için. 2025–2026 için ayrıca saatlik UTCI’den türetilmiş beş termal konfor göstergesi (aylık ve yıllık).</p>
+    <p class="lede">ERA5-Land yeniden analizinden 0,1° çözünürlükte (hücre başına yaklaşık 9 × 11 km) 29 sıcaklık ve 17 yağış göstergesi. Yıllık ya da aylık değer, 1991–2020 normali, anomali, eğilim ve iki dönem arasındaki fark; hücre ya da il için. 2025–2026 için ayrıca saatlik UTCI’den türetilmiş beş termal konfor göstergesi (aylık ve yıllık).</p>
   </section>
 
   <form class="controls" id="denetim" aria-label="Harita denetimleri" autocomplete="off">
     <div class="ctl ctl-ind">
       <label class="ctl-l" for="gosterge">Gösterge</label>
       <select id="gosterge"></select>
+    </div>
+    <div class="ctl" id="altDonem">
+      <span class="ctl-l" id="lDon">Dönem</span>
+      <div class="termrow">
+        <div class="seg" role="group" aria-labelledby="lDon" aria-describedby="donemNot" id="donemSec">
+          <button type="button" data-p="yil" aria-pressed="true">Yıllık</button>
+          <button type="button" data-p="ay" aria-pressed="false">Aylık</button>
+        </div>
+        <select id="ay" aria-label="Takvim ayı" hidden></select>
+      </div>
     </div>
     <div class="ctl ctl-mode">
       <span class="ctl-l" id="lMod">Gösterim</span>
@@ -183,6 +193,23 @@
           <p><a href="veri/indisler/METHODS.md">Yöntemin tam metni (METHODS.md)</a> · <a href="veri/indisler/meta.json">meta.json</a></p>
         </div>
       </div>
+      <div class="method-th" id="yontem-aylik">
+        <h3 class="mh">Aylık görünüm, 1950–2025</h3>
+        <div class="method-grid">
+          <div>
+            <h3>Aylık değer</h3>
+            <p>On beş göstergede “Aylık” seçilince değer yıl yerine tek bir takvim ayı için hesaplanır: ortalama, en düşük ve en yüksek sıcaklık, günlük sıcaklık aralığı, tropikal gece, 30 ve 35 °C günleri, don günü, sıcak gün ve izleyen sıcak gece, iki yağış toplamı, 1, 10 ve 20 mm günleri ve ayın en yağışlı günü. Kaynak aynı günlük dosyalardır, eşikler yıllık tanımlarla aynıdır; on iki ayın toplamı (ortalamalarda gün ağırlıklı ortalaması, en yağışlı günde en büyüğü) yıllık değeri verir.</p>
+            <p>Geçerli günü %95’in altında olan ay boş bırakılır; bu, bir ayda en çok bir eksik gün demektir. Ocak 1950, ilk günü arşivde olmadığı için 30 günden hesaplanır. Sıcak gün ve izleyen sıcak gece, sıcak günün ayına yazılır; ayın son gününde gece sonraki aya sarkar.</p>
+            <p>Persantil göstergeleri, ardışık gün serileri (ay sınırında bölünürler), yağış şiddeti ve mevsim göstergeleri yalnız yıllıktır.</p>
+          </div>
+          <div>
+            <h3>Normal, eğilim, renkler</h3>
+            <p>Normal, aynı ayın 1991–2020 ortalamasıdır. Eğilim yıllıktaki yöntemle, her ay için ayrı hesaplanır; yanlış keşif oranı denetimi gösterge, ay ve dönem başınadır. Bir ayda değer yılların neredeyse hepsinde aynıysa (Ocak’ta tropikal gece hep sıfır, Temmuz’da güneydoğuda 30 °C günü hep 31) eğilim anlamlı biçimde tanımlanamaz. Dönemde en sık değerden farklı yıl sayısı 10’un altındaysa eğilim verilmez ve hücre gri gösterilir.</p>
+            <p>Renk sınırları her göstergede on iki ay için aynıdır, böylece aylar doğrudan karşılaştırılabilir. Aylık değerler 0,05 °C ve 0,2 mm basamağında saklanır; normal ve eğilim yuvarlanmamış değerlerden hesaplanır.</p>
+            <p><a href="veri/aylik/METHODS.md">Aylık yöntemin tam metni (METHODS.md)</a> · <a href="veri/aylik/meta.json">meta.json</a></p>
+          </div>
+        </div>
+      </div>
       <div class="method-th" id="yontem-yagis">
         <h3 class="mh">Yağış, 1950–2025</h3>
         <div class="method-grid">
@@ -235,6 +262,6 @@
 </footer>
 
 <script src="v2/vendor/leaflet.js"></script>
-<script type="module" src="v2/js/app.js?v=7"></script>
+<script type="module" src="v2/js/app.js?v=8"></script>
 </body>
 </html>
