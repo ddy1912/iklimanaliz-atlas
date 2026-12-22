@@ -48,7 +48,7 @@
 
 <main id="icerik">
   <section class="intro" aria-labelledby="baslik">
-    <h1 id="baslik" data-eski="Türkiye’nin sıcaklık ve yağış göstergeleri, 1950–2025">Türkiye’nin sıcaklık ve yağış göstergeleri, 1950–2025</h1>
+    <h1 id="baslik">Türkiye’nin sıcaklık ve yağış göstergeleri, 1950–2025</h1>
     <p class="lede">ERA5-Land yeniden analizinden, yaklaşık 9 × 11 km’lik hücrelerle. Bir hücreye dokunun ya da il seçin. <a href="#yontem">Yöntem</a></p>
   </section>
 
@@ -159,7 +159,7 @@
           <li id="uyari1"></li>
           <li class="th" hidden>UTCI ölçümle doğrulanmamıştır; Temmuz 2025’te ERA5-HEAT ürününden ortalama 0,4 °C yüksektir.</li>
           <li class="yg" hidden>Yağış, Meteoroloji Genel Müdürlüğü normalinden yaklaşık %17 yüksektir. Çiseli günler fazla, yerel sağanaklar eksik görünebilir.</li>
-          <li id="uyariEski">1979 öncesinde ERA5-Land daha belirsizdir; 1981–2025 eğilimleri daha güvenilirdir.</li>
+          <li id="uyariEski">1979 öncesinde ERA5-Land daha belirsizdir; <span data-yil="egilim">1981–2025</span> eğilimleri daha güvenilirdir.</li>
         </ul>
       </div>
     </aside>
@@ -186,10 +186,10 @@
           <p>Eğim Theil–Sen, anlamlılık otokorelasyon düzeltmeli Mann–Kendall (Hamed ve Rao 1998) ile bulunur; harita için yanlış keşif oranı denetlenir (α = 0,10). Soluk ve noktalı hücrelerde eğilim anlamlı değildir. Bir ayın bütün yılları aynı değerdeyse eğilim hesaplanamaz ve hücre gri kalır.</p>
         </div>
         <div>
-          <h3>Termal konfor (UTCI), 2025–2026</h3>
+          <h3>Termal konfor (UTCI)</h3>
           <p>Saatlik UTCI, ERA5-Land ve ERA5 verisinin birleşimiyle hesaplanır. Temmuz 2025’te ERA5-HEAT ürününden ortalama 0,4 °C yüksektir. Ölçümle doğrulanmamıştır.</p>
           <h3>Sınırlılıklar</h3>
-          <p>Dağlık ve kıyı hücreleri istasyonlardan belirgin biçimde ayrılabilir. 1979 öncesi daha belirsizdir; uzun dönem değişim için 1981–2025 daha güvenilirdir.</p>
+          <p>Dağlık ve kıyı hücreleri istasyonlardan belirgin biçimde ayrılabilir. 1979 öncesi daha belirsizdir; uzun dönem değişim için <span data-yil="egilim">1981–2025</span> daha güvenilirdir.</p>
           <p>Yağış en belirsiz alandır. ERA5-Land’in Türkiye ortalaması (1991–2020, 672 mm) Meteoroloji Genel Müdürlüğü’nün alansal normalinden (573 mm) yaklaşık %17 yüksektir. Yerel farklar çok daha büyük olabilir: Iğdır’da veri 821 mm, istasyon normali yaklaşık 266 mm. Milimetre değerleri yerine normale göre yüzde değişime bakın.</p>
         </div>
       </div>
@@ -205,6 +205,6 @@
 </footer>
 
 <script src="v2/vendor/leaflet.js"></script>
-<script type="module" src="v2/js/app.js?v=12"></script>
+<script type="module" src="v2/js/app.js?v=13"></script>
 </body>
 </html>

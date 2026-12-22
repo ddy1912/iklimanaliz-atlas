@@ -104,7 +104,7 @@ check('İzmir hücresi → İzmir', iller[prov[iz]].ad === 'İzmir', iller[prov[
     const tm = JSON.parse(readFileSync(path.join(troot, 'meta.json'), 'utf8'));
     const rt = f => { const b = readFileSync(path.join(troot, f)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
     check('termal: cells.bin atlasla aynı hücre sırası', Buffer.compare(Buffer.from(rt('cells.bin')), Buffer.from(rd('cells.bin'))) === 0);
-    const TT = {}; for (const k of Object.keys(tm.indices)) TT[k] = core.parseThermal({ ...tm.indices[k], jja: k === 'dmax_mean' ? 'file' : k === 'run32_max' ? 'max' : 'sum' }, { mon: rt(tm.indices[k].monthly_file), ann: rt(tm.indices[k].annual_file) }, cells.N);
+    const TT = {}; for (const k of Object.keys(tm.indices)) TT[k] = core.parseThermal({ ...tm.indices[k], jja: k === 'dmax_mean' ? 'file' : k === 'run32_max' ? 'max' : 'sum' }, { mon: rt(tm.indices[k].monthly_file), ann: rt(tm.indices[k].annual_file) }, cells.N, tm.years);
     const dz = core.cellAt(cells, 40.2, 37.9), jul = { k: 'ay', y: 2025, m: 7 };
     const sites = [['İzmir (38,4 K 27,2 D)', iz, 40.5, 329, 171, 0], ['Kırşehir (39,1 K 34,2 D)', kr, 36.2, 225, 72, 0], ['Diyarbakır (37,9 K 40,2 D)', dz, 43.1, 364, 245, 1]];
     for (const [nm, c, dmax, h32, h38, unr] of sites) {
@@ -120,7 +120,7 @@ check('İzmir hücresi → İzmir', iller[prov[iz]].ad === 'İzmir', iller[prov[
     check('termal: Aralık 2026 ve 2026 yıllığı kısmi ama değerli (İzmir h32 yıllık ≥ Temmuz)', core.thValue(TT.h32, { k: 'yil', y: 2026 }, iz) >= core.thMonth(TT.h32, 2026, 7, iz) && Number.isFinite(core.thMonth(TT.h32, 2026, 12, iz)));
     let bad = 0; for (const c of list) { const v = core.thMonth(TT.h32, 2025, 7, c); if (!(v >= 0 && v <= 744)) bad++; }
     check('termal: Temmuz 2025 h32 bütün Türkiye hücrelerinde 0–744', bad === 0, String(bad));
-    let thrown = false; try { core.parseThermal({ scale: 1 }, { mon: new ArrayBuffer(8), ann: new ArrayBuffer(8) }, cells.N); } catch { thrown = true; }
+    let thrown = false; try { core.parseThermal({ scale: 1 }, { mon: new ArrayBuffer(8), ann: new ArrayBuffer(8) }, cells.N, tm.years); } catch { thrown = true; }
     check('termal: yanlış boyutta dosya reddedilir', thrown);
   } else console.log('ATLANDI termal dosyalar (veri/termal/ yok)');
 }

@@ -32,6 +32,8 @@ function webglVar() {
   const yr = +params.get('yil'); if (yr >= Y0 && yr <= Y1) st.year = yr;
   if (params.get('g') === 'tr') st.ind = 'tr';
   $('month').min = Y0; $('month').max = Y1;
+  const YAZI = { paket: Y0 + '–' + Y1, egilim: '1981–' + Y1, n: Y1 - Y0 + 1 };
+  document.querySelectorAll('[data-yil]').forEach(e => { e.textContent = YAZI[e.dataset.yil]; });
 
   // ---- il merkezleri (v2 ile aynı liste; il ağırlık merkezi değil, il merkezi şehir) ----
   const cityOrder = meta.cities.map((c, i) => [c[0], i]).sort((a, b) => a[0].localeCompare(b[0], 'tr'));
@@ -132,9 +134,9 @@ function webglVar() {
 
   // ---- uzun kayıttan (hepsi hero.bin / hero.json'dan, tarayıcıda) ----
   function facts() {
-    const t = IND.tmean, c81 = t.cells['1981-2025'], pct = 100 * c81.sig / c81.tested;
+    const t = IND.tmean, c81 = t.cells['1981-' + Y1], pct = 100 * c81.sig / c81.tested;
     $('r1v').innerHTML = sgn(t.slope1981, 2) + ' °C / 10 yıl';
-    $('r1n').textContent = '1950–2025 için ' + sgn(t.slope1950, 2) + ' °C / 10 yıl; 1979 öncesi daha belirsizdir.';
+    $('r1n').textContent = Y0 + '–' + Y1 + ' için ' + sgn(t.slope1950, 2) + ' °C / 10 yıl; 1979 öncesi daha belirsizdir.';
     $('r2v').textContent = t.warmest.join(', ');
     $('r2n').textContent = 'En sıcaktan başlayarak; normalden ' + t.warmest.map(y => sgn(t.series[y - Y0], 2)).join('; ') + ' °C.';
     $('r3v').innerHTML = '%' + fmtD(pct, 0) + ' <small>' + fmtN(c81.sig) + ' / ' + fmtN(c81.tested) + ' hücre</small>';
@@ -143,7 +145,7 @@ function webglVar() {
     const ser = hero.cellSeries('tmean', i), sl = hero.sen(ser, 1981, Y1), v = ser[Y1 - Y0], c = cLabel(i);
     const place = $('city2').value === 'map' ? 'Seçilen hücrede (' + coord(i) + ')' : c.name + ' il merkezine en yakın hücrede';
     $('r4v').innerHTML = sgn(sl, 2) + ' °C / 10 yıl';
-    $('r4n').textContent = place + ', 1981–2025; ' + Y1 + ' anomalisi ' + sgn(v, 1) + ' °C. İl ortalaması değildir.';
+    $('r4n').textContent = place + ', 1981–' + Y1 + '; ' + Y1 + ' anomalisi ' + sgn(v, 1) + ' °C. İl ortalaması değildir.';
   }
 
   // ---- denetimler ----
