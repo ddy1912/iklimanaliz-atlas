@@ -1,5 +1,5 @@
 import * as core from './core.js?v=6';
-import { INDICES, GROUPS, MODES, THERMAL, THERMAL_STRESS } from './indices.js?v=7';
+import { INDICES, GROUPS, MODES, THERMAL, THERMAL_STRESS } from './indices.js?v=8';
 import { YAGIS_DUZEY, YAGIS_EGILIM, ISINMA_ESKI } from './uyari.js?v=2';
 import { RAMPS, sequentialEdges, divergingEdges, classify, decimalsFor } from './colors.js?v=5';
 import { createMap } from './map.js?v=8';
@@ -153,7 +153,7 @@ async function getYearly(B, code, file) {
 
   const ayCache = new Map();
   const getAylik = async (code, ay) => {
-    if (!A) A = await import('./aylik.js?v=4');
+    if (!A) A = await import('./aylik.js?v=5');
     acur = (await A.getMeta()).cur;
     const k = code + '|' + ay;
     if (!ayCache.has(k)) {

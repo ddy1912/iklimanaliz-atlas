@@ -83,12 +83,12 @@ const NOT = {
   DTR: 'İstasyonlardaki aralık daha geniştir; yıldan yıla uyum da zayıftır (yalnız 6 istasyonla sınandı).',
   TXMEAN: 'İstasyonlarda çoğu yerde yaklaşık 2 °C daha yüksektir.',
   JJA_TXMEAN: 'İstasyonlarda çoğu yerde yaklaşık 2 °C daha yüksektir.',
-  R1mm: 'Yalnız 26 istasyonla yapılan karşılaştırmada gün sayısı yağmurölçerlerden fazla çıktı.',
-  R20mm: 'Yalnız 26 istasyonla yapılan karşılaştırmada gün sayısı yağmurölçerlerden az çıktı.',
-  CWD: 'Yalnız 26 istasyonla yapılan karşılaştırmada dönem yağmurölçerlerden uzun çıktı.',
-  P_CDD: 'Yalnız 26 istasyonla yapılan karşılaştırmada dönem yağmurölçerlerden kısa çıktı.',
-  SDII: 'Yalnız 26 istasyonla yapılan karşılaştırmada yağmurölçerlerden düşük çıktı.',
-  Rx1day: 'Yalnız 26 istasyonla yapılan karşılaştırmada yağmurölçerlerden düşük çıktı, yıldan yıla uyumu da zayıftı.',
+  R1mm: 'Yalnız 49 istasyonla yapılan karşılaştırmada gün sayısı yağmurölçerlerden fazla çıktı.',
+  R20mm: 'Yalnız 49 istasyonla yapılan karşılaştırmada gün sayısı yağmurölçerlerden az çıktı.',
+  CWD: 'Yalnız 49 istasyonla yapılan karşılaştırmada dönem yağmurölçerlerden uzun çıktı.',
+  P_CDD: 'Yalnız 49 istasyonla yapılan karşılaştırmada dönem yağmurölçerlerden kısa çıktı.',
+  SDII: 'Yalnız 49 istasyonla yapılan karşılaştırmada yağmurölçerlerden düşük çıktı.',
+  Rx1day: 'Yalnız 49 istasyonla yapılan karşılaştırmada yağmurölçerlerden düşük çıktı, yıldan yıla uyumu da zayıftı.',
 };
 for (const k in NOT) INDICES[k].not = NOT[k];
 
