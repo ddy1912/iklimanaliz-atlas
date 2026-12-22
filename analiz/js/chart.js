@@ -1,8 +1,8 @@
 // Yıllık seri grafiği (SVG): hücre aralığı bandı, yıllık değerler, 10 yıllık kayan ortalama, normal, Sen eğimi, A/B dönemleri.
 import { niceStep } from '../../v2/js/colors.js';
-import { fmt, sgn } from './engine.js';
+import { fmt, sgn, birimli, farkB } from './engine.js?v=3';
 
-const INK = '#162e40', MUTED = '#4a5f6d', RED = '#a7311d', GRID = '#d3dcdf', BAND = '#e4ebed', ACOL = '#dbe6ee', BCOL = '#f2e2da';
+const INK = '#162e40', MUTED = '#4a5f6d', RED = '#a7311d', GRID = '#d3dcdf', ACOL = '#dbe6ee', BCOL = '#f2e2da';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export function drawChart(host, readout, m) {
@@ -29,10 +29,6 @@ export function drawChart(host, readout, m) {
   for (let v = y0; v <= y1 + 1e-9; v += step) { const y = ys(v); s += `<line x1="${M.l}" x2="${W - M.r}" y1="${y}" y2="${y}" stroke="${GRID}"/><text x="${M.l - 6}" y="${y + 4}" text-anchor="end" class="ct">${fmt(+v.toFixed(6), tdec)}</text>`; }
   const every = (to - from) > 45 ? 10 : (to - from) > 20 ? 5 : 2, every2 = W < 420 ? every * 2 : every;
   for (let yr = Math.ceil(from / every2) * every2; yr <= to; yr += every2) s += `<line x1="${xs(yr)}" x2="${xs(yr)}" y1="${M.t + ph}" y2="${M.t + ph + 4}" stroke="${MUTED}"/><text x="${xs(yr)}" y="${H - 7}" text-anchor="middle" class="ct">${yr}</text>`;
-  // hücre aralığı bandı
-  const up = [], dn = [];
-  for (const i of idx) if (Number.isFinite(band.hi[i])) { up.push(`${xs(years[i]).toFixed(1)},${ys(band.hi[i]).toFixed(1)}`); dn.unshift(`${xs(years[i]).toFixed(1)},${ys(band.lo[i]).toFixed(1)}`); }
-  if (up.length > 1) s += `<clipPath id="cp${m.uid}"><rect x="${M.l}" y="${M.t}" width="${pw}" height="${ph}"/></clipPath><polygon clip-path="url(#cp${m.uid})" points="${up.join(' ')} ${dn.join(' ')}" fill="${BAND}" opacity=".9"/>`;
   // normal
   if (Number.isFinite(r.normal)) s += `<line x1="${M.l}" x2="${W - M.r}" y1="${ys(r.normal)}" y2="${ys(r.normal)}" stroke="${MUTED}" stroke-width="1.2" stroke-dasharray="5 4"/>`;
   // yıllık çizgi + noktalar
@@ -51,8 +47,8 @@ export function drawChart(host, readout, m) {
   const showAt = k => {
     if (!valid.length) return; at = Math.max(0, Math.min(valid.length - 1, k)); const i = valid[at], x = xs(years[i]);
     line.setAttribute('x1', x); line.setAttribute('x2', x); line.setAttribute('visibility', 'visible'); dot.setAttribute('cx', x); dot.setAttribute('cy', ys(series[i])); dot.setAttribute('visibility', 'visible');
-    const d = series[i] - r.normal, u = unit ? ' ' + unit : '';
-    readout.textContent = `${years[i]}: ${fmt(series[i], dec)}${u}` + (Number.isFinite(d) ? `, normale göre ${sgn(d, dec)}${u}` : '') + (Number.isFinite(band.lo[i]) ? `; hücre aralığı ${fmt(band.lo[i], dec)} ile ${fmt(band.hi[i], dec)}${u}` : '');
+    const d = series[i] - r.normal, u = unit ? ' ' + farkB(unit) : '';
+    readout.textContent = `${years[i]}: ${birimli(fmt(series[i], dec), unit)}` + (Number.isFinite(d) ? `, normale göre ${sgn(d, dec)}${u}` : '') + (Number.isFinite(band.lo[i]) ? `; hücreler ${birimli(fmt(band.lo[i], dec), unit)} ile ${birimli(fmt(band.hi[i], dec), unit)} arasında` : '');
   };
   svg.addEventListener('pointermove', e => { const rc = svg.getBoundingClientRect(), x = (e.clientX - rc.left) * (W / rc.width), yr = Math.round((x - M.l) / pw * nSlot + from - .5); let b = 0, bd = 1e9; valid.forEach((i, k) => { const d = Math.abs(years[i] - yr); if (d < bd) { bd = d; b = k; } }); showAt(b); });
   svg.addEventListener('pointerleave', () => { if (document.activeElement !== host) { line.setAttribute('visibility', 'hidden'); dot.setAttribute('visibility', 'hidden'); readout.textContent = m.hint; } });
@@ -61,5 +57,5 @@ export function drawChart(host, readout, m) {
   readout.textContent = m.hint;
 }
 export function legendHTML(hasCur) {
-  return `<ul class="lgd"><li><i class="l-dot"></i>Yıllık alan ortalaması</li><li><i class="l-run"></i>10 yıllık kayan ortalama</li><li><i class="l-sen"></i>Sen eğimi (düz çizgi: p < 0,10; noktalı: anlamlı değil)</li><li><i class="l-nrm"></i>1991–2020 normali</li><li><i class="l-band"></i>Hücreler arası aralık (taşan kısım kesilir)</li>${hasCur ? '<li><i class="l-cur"></i>Güncel yıl, kesin değil</li>' : ''}</ul>`;
+  return `<ul class="lgd"><li><i class="l-dot"></i>Yıllık değer</li><li><i class="l-run"></i>10 yıllık ortalama</li><li><i class="l-sen"></i>Eğilim (noktalıysa anlamlı değil)</li><li><i class="l-nrm"></i>1991–2020 normali</li>${hasCur ? '<li><i class="l-cur"></i>Güncel yıl, kesin değil</li>' : ''}</ul>`;
 }

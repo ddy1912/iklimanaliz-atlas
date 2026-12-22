@@ -13,8 +13,10 @@
     }
   });
   menu.querySelector('nav').addEventListener('click', () => toggle(false));
-  // /guncel/ (ay ay) atlasın alt görünümüdür; gece yayını menüyü işaretsiz kopyalar
-  if (!menu.querySelector('[aria-current]') && /^\/guncel\/(index\.html)?$/.test(location.pathname))
-    menu.querySelector('nav a[href="/"]').setAttribute('aria-current', 'true');
+  // il sayfaları menüyü işaretsiz kopyalar; gece yayınında /guncel/ da öyle
+  if (!menu.querySelector('[aria-current]')) {
+    const yol = location.pathname, ust = yol.startsWith('/il/') ? '/il/' : /^\/guncel\/(index\.html)?$/.test(yol) ? '/' : '';
+    if (ust) menu.querySelector('nav a[href="' + ust + '"]').setAttribute('aria-current', yol === ust ? 'page' : 'true');
+  }
   button.hidden = false;
 })();

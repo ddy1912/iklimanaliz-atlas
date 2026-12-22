@@ -1,18 +1,17 @@
 // İki harita: (1) Leaflet üzerinde alan seçim haritası, (2) sonuç haritası (tuval; yazdırmada da çıkar).
-import { pointInPoly, core } from './engine.js';
+import { pointInPoly, core } from './engine.js?v=3';
+import { RENK, ALAN, altlik, haritaAyar, yakinlik } from './altlik.js?v=3';
 
-const WATER = '#cfe0e6', LAND = '#f3f3ec', INK = '#162e40', RED = '#a7311d';
+const WATER = RENK.su, LAND = RENK.komsu, INK = '#162e40', RED = '#a7311d';
 
 export function createSelMap(host, { geo, cells, provOf, tabs, getState, onProvToggle, onShape, onDraft }) {
   const L = window.L;
-  const map = L.map(host, { zoomSnap: .25, zoomDelta: .75, attributionControl: false, preferCanvas: true, maxBounds: [[30, 18], [46, 50]], maxBoundsViscosity: .9, scrollWheelZoom: false, keyboard: true });
-  const ext = L.latLngBounds([[35.6, 25.6], [42.3, 45.1]]);
+  const map = L.map(host, haritaAyar);
+  const ext = L.latLngBounds(ALAN);
   map.fitBounds(ext, { padding: [4, 4] }); map.setMinZoom(map.getZoom() - 1);
   const ll = ring => ring.map(([x, y]) => [y, x]);
   const rend = L.canvas({ padding: .3 });
-  for (const ring of geo.land) L.polygon(ll(ring), { renderer: rend, stroke: true, color: '#9faeae', weight: .8, fillColor: LAND, fillOpacity: 1, interactive: false }).addTo(map);
-  for (const ring of geo.lakes) L.polygon(ll(ring), { renderer: rend, stroke: false, fillColor: WATER, fillOpacity: 1, interactive: false }).addTo(map);
-  for (const ring of geo.provinces) L.polygon(ll(ring), { renderer: rend, color: '#8fa1a9', weight: .7, fill: false, interactive: false }).addTo(map);
+  altlik(L, map, geo, rend);
   const selLayer = L.layerGroup().addTo(map), shapeLayer = L.layerGroup().addTo(map), draft = L.layerGroup().addTo(map);
   let mode = 'il', pts = [], rbPt = null, cursor = null;
 
@@ -66,7 +65,7 @@ export function createSelMap(host, { geo, cells, provOf, tabs, getState, onProvT
     invalidate() { map.invalidateSize(); },
   };
   host.setAttribute('aria-label', 'Alan seçim haritası. Yakınlaştırmak için sağ üstteki düğmeler veya + ve − tuşları.');
-  L.control.zoom({ position: 'topright', zoomInTitle: 'Yakınlaştır', zoomOutTitle: 'Uzaklaştır' }).addTo(map);
+  yakinlik(L, map);
   return api;
 }
 
@@ -79,7 +78,7 @@ export function drawResultMap(cv, { geo, cells, list, vals, edges, pal, sig, are
   if (!list.length) { cv.width = W * q; cv.height = 60 * q; return; }
   const pad = .35, mid = (la0 + la1) / 2, k = Math.cos(mid * Math.PI / 180);
   let wDeg = (lo1 - lo0 + 2 * pad) * k, hDeg = la1 - la0 + 2 * pad;
-  const asp = Math.max(.6, Math.min(1.6, hDeg / wDeg)); // yükseklik/genişlik
+  const asp = Math.max(.5, Math.min(1, hDeg / wDeg)); // yükseklik/genişlik
   const H = Math.round(W * asp);
   if (wDeg * asp < hDeg) wDeg = hDeg / asp; else hDeg = wDeg * asp;
   const cx = (lo0 + lo1) / 2, cy = mid, sc = W / wDeg;
@@ -88,6 +87,8 @@ export function drawResultMap(cv, { geo, cells, list, vals, edges, pal, sig, are
   ctx.fillStyle = WATER; ctx.fillRect(0, 0, W, H);
   const ring = r => { r.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](X(x), Y(y))); ctx.closePath(); };
   ctx.fillStyle = LAND; ctx.beginPath(); geo.land.forEach(ring); ctx.fill();
+  ctx.fillStyle = RENK.turkiye; ctx.beginPath(); (geo.tr || []).forEach(ring); ctx.fill();
+  ctx.fillStyle = WATER; ctx.beginPath(); geo.lakes.forEach(ring); ctx.fill();
   const cw = .1 * k * sc, ch = .1 * sc;
   list.forEach((c, i) => { const v = vals[i]; if (v !== v) { ctx.fillStyle = '#d9dede'; ctx.globalAlpha = 1; } else { let b = 0; while (b < edges.length && v >= edges[b]) b++; ctx.fillStyle = pal[b]; ctx.globalAlpha = sig && sig[i] ? .38 : 1; } ctx.fillRect(X(cells.lon[c]) - cw / 2 - .3, Y(cells.lat[c]) - ch / 2 - .3, cw + .6, ch + .6); });
   ctx.globalAlpha = 1;

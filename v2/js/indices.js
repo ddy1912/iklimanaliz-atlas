@@ -73,7 +73,7 @@ export const INDICES = {
 export const MODES = [
   { id: 'yil', ad: 'Yıl' },
   { id: 'anomali', ad: 'Anomali' },
-  { id: 'normal', ad: 'Normal 1991–2020' },
+  { id: 'normal', ad: 'Normal' },
   { id: 'egilim', ad: 'Eğilim' },
   { id: 'fark', ad: 'Dönem farkı' },
 ];

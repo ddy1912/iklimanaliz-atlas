@@ -34,7 +34,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:420;margin:0;letter-spacing:-.02em
 
 /* açılış */
 .lead{padding:clamp(28px,5vw,64px) 0 clamp(20px,3vw,34px)}
-.lead h1{font-size:clamp(33px,5.4vw,66px);line-height:1.06;letter-spacing:-.035em;font-weight:400;max-width:17em;text-wrap:balance}
+.lead h1{font-size:clamp(32px,4.4vw,56px);line-height:1.06;letter-spacing:-.035em;font-weight:400;max-width:17em;text-wrap:balance}
 .lead .sub{margin:18px 0 0;max-width:42em;font-size:clamp(16px,1.5vw,18.5px);line-height:1.5;color:#2d4553}
 .lead .sub b{font-weight:600;color:var(--ink)}
 .asof{margin:14px 0 0;font-size:13.5px;color:var(--muted)}
@@ -45,7 +45,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:420;margin:0;letter-spacing:-.02em
 .keys{display:grid;grid-template-columns:repeat(4,1fr);margin:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
 .keys>div{padding:14px 18px 14px 0;margin-right:18px;border-right:1px solid var(--rule-soft);min-width:0}
 .keys>div:last-child{border-right:0;margin-right:0}
-.keys dt{font-size:13px;color:var(--muted);font-weight:500;line-height:1.35;min-height:2.7em}
+.keys dt{font-size:13px;color:var(--muted);font-weight:500;line-height:1.35;}
 .keys dd{margin:4px 0 0;font:400 clamp(30px,3.4vw,42px)/1.05 var(--serif);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
 .keys dd .u{font-size:.52em;letter-spacing:0;margin-left:3px;color:var(--muted)}
 .keys dd small{display:block;margin-top:7px;font:400 13px/1.4 var(--sans);letter-spacing:0;color:var(--muted)}
@@ -71,6 +71,7 @@ section.blk+section.blk{border-top:1px solid var(--rule);margin-top:clamp(24px,3
 .chart{position:relative;outline-offset:3px;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .chart svg{display:block;width:100%;overflow:visible}
 .chart text{font:400 11.5px var(--sans);fill:var(--muted)}
+.chart .uc{font-size:12px;paint-order:stroke;stroke:var(--paper);stroke-width:3px}
 .chart .ylab{font-size:12px}
 .chart .grid{stroke:var(--rule-soft);stroke-width:1}
 .chart .zero{stroke:var(--ink);stroke-width:1}
@@ -103,7 +104,7 @@ caption{text-align:left;font-size:13px;color:var(--muted);padding:6px 0}
 .ramp .tk{display:flex;justify-content:space-between;width:min(320px,70vw);font-variant-numeric:tabular-nums}
 
 /* sıralama */
-.rank{margin-top:clamp(30px,4vw,48px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:10px clamp(24px,5vw,72px);align-items:start}
+.rank{margin-top:clamp(30px,4vw,48px);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:10px clamp(24px,5vw,72px);align-items:start}
 .rank h3{font-size:24px;margin-bottom:6px}
 .rank p{margin:0 0 10px;font-size:14.5px;color:#2d4553;max-width:34em}
 .rk{width:100%}
@@ -140,3 +141,5 @@ caption{text-align:left;font-size:13px;color:var(--muted);padding:6px 0}
   .keys>div{padding-right:10px;margin-right:10px}
   th,td{padding:6px 8px}
 }
+/* dokunma alanı: dar ekranda ve dokunmatik aygıtta en az 44 px */
+@media(max-width:860px),(pointer:coarse){.seg button,.dl,.key button.k,details.tbl summary{min-height:44px}.key button.k{padding-right:8px}}

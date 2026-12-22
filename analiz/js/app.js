@@ -1,9 +1,9 @@
-import * as E from './engine.js';
-import { openData, browserIO, resolveIndicator, loadIndex, loadCur, SEASONS } from './data.js';
-import { drawChart, legendHTML } from './chart.js';
-import { createSelMap, drawResultMap } from './maps.js';
+import * as E from './engine.js?v=3';
+import { openData, browserIO, resolveIndicator, loadIndex, loadCur, SEASONS } from './data.js?v=3';
+import { drawChart, legendHTML } from './chart.js?v=3';
+import { createSelMap, drawResultMap } from './maps.js?v=3';
 import { RAMPS, divergingEdges, decimalsFor } from '../../v2/js/colors.js';
-import { fmt, sgn, fmtP } from './engine.js';
+import { fmt, sgn, fmtP, birimli, farkB } from './engine.js?v=3';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -27,7 +27,7 @@ async function main() {
   S.ind = S.ind.filter(id => D.catalog.byId.has(id)); if (!S.ind.length) S.ind = ['TMEAN'];
   uiMode = S.area ? S.area.type : 'il'; if (S.area) memo[S.area.type] = S.area;
   buildIl(); buildInd(); buildPresets(); buildSeasonOptions();
-  try { worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); worker.onmessage = e => { const f = pending.get(e.data.id); if (f) { pending.delete(e.data.id); f(e.data); } }; worker.onerror = () => { worker = null; }; } catch (e) { worker = null; }
+  try { worker = new Worker(new URL('./worker.js?v=3', import.meta.url), { type: 'module' }); worker.onmessage = e => { const f = pending.get(e.data.id); if (f) { pending.delete(e.data.id); f(e.data); } }; worker.onerror = () => { worker = null; }; } catch (e) { worker = null; }
   selMap = createSelMap($('selmap'), {
     geo, cells: D.cells, provOf: D.provOf, tabs, getState: () => S,
     onProvToggle: plate => { const cur = S.area && S.area.type === 'il' ? S.area.codes.slice() : []; const i = cur.indexOf(plate); if (i >= 0) cur.splice(i, 1); else cur.push(plate); setArea({ type: 'il', codes: cur }); },
@@ -85,14 +85,14 @@ function syncInd() {
   if (!sup.has(S.season)) S.season = 'yil';
   ms.value = S.season; ms.disabled = !any;
   const lacking = S.season !== 'yil' ? S.ind.filter(id => !D.catalog.byId.get(id).seasons[S.season]).map(id => D.catalog.byId.get(id).ad) : [];
-  $('mevsimNot').textContent = !any ? 'Seçili göstergeler yıllık değer verir; mevsim seçimi kapalı. Aylık çözünürlük Ocak’ta eklenecek.' : lacking.length ? 'Mevsimli veri olmayan göstergeler yıllık değerle gösterilir: ' + lacking.join(', ') + '.' : 'Mevsim seçimi, mevsimli verisi olan göstergelere uygulanır (ortalama sıcaklıklar gibi).';
+  $('mevsimNot').textContent = !any ? 'Seçili göstergeler yıllık değer verir; mevsim seçimi kapalı.' : lacking.length ? 'Mevsimli veri olmayan göstergeler yıllık değerle gösterilir: ' + lacking.join(', ') + '.' : 'Mevsim seçimi, mevsimli verisi olan göstergelere uygulanır (ortalama sıcaklıklar gibi).';
   // 2026 yıl içi: yalnızca güncel dosyası olan göstergeler
   const items = S.ind.map(id => resolveIndicator(D.catalog, id, S.season)), has = items.some(it => curAvail(it));
   $('y26').disabled = !has; $('y26Lab').classList.toggle('dis', !has);
   $('y26Not').textContent = has ? curNote() : 'Seçili göstergeler için yıl içi (güncel) veri yok.';
 }
 const curAvail = it => { const f = D.fams.find(x => x.id === it.fam); return !!(f && f.curMeta && f.curMeta.indices && f.curMeta.indices[it.code]); };
-function curNote() { const f = D.fams.find(x => x.curMeta); return f ? `Kesin değil: ${f.curMeta.first.slice(8, 10).replace(/^0/, '')} Oca–${(+f.curMeta.through.slice(8, 10))} ${['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'][+f.curMeta.through.slice(5, 7) - 1]} ${f.curMeta.year}; eğilim ve dönem farkına katılmaz.` : ''; }
+function curNote() { const f = D.fams.find(x => x.curMeta); return f ? `${f.curMeta.first.slice(8, 10).replace(/^0/, '')} Oca–${(+f.curMeta.through.slice(8, 10))} ${['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'][+f.curMeta.through.slice(5, 7) - 1]} ${f.curMeta.year}, kesin değil. Eğilime katılmaz.` : ''; }
 function syncPeriod() {
   $('yFrom').value = S.from; $('yTo').value = S.to; $('cmp').checked = S.cmp; $('y26').checked = S.y26;
   $('a0').value = S.A[0]; $('a1').value = S.A[1]; $('b0').value = S.B[0]; $('b1').value = S.B[1];
@@ -165,7 +165,7 @@ async function update(first) {
   selMap.show(S.area, list);
   history.replaceState(null, '', location.pathname + '?' + E.encodeState(S));
   const R = $('rapor');
-  if (!list.length || !S.ind.length) { R.innerHTML = '<div class="empty">Sonuç için bir alan seçin. İl listesinden işaretleyebilir, haritada çizebilir ya da “Türkiye”yi seçebilirsiniz.</div>'; lastRun = null; return; }
+  if (!list.length || !S.ind.length) { R.innerHTML = '<div class="empty">Sonuç için soldan ya da haritadan bir alan seçin.</div>'; lastRun = null; return; }
   R.setAttribute('aria-busy', 'true'); R.classList.add('busy');
   let items;
   try {
@@ -193,39 +193,32 @@ async function update(first) {
 const decU = u => E.decOf(u);
 function itemName(it) { return it.mevsim ? it.adMevsim : it.ad; }
 function ledgerRows({ it, ix, r, cur }) {
-  const u = it.unit ? ' ' + it.unit : '', d = decU(it.unit), sd = E.slopeDec(it.unit), k = r.keys, t = r.trend, rows = [];
-  const row = (th, td) => rows.push(`<tr><th scope="row">${th}</th><td>${td}</td></tr>`);
-  if (t) row(`Eğilim, ${r.from}–${r.to}`, `<b>${sgn(t.perDecade, sd)}${esc(u)}</b> on yılda<span class="tag ${E.trendClass(t.p)}">${E.trendWords(t.p).replace(' (%5 düzeyinde)', '').replace('yalnızca ', '')}</span><span class="sub">%90 aralığı ${sgn(t.loDecade, sd)} ile ${sgn(t.hiDecade, sd)}${esc(u)}; Hamed–Rao ${fmtP(t.p)}; ${t.n} yıl</span>`);
+  const u = it.unit ? ' ' + farkB(it.unit) : '', d = decU(it.unit), sd = E.slopeDec(it.unit), k = r.keys, t = r.trend, rows = [];
+  const V = x => esc(birimli(fmt(x, d), it.unit)), row = (th, td) => rows.push(`<tr><th scope="row">${th}</th><td>${td}</td></tr>`);
+  const etiket = p => `<span class="tag ${E.trendClass(p)}">${p < 0.05 ? 'anlamlı' : p < 0.10 ? 'zayıf kanıt' : 'anlamlı değil'}</span>`;
+  if (t) row(`Eğilim, ${r.from}–${r.to}`, `<b>${sgn(t.perDecade, sd)}${esc(u)} / 10 yıl</b>${etiket(t.p)}<span class="sub">%90 aralığı ${sgn(t.loDecade, sd)} … ${sgn(t.hiDecade, sd)}; ${fmtP(t.p)}</span>`);
   else row(`Eğilim, ${r.from}–${r.to}`, 'Hesaplanamadı (en az 8 geçerli yıl gerekir).');
-  if (k) {
-    row(`Ortalama, ${r.from}–${r.to}`, `${fmt(k.mean, d)}${esc(u)}`);
-    row('1991–2020 normali', `${fmt(k.normal, d)}${esc(u)}`);
-    row(`Son yıl (${k.last.year})`, `${fmt(k.last.value, d)}${esc(u)}<span class="sub">normale göre ${sgn(k.last.anom, d)}${esc(u)}; ${k.last.of} yılın ${k.last.rank}. en yükseği</span>`);
-    row('En yüksek yıl', `${k.max.year}: ${fmt(k.max.value, d)}${esc(u)}`);
-    row('En düşük yıl', `${k.min.year}: ${fmt(k.min.value, d)}${esc(u)}`);
-    const cr = k.cellRange, pos = c => `${fmt(D.cells.lat[c], 1)}° K, ${fmt(D.cells.lon[c], 1)}° D`;
-    if (cr.cmin) row('Hücreler arası, aralık ortalaması', `${fmt(cr.cmin.v, d)} ile ${fmt(cr.cmax.v, d)}${esc(u)}<span class="sub">en düşük hücre ${pos(cr.cmin.c)}; en yüksek hücre ${pos(cr.cmax.c)}</span>`);
-    if (cr.lmin) row(`Hücreler arası, ${k.last.year}`, `${fmt(cr.lmin.v, d)} ile ${fmt(cr.lmax.v, d)}${esc(u)}`);
-  }
   if (r.cmp) {
-    const c = r.cmp;
-    row(`A dönemi ${c.A.range.join('–')}`, `${fmt(c.A.mean, d)}${esc(u)}<span class="sub">${c.A.n} yıl</span>`);
-    row(`B dönemi ${c.B.range.join('–')}`, `${fmt(c.B.mean, d)}${esc(u)}<span class="sub">${c.B.n} yıl</span>`);
-    const tst = c.test, cls = tst ? E.trendClass(tst.p) : 'degil';
-    row('Fark (B − A)', `<b>${sgn(c.diff, sd)}${esc(u)}</b>${tst ? `<span class="tag ${cls}">${tst.p < 0.05 ? 'anlamlı' : tst.p < 0.10 ? 'zayıf kanıt' : 'anlamlı değil'}</span><span class="sub">Mann–Whitney U testi, ${fmtP(tst.p)}</span>` : '<span class="sub">test için yıl sayısı yetersiz</span>'}${c.overlap ? '<span class="notice">A ve B dönemleri çakışıyor; test bağımsız örnek varsayar.</span>' : ''}`);
+    const c = r.cmp, tst = c.test;
+    row('Dönem farkı (B − A)', `<b>${sgn(c.diff, sd)}${esc(u)}</b>${tst ? etiket(tst.p) : ''}<span class="sub">A ${c.A.range.join('–')}: ${V(c.A.mean)}; B ${c.B.range.join('–')}: ${V(c.B.mean)}; ${tst ? fmtP(tst.p) : 'test için yıl sayısı yetersiz'}</span>${c.overlap ? '<span class="notice">A ve B dönemleri çakışıyor; test bağımsız örnek varsayar.</span>' : ''}`);
   }
-  if (r.cur && cur) row(`${cur.year} yıl içi, kesin değil`, `${fmt(r.cur.value, d)}${esc(u)}<span class="sub">${cur.through.slice(8, 10).replace(/^0/, '')}. gün itibarıyla; aynı takvim penceresinin 1991–2020 normali ${fmt(r.cur.normal, d)}${esc(u)} (fark ${sgn(r.cur.value - r.cur.normal, d)}${esc(u)}). Eğilim ve dönem farkına katılmaz.</span>`);
+  if (k) {
+    row('1991–2020 normali', V(k.normal));
+    row(`Son yıl (${k.last.year})`, `${V(k.last.value)}<span class="sub">normalden ${sgn(k.last.anom, d)}${esc(u)}; ${k.last.of} yılın ${k.last.rank}. en yükseği</span>`);
+    row('En yüksek ve en düşük yıl', `${k.max.year}: ${V(k.max.value)}; ${k.min.year}: ${V(k.min.value)}`);
+    const cr = k.cellRange;
+    if (cr.cmin && cr.cmin.c !== cr.cmax.c) row('Hücreler arası aralık', `${V(cr.cmin.v)} ile ${V(cr.cmax.v)}<span class="sub">${r.from}–${r.to} ortalaması</span>`);
+  }
+  if (r.cur && cur) row(`${cur.year} yıl içi, kesin değil`, `${V(r.cur.value)}<span class="sub">${cur.through.slice(8, 10).replace(/^0/, '')}.${cur.through.slice(5, 7)}.${cur.year} gününe kadar; aynı dönemin normali ${V(r.cur.normal)}, fark ${sgn(r.cur.value - r.cur.normal, d)}${esc(u)}</span>`);
   return rows.join('');
 }
 function renderReport(run) {
   const { results, list, info } = run, areaText = E.describeArea(S.area, tabs);
-  const SRC = { sicaklik: 'ERA5-Land saatlik 2 m sıcaklığı (doi:10.24381/cds.e2161bac), İklimAnaliz günlük arşivi, Türkiye yerel günü (UTC+3); hücre değerleri, istasyon gözlemi değil' };
-  const sources = [...new Set(results.map(x => SRC[x.it.fam] || D.fams.find(f => f.id === x.it.fam).meta.source))];
   const paras = E.buildSummary({ areaText, cellInfo: info, items: results.map(({ it, r }) => ({ name: itemName(it), unit: it.unit, r, season: '' })) });
   const date = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
   const names = results.map(x => itemName(x.it)).join(', ');
-  let h = `<div class="printhead">İklimAnaliz, Kişiye özel analiz<b>${esc(areaText)}</b>${esc(date)}</div>`;
-  h += `<h2 class="r-title">${esc(areaText)}: ${esc(names)}</h2><p class="r-sub">${S.from}–${S.to}${S.season !== 'yil' ? ', ' + esc(SEASONS.find(s => s.id === S.season).ad.toLowerCase()) : ', yıllık'}${S.cmp ? `; A ${S.A.join('–')} ile B ${S.B.join('–')} karşılaştırması` : ''}</p>`;
+  let h = `<div class="printhead">İklimAnaliz, Özel analiz<b>${esc(areaText)}</b>${esc(date)}</div>`;
+  h += `<h2 class="r-title">${esc(areaText)}: ${esc(names)}</h2><p class="r-sub">${S.from}–${S.to}${S.season !== 'yil' ? ', ' + esc(SEASONS.find(s => s.id === S.season).ad.toLowerCase()) : ', yıllık'}${S.cmp ? `; ${S.A.join('–')} (A) ile ${S.B.join('–')} (B) karşılaştırması` : ''}</p>`;
   if (info.n < 5) h += `<p class="warn">Seçim yalnızca ${info.n} hücre içeriyor: sonuç tek tük hücreye dayanıyor.</p>`;
   h += `<div class="summary">${paras.map(p => `<p>${esc(p)}</p>`).join('')}</div>`;
   results.forEach((x, i) => {
@@ -235,7 +228,7 @@ function renderReport(run) {
     h += `<div class="chart" id="ch${i}" role="group" aria-label="${esc(itemName(it))} grafiği; sol ve sağ ok tuşlarıyla yıllar arasında gezinin"></div><p class="readout" id="ro${i}"></p>${legendHTML(!!x.cur && !!r.cur)}<table class="ledger"><tbody>${ledgerRows(x)}</tbody></table></section>`;
   });
   h += `<section class="mapres" id="mapres" aria-labelledby="hmap"><h3 id="hmap">Alan içinde hücre başına değişim</h3><div class="row noprint" id="mapCtl"></div><canvas id="resmap" role="img" aria-label="Seçili alanda hücre başına eğilim veya dönem farkı haritası"></canvas><div class="leg" id="resleg"></div><p class="hint" id="mapCap"></p></section>`;
-  h += `<section class="notes"><h2>Yöntem ve uyarılar</h2><ul>${E.CAVEATS.map(c => `<li>${esc(c)}</li>`).join('')}<li>Kaynak: ${sources.map(esc).join('; ')}.</li></ul></section>`;
+  h += `<section class="notes"><h2>Yöntem ve uyarılar</h2><ul>${E.CAVEATS.map(c => `<li>${esc(c)}</li>`).join('')}<li>${results.some(x => x.it.fam === 'yagis') ? E.YAGIS_UYARI + ' ' : ''}Kaynak: ERA5-Land, <a href="https://doi.org/10.24381/cds.e2161bac">doi:10.24381/cds.e2161bac</a>.</li></ul></section>`;
   h += `<p class="printfoot">Rapor tarihi: ${esc(date)}. Bu rapor tarayıcıda, ${esc(location.origin)}/analiz/ aracıyla üretildi. Aynı seçim için bağlantı: ${esc(shareUrl())}</p>`;
   $('rapor').innerHTML = h;
   const ctl = $('mapCtl'), many = results.length > 1;
@@ -252,7 +245,7 @@ function drawAll(run) {
     drawChart(host, ro, {
       uid: i, r, unit: it.unit, dec: d, name: itemName(it), A: S.cmp ? S.A : null, B: S.cmp ? S.B : null,
       cur: cur && r.cur && Number.isFinite(r.cur.value) ? { year: cur.year, value: r.cur.value, normal: r.cur.normal } : null,
-      hint: 'Grafikte gezinmek için fare ile üzerine gelin ya da odaklanıp ok tuşlarını kullanın.',
+      hint: 'Yıl değerleri için grafiğin üzerine gelin.',
       aria: `${itemName(it)}, ${S.from} ile ${S.to} arası yıllık alan ortalaması${r.trend ? `; eğilim on yılda ${sgn(r.trend.perDecade, E.slopeDec(it.unit))} ${it.unit}` : ''}.`,
     });
   });
@@ -271,20 +264,20 @@ async function renderResMap(run, my) {
   let vals, sig = null, edgesVals, label;
   const fark = S.mapMode === 'fark' && S.cmp;
   cap.textContent = 'Hesaplanıyor…';
-  if (fark) { vals = E.cellDiffs(ix, list, S.A, S.B); edgesVals = Array.from(vals); label = `B (${S.B.join('–')}) ortalaması eksi A (${S.A.join('–')}) ortalaması, ${it.unit || ''}. Hücre başına anlamlılık hesaplanmadı.`; }
+  if (fark) { vals = E.cellDiffs(ix, list, S.A, S.B); edgesVals = Array.from(vals); label = `${S.B.join('–')} ortalaması eksi ${S.A.join('–')} ortalaması, ${farkB(it.unit) || ''}.`; }
   else {
     const blk = E.cellSeriesBlock(ix, list, S.from, S.to), t = await trendsAsync(blk.data, list.length, blk.years);
     if (my !== tok || !$('resmap')) return;
     vals = t.slope; sig = new Uint8Array(list.length); list.forEach((c, k) => { sig[k] = t.p[k] >= 0.10 || t.p[k] !== t.p[k] ? 1 : 0; });
-    edgesVals = Array.from(vals); label = `Theil–Sen eğimi, ${S.from}–${S.to}, ${it.unit || ''} / 10 yıl. Soluk hücrelerde eğilim anlamlı değil (Hamed–Rao p ≥ 0,10).`;
-    const ns = sig.reduce((a, b) => a + b, 0); label += ` Hücrelerin %${fmt(100 * (1 - ns / list.length), 0)} kadarında eğilim anlamlı.`;
+    edgesVals = Array.from(vals); label = `Eğilim, ${S.from}–${S.to}, ${farkB(it.unit) || ''} / 10 yıl.${sig.some(x => x) ? ' Soluk hücrelerde eğilim anlamlı değil.' : ''}`;
+    const ns = sig.reduce((a, b) => a + b, 0); label += ` Anlamlı hücre payı %${fmt(100 * (1 - ns / list.length), 0)}.`;
   }
   const finite = edgesVals.filter(Number.isFinite);
   if (!finite.length) { cap.textContent = 'Bu seçim için hücre değeri hesaplanamadı.'; return; }
   const edges = divergingEdges(finite), pal = it.dir < 0 ? RAMPS.div.slice().reverse() : RAMPS.div.slice(), dec = decimalsFor(edges);
   drawResultMap(cv, { geo, cells: D.cells, list, vals, edges, pal, sig, area: S.area, tabs });
-  $('resleg').innerHTML = pal.map((c, i) => `<span>${i < edges.length ? fmt(edges[i], dec) : ''}<i style="background:${c}"></i></span>`).join('');
-  cap.textContent = label + (it.dir < 0 ? ' Renk skalası ters çevrildi: kırmızı ısınma yönünü gösterir.' : '');
+  $('resleg').innerHTML = pal.map((c, i) => `<span>${i < edges.length ? sgn(edges[i], dec) : ''}<i style="background:${c}"></i></span>`).join('');
+  cap.textContent = label + (it.dir < 0 ? ' Kırmızı ısınma yönüdür.' : '');
 }
 
 // ---------- çıktı ----------

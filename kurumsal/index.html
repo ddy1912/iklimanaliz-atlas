@@ -3,16 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>İklimAnaliz · Türkiye için iklim veri analitiği</title>
-<meta name="description" content="ERA5-Land verisiyle 0,1° çözünürlükte, her gün güncellenen Türkiye iklim atlası; fiziksel iklim riski, yerel iklim analizi ve özel veri çözümleri.">
-<link rel="canonical" href="https://iklimanaliz.com.tr/kurumsal/">
+<title>Kurumsal iklim analizi · İklimAnaliz</title>
+<meta name="description" content="Tesis, belediye ve projeler için fiziksel iklim riski ve yerel iklim analizi; ERA5-Land verisiyle Türkiye’nin 1950–2025 kaydı. Yürüten: Doç. Dr. Doğukan Doğu Yavaşlı.">
 <meta name="theme-color" content="#fcfcfa">
-<link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
+<link rel="canonical" href="https://iklimanaliz.com.tr/kurumsal/">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="İklimAnaliz">
+<meta property="og:title" content="Kurumsal iklim analizi">
+<meta property="og:description" content="Tesis, belediye ve projeler için fiziksel iklim riski ve yerel iklim analizi; ERA5-Land verisiyle Türkiye’nin 1950–2025 kaydı. Yürüten: Doç. Dr. Doğukan Doğu Yavaşlı.">
+<meta property="og:url" content="https://iklimanaliz.com.tr/kurumsal/">
+<meta property="og:image" content="https://iklimanaliz.com.tr/kurumsal/assets/og-atlas.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Türkiye haritası: 2025 sıcaklığının 1991–2020 normalinden farkı">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/anasayfa.css?v=7">
+<link rel="stylesheet" href="css/anasayfa.css?v=8">
 <link rel="stylesheet" href="/menu.css">
-<script defer src="/menu.js"></script>
+<script defer src="/menu.js?v=3"></script>
 </head>
 <body>
 <a class="skip" href="#icerik">İçeriğe geç</a>
@@ -22,6 +35,7 @@
   <button type="button" hidden aria-controls="ia-links" aria-expanded="false">Menü ☰</button>
   <nav id="ia-links" aria-label="Ana gezinme">
     <a href="/">Atlas</a>
+    <a href="/il/">İller</a>
     <a href="/nabiz/">İklim nabzı</a>
     <a href="/guncel/gelecek.html">Projeksiyonlar</a>
     <a href="/analiz/">Özel analiz</a>
@@ -30,15 +44,14 @@
     <a href="/kurumsal/#iletisim">İletişim</a>
   </nav>
 </header>
-<div class="ia-tools"><a href="#moduller">Modüller</a><a href="#kurumsal">Kurumsal analiz</a><a href="#yontem">Yöntem</a></div>
 
 <main id="icerik">
 
 <!-- ============ HERO ============ -->
 <section class="hero" aria-labelledby="baslik">
   <div class="hero-text">
-    <h1 id="baslik">Türkiye’nin iklimi, 1950’den bugüne, 0,1° çözünürlükte.</h1>
-    <p class="lede">ERA5-Land yeniden analizinden, Türkiye’nin 7.958 hücresinde 76 yıllık sıcaklık kaydı (hücre başına yaklaşık 9 × 11 km). Atlasta 29 gösterge; her hücre için yıllık değer, 1991–2020 normali, anomali ve eğilim.</p>
+    <h1 id="baslik">Türkiye’nin iklimi, 1950’den bugüne</h1>
+    <p class="lede">Türkiye’nin 7.958 hücresinde (yaklaşık 9 × 11 km) 76 yıllık sıcaklık ve yağış kaydı. Atlas herkese açık; kurumlar için bu veriden özel analiz hazırlıyoruz.</p>
     <p class="actions">
       <a class="btn" href="../">Atlası aç</a>
       <a class="textlink" href="#kurumsal">Kurumsal analiz</a>
@@ -91,13 +104,13 @@
   <div class="wrap">
     <div class="strip-head">
       <h2 id="bugun">1950–2025 kaydından</h2>
-      <p class="strip-sub" id="stripSub">Atlasın verisinden, tarayıcınızda hesaplanır. Yeniden analiz değerleridir, istasyon ölçümü değildir.</p>
+      <p class="strip-sub" id="stripSub">ERA5-Land yeniden analizi, istasyon ölçümü değildir.</p>
     </div>
     <dl class="rows">
       <div><dt>Türkiye’de ısınma hızı, 1981–2025</dt><dd id="r1v">…</dd><dd class="note" id="r1n"></dd></div>
       <div><dt>Ortalaması en sıcak yıllar</dt><dd id="r2v">…</dd><dd class="note" id="r2n"></dd></div>
       <div><dt>Isınması anlamlı hücre payı, 1981–2025</dt><dd id="r3v">…</dd><dd class="note" id="r3n"></dd></div>
-      <div class="row-pick"><dt><label for="city2">Konum</label><select id="city2"></select></dt><dd id="r4v">…</dd><dd class="note" id="r4n"></dd></div>
+      <div class="row-pick"><dt><label for="city2">Isınma hızı, seçtiğiniz konumda</label><select id="city2"></select></dt><dd id="r4v">…</dd><dd class="note" id="r4n"></dd></div>
     </dl>
   </div>
 </section>
@@ -105,36 +118,31 @@
 <!-- ============ ATLAS MODÜLLERİ ============ -->
 <section class="sec" id="moduller" aria-labelledby="h-moduller">
   <div class="wrap">
-    <h2 id="h-moduller">Atlas modülleri</h2>
+    <h2 id="h-moduller">Atlasta neler var</h2>
     <ul class="mods">
       <li>
-        <div class="mod-name"><a href="../">Atlas: sıcaklık, 1950–2025</a></div>
-        <div class="mod-desc">29 gösterge: tropikal gece, sıcak gün, don günü, ortalamalar, persantil indisleri, derece-günler. Yıllık ya da aylık değer, anomali, normal, eğilim ve dönem farkı; hücre ve il özeti; CSV indirme.</div>
+        <div class="mod-name"><a href="../">Sıcaklık</a></div>
+        <div class="mod-desc">29 gösterge, 1950–2025: ortalamalar, tropikal gece, sıcak gün, don günü, persantiller, derece-günler.</div>
         <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg>Yayında</div>
       </li>
       <li>
-        <div class="mod-name"><a href="../guncel/gelecek.html">Gelecek projeksiyonları</a></div>
+        <div class="mod-name"><a href="../?g=PRCPTOT">Yağış</a></div>
+        <div class="mod-desc">17 gösterge, 1950–2025: toplamlar, ıslak ve kuvvetli yağışlı gün, kuru ve ıslak dönem, uç yağışlar.</div>
+        <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg>Yayında</div>
+      </li>
+      <li>
+        <div class="mod-name"><a href="../?g=h32">Termal konfor (UTCI)</a></div>
+        <div class="mod-desc">Isı stresi saatleri, rahatlamasız gece, en yüksek UTCI; 2025–2026.</div>
+        <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg>Yayında</div>
+      </li>
+      <li>
+        <div class="mod-name"><a href="../guncel/gelecek.html">Projeksiyonlar</a></div>
         <div class="mod-desc">CMIP6’dan yaz sıcaklığı değişimi; beş model, dört senaryo.</div>
         <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg>Pilot</div>
       </li>
       <li>
-        <div class="mod-name"><a href="../?g=h32">Termal konfor (UTCI)</a></div>
-        <div class="mod-desc">0,1° çözünürlükte saatlik UTCI’den beş gösterge: kuvvetli ve çok kuvvetli ısı stresi saati, rahatlamasız gece, günlük en yüksek UTCI, en uzun sıcak seri. Aylık ve yıllık; hücre ve il özeti.</div>
-        <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg>Yayında (2025–2026)</div>
-      </li>
-      <li>
-        <div class="mod-name"><a href="../?g=PRCPTOT">Atlas: yağış, 1950–2025</a></div>
-        <div class="mod-desc">17 ETCCDI yağış göstergesi: yıllık ve mevsimlik toplam, ıslak gün, kuvvetli yağışlı gün, en uzun kuru ve ıslak dönem, Rx1day, Rx5day, R95p, R99p. Yıl, anomali (normalin yüzdesi dahil), normal, eğilim ve dönem farkı; hücre ve il özeti.</div>
-        <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg>Yayında</div>
-      </li>
-      <li>
-        <div class="mod-name">Kuraklık</div>
-        <div class="mod-desc">Yağış ve toprak nemi tabanlı kuraklık göstergeleri.</div>
-        <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2.4"/></svg>Planlandı</div>
-      </li>
-      <li>
-        <div class="mod-name">Saatlik veri gezgini</div>
-        <div class="mod-desc">Seçilen hücre ve tarih için saatlik değerler; 1950’den başlayan arşiv üzerinde.</div>
+        <div class="mod-name">Kuraklık ve saatlik veri</div>
+        <div class="mod-desc">Yağış ve toprak nemi tabanlı kuraklık göstergeleri; seçilen hücre için saatlik değerler.</div>
         <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2.4"/></svg>Planlandı</div>
       </li>
     </ul>
@@ -175,21 +183,8 @@
 <!-- ============ YÖNTEM ============ -->
 <section class="sec" id="yontem" aria-labelledby="h-yontem">
   <div class="wrap">
-    <h2 id="h-yontem">Yöntem ve veri</h2>
-    <ol class="flow">
-      <li>
-        <h3>Güvenilir veriyi topla</h3>
-        <p>Gözlem, yeniden analiz ve senaryo verisi; kaynağı ve sürümü belli.</p>
-      </li>
-      <li>
-        <h3>Yerel bağlamda çöz</h3>
-        <p>Küresel veriyi hücre ve yerleşim ölçeğine indir; sınırlılıkları yaz.</p>
-      </li>
-      <li>
-        <h3>Karar çıktısına çevir</h3>
-        <p>Risk profili, tablo, harita ve açık yöntem notu; her sayının izi sürülebilir.</p>
-      </li>
-    </ol>
+    <h2 id="h-yontem">Yöntem</h2>
+    <p class="yontem-c">Her analiz tablo, harita ve kullanılan verinin sürümünü yazan bir yöntem notuyla teslim edilir.</p>
 
     <div class="sources">
       <h3>Kaynaklar</h3>
@@ -201,7 +196,7 @@
         <dt>Sınırlar</dt>
         <dd><a href="https://www.naturalearthdata.com/">Natural Earth</a> 1:10m. Ülke sınırı yaklaşıktır.</dd>
         <dt>Güncelleme</dt>
-        <dd id="updateNote">2026 değerleri her gün yenilenir. ERA5-Land’in yayın gecikmesi nedeniyle son veri birkaç gün geridedir.</dd>
+        <dd id="updateNote">2026 değerleri her gün yenilenir; son veri birkaç gün geridedir.</dd>
       </dl>
       <p class="small">Yöntem özeti <a href="../#yontem">atlas sayfasında</a>.</p>
     </div>
@@ -233,7 +228,7 @@
 <section class="sec" id="iletisim" aria-labelledby="h-iletisim">
   <div class="wrap">
     <h2 id="h-iletisim">İletişim</h2>
-    <p class="sec-lede">Kurumunuz için bir analiz, bir veri seti ya da atlasla ilgili bir soru için yazın.</p>
+    <p class="sec-lede">Analiz, veri seti ya da atlasla ilgili sorularınız için yazın.</p>
     <p class="mail"><a href="mailto:bilgi@iklimanaliz.com.tr">bilgi@iklimanaliz.com.tr</a></p>
   </div>
 </section>
@@ -241,11 +236,11 @@
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <p>İklimAnaliz · Türkiye için iklim veri analitiği</p>
+    <p>İklimAnaliz · Doç. Dr. Doğukan Doğu Yavaşlı</p>
     <p>Veri: Copernicus Climate Change Service, ERA5-Land (<a href="https://doi.org/10.24381/cds.e2161bac">doi:10.24381/cds.e2161bac</a>). Copernicus verilerinden türetilmiştir. CMIP6: WCRP. Sınırlar: Natural Earth. Harita ve grafikler: three.js.</p>
   </div>
 </footer>
 
-<script type="module" src="js/anasayfa.js?v=7"></script>
+<script type="module" src="js/anasayfa.js?v=8"></script>
 </body>
 </html>

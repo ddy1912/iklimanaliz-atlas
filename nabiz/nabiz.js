@@ -125,15 +125,14 @@
     D.head = { ytd: ytd, nrm: nrm, an: an, rank: rank, n: n, md1: md1, y: y };
     // |fark| < 0,25 °C: yıllar arası oynaklığın (~0,6–0,7 °C) çok altında; "sıcak/soğuk" demek abartı olur
     $('baslik').textContent = Math.abs(an) < 0.25
-      ? y + ' şimdiye kadar 1991–2020 normaline çok yakın seyrediyor (' + f(an, 2, true) + ' °C)'
-      : y + ', 1991–2020 normaline göre şimdiye kadar ' + f(an, 2, true) + ' °C ' + (an >= 0 ? 'sıcak' : 'soğuk') + ' seyrediyor';
+      ? y + ' şimdiye kadar normale çok yakın (' + f(an, 2, true) + ' °C)'
+      : y + ' şimdiye kadar normalden ' + f(Math.abs(an), 2) + ' °C ' + (an >= 0 ? 'sıcak' : 'soğuk');
     var win0 = '1 Ocak – ' + t.d + ' ' + MON[t.m - 1] + ' ' + y;
-    var rk = rank === 1 ? '1950’den bu yana aynı dönemin <b>en sıcağı</b>' : rank === n ? '1950’den bu yana aynı dönemin <b>en soğuğu</b>' : '1950’den bu yana aynı dönemin <b>' + rank + '. en sıcağı</b>';
-    $('altBaslik').innerHTML = win0 + ' ortalaması ' + f(ytd, 2) + ' °C; aynı pencerenin 1991–2020 normali ' + f(nrm, 2) + ' °C. Bu, ' + rk + ' (' + n + ' yıl içinde).';
+    var rk = rank === 1 ? '<b>en sıcağı</b>' : rank === n ? '<b>en soğuğu</b>' : '<b>' + rank + '. en sıcağı</b>';
+    $('altBaslik').innerHTML = win0 + ' ortalaması ' + f(ytd, 2) + ' °C; aynı dönemin 1991–2020 normali ' + f(nrm, 2) + ' °C. ' + n + ' yılın ' + rk + '.';
     var gen = new Date(Date.parse(D.meta.generated_utc || '') + 3 * 3600e3);
     var gtxt = isFinite(gen) ? gen.getUTCDate() + ' ' + MON[gen.getUTCMonth()] + ' ' + gen.getUTCFullYear() : '';
-    $('guncel').textContent = 'Her gece güncellenir. Son güncelleme: ' + gtxt + '; veri ' + t.d + ' ' + MON[t.m - 1] + ' ' + y + ' gününe kadar.';
-    $('yntGuncel').textContent = 'Sayfanın verisi her gece yeniden hesaplanır ve yayımlanır. Son güncelleme: ' + gtxt + '. Son gün: ' + t.d + ' ' + MON[t.m - 1] + ' ' + y + '.';
+    $('guncel').textContent = 'Her gece güncellenir, veri birkaç gün geriden gelir. Son güncelleme: ' + gtxt + '.';
     document.title = 'Türkiye’nin iklim nabzı: ' + y + ' ' + f(an, 2, true) + ' °C · İklimAnaliz';
   }
   function keys() {
@@ -142,17 +141,17 @@
     var dayAn = D.an[L], same = [];
     for (var i = 0; i < L; i++) if (D.md[i] === D.md[L] && isFinite(D.tmean[i])) same.push(D.tmean[i]);
     var hotter = same.filter(function (v) { return v > D.tmean[L]; }).length, colder = same.filter(function (v) { return v < D.tmean[L]; }).length, tot = same.length + 1;
-    var note = hotter === 0 ? '<b>Rekor:</b> ' + y0() + '’den beri bu takvim gününün en sıcağı' : colder === 0 ? '<b>Rekor:</b> ' + y0() + '’den beri bu takvim gününün en soğuğu' : y0() + '’den beri bu takvim gününün <b>' + (hotter + 1) + '. en sıcağı</b> (' + tot + ' yılda)';
+    var note = hotter === 0 ? '<b>Rekor:</b> ' + y0() + '’den beri en sıcak ' + t.d + ' ' + MON[t.m - 1] : colder === 0 ? '<b>Rekor:</b> ' + y0() + '’den beri en soğuk ' + t.d + ' ' + MON[t.m - 1] : tot + ' yılın <b>' + (hotter + 1) + '. en sıcak</b> ' + t.d + ' ' + MON[t.m - 1] + ' günü.';
     function y0() { return D.y0; }
-    cells.push(['Son gün, ' + t.d + ' ' + MON[t.m - 1], f(dayAn, 2, true), '°C', 'Ortalama ' + f(D.tmean[L], 1) + ' °C. ' + note]);
+    cells.push([t.d + ' ' + MON[t.m - 1] + ', normalden sapma', f(dayAn, 2, true), '°C', 'Ortalama ' + f(D.tmean[L], 1) + ' °C. ' + note]);
     // 2) ay başından beri
     var mdm = mdOf(t.m, 1), mtd = win(D.tmean, y, mdm, md1), mn = winNormal(D.tmean, mdm, md1);
-    cells.push([MON[t.m - 1] + ' ayı başından bu yana', f(mtd - mn, 2, true), '°C', 'Aynı günlerin 1991–2020 normali ' + f(mn, 1) + ' °C; bu yıl ' + f(mtd, 1) + ' °C.']);
+    cells.push([MON[t.m - 1] + ' ayı, normalden sapma', f(mtd - mn, 2, true), '°C', 'Ortalama ' + f(mtd, 1) + ' °C; normal ' + f(mn, 1) + ' °C.']);
     // 3) 365 gün
-    cells.push(['Son 365 günün ortalaması', f(D.m365[L], 2, true), '°C', 'Normalden sapma. Kayıttaki en yüksek 365 günlük değer ' + f(maxOf(D.m365), 2, true) + ' °C.']);
+    cells.push(['Son 365 gün, normalden sapma', f(D.m365[L], 2, true), '°C', 'Kayıttaki en yüksek değer ' + f(maxOf(D.m365), 2, true) + ' °C.']);
     // 4) tropikal gece
     var tn = winSum(D.tn20, y, 0, md1) / 100, tnn = winNormal(D.tn20, 0, md1, true) / 100;
-    cells.push(['Tropikal gece, 1 Ocak’tan bu yana', f(tn, 1), 'gece', 'Hücre başına Türkiye ortalaması; aynı pencerenin 1991–2020 normali ' + f(tnn, 1) + ' gece.']);
+    cells.push(['Bu yılki tropikal gece sayısı', f(tn, 1), 'gece', 'Aynı dönemin normali ' + f(tnn, 1) + ' gece.']);
     $('anahtar').innerHTML = cells.map(function (c) { return '<div><dt>' + c[0] + '</dt><dd>' + c[1] + '<span class="u">' + c[2] + '</span><small>' + c[3] + '</small></dd></div>'; }).join('');
     function maxOf(a) { var m = -1e9; for (var i = 0; i < a.length; i++) if (a[i] > m) m = a[i]; return m; }
   }
@@ -175,7 +174,7 @@
     Y = function (v) { return m.t + (hi - v) / (hi - lo) * ih; };
     ticks(lo, hi, 6).forEach(function (v) { el('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), 'class': v === 0 ? 'zero' : 'grid' }, svg); var t = el('text', { x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end', 'class': 'ylab' }, svg); t.textContent = f(v, v % 1 ? 1 : 0, v > 0); });
     if (state.mode === 'daily') {
-      for (var yr = 1960; yr <= D.y1; yr += 10) { var x = X(D.ystart[yr]); el('line', { x1: x, x2: x, y1: m.t + ih, y2: m.t + ih + 4, 'class': 'axis' }, svg); var tx = el('text', { x: x, y: H - 6, 'text-anchor': 'middle' }, svg); tx.textContent = yr; }
+      for (var yr = W < 520 ? 1970 : 1960; yr <= D.y1; yr += W < 520 ? 20 : 10) { var x = X(D.ystart[yr]); el('line', { x1: x, x2: x, y1: m.t + ih, y2: m.t + ih + 4, 'class': 'axis' }, svg); var tx = el('text', { x: x, y: H - 6, 'text-anchor': 'middle' }, svg); tx.textContent = yr; }
       var x0 = X(0); el('text', { x: x0, y: H - 6, 'text-anchor': 'start' }, svg).textContent = '1950';
       // günlük: piksel sütunu başına en düşük ve en yüksek
       var cols = Math.floor(iw), up = [], dn = [];
@@ -200,7 +199,7 @@
     var cur = el('line', { 'class': 'cur', y1: m.t, y2: m.t + ih, visibility: 'hidden' }, svg), dot = el('circle', { r: 4, fill: COL.ink, stroke: '#fff', 'stroke-width': 1.5, visibility: 'hidden' }, svg);
     host._g = { m: m, iw: iw, X: X, Y: Y, cur: cur, dot: dot, N: N, W: W };
     $('k1').innerHTML = state.mode === 'daily'
-      ? '<span class="k"><i class="band" style="background:#c3ccd1"></i>Günlük anomali</span><span class="k"><i style="border-color:' + COL.ink + ';border-top-width:3px"></i>Son 365 günün ortalaması</span><span class="k">Sıfır çizgisi: 1991–2020 normali</span>'
+      ? '<span class="k"><i class="band" style="background:#c3ccd1"></i>Günlük anomali</span><span class="k"><i style="border-color:' + COL.ink + ';border-top-width:3px"></i>Son 365 günün ortalaması</span><span class="k">Sıfır: 1991–2020 normali</span>'
       : '<span class="k"><i class="band" style="background:' + COL.warm + '"></i>Normalin üstünde</span><span class="k"><i class="band" style="background:' + COL.cold + '"></i>Normalin altında</span><span class="k"><i class="band" style="background:' + COL.warm + ';opacity:.45"></i>' + D.y1 + ': şimdiye kadar</span>';
     if (state.cur1 >= 0) show1(state.cur1, true);
   }
@@ -226,36 +225,45 @@
 
   // ---------------------------------------------------------------- 2) yıl bağlamında
   var ERA = [['1950-1979', '#92c5de', '1950–1979'], ['1980-1999', '#c7c9c2', '1980–1999'], ['2000-2022', '#f4a582', '2000–2022']];
-  var YCOL = { 2023: '#7e93a0', 2024: '#3f586a', 2025: COL.ink, 2026: COL.red };
+  var ERACIZ = ['1950-1979', '2000-2022'];      // grafikte iki dönem; üçü de CSV'de
+  var YILRENK = ['#a7311d', '#2166ac', '#00896b', '#b57f10'];   // son yıldan geriye
+  function yilRenk(y) { return YILRENK[D.y1 - y] || '#7e93a0'; }
   function slotMd(s) { return s < 59 ? s : s + 1; }
   function idxOf(y, md) { if (D.ystart[y] == null) return -1; if (!isLeap(y) && md === 59) return -1; var d0 = (isLeap(y) || md < 59) ? md : md - 1, i = D.ystart[y] + d0; return i <= D.last ? i : -1; }
   function yearCurve(y) { var o = []; for (var s = 0; s < 365; s++) { var i = idxOf(y, slotMd(s)); o.push(i < 0 ? NaN : D.m30[i]); } return o; }
-  function curYears() { var cy = D.y1; return [2023, 2024, 2025].filter(function (y) { return y < cy; }).concat([cy]); }
+  function curYears() { var cy = D.y1; return [2023, 2024, 2025].filter(function (y) { return y < cy && y > cy - 4; }).concat([cy]); }
   function chart2() {
-    var host = $('c2'), W = width(host), H = W < 520 ? 300 : 380, m = { l: 42, r: 10, t: 10, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    var host = $('c2'), W = width(host), H = W < 520 ? 320 : 400, m = { l: 42, r: 40, t: 10, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
     host.innerHTML = ''; var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, height: H, 'aria-hidden': 'true' }, host);
     var env = D.clim.envelopes_30d_tmean_anomaly, yrs = curYears(), curves = {}, lo = 1e9, hi = -1e9;
     yrs.forEach(function (y) { curves[y] = yearCurve(y); });
-    ERA.forEach(function (e) { env[e[0]].p05.forEach(function (v) { if (v != null && v < lo) lo = v; }); env[e[0]].p95.forEach(function (v) { if (v != null && v > hi) hi = v; }); });
+    ERACIZ.map(function (k) { return [k]; }).forEach(function (e) { env[e[0]].p05.forEach(function (v) { if (v != null && v < lo) lo = v; }); env[e[0]].p95.forEach(function (v) { if (v != null && v > hi) hi = v; }); });
     yrs.forEach(function (y) { curves[y].forEach(function (v) { if (isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } }); });
     lo = Math.floor(lo - .3); hi = Math.ceil(hi + .3);
     var X = function (s) { return m.l + (s + .5) / 365 * iw; }, Y = function (v) { return m.t + (hi - v) / (hi - lo) * ih; };
     ticks(lo, hi, 6).forEach(function (v) { el('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), 'class': v === 0 ? 'zero' : 'grid' }, svg); el('text', { x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end', 'class': 'ylab' }, svg).textContent = f(v, v % 1 ? 1 : 0, v > 0); });
     for (var mo = 0; mo < 12; mo++) { var s0 = MCUM[mo] - (mo > 1 ? 1 : 0), x = X(s0); el('line', { x1: x, x2: x, y1: m.t + ih, y2: m.t + ih + 4, 'class': 'axis' }, svg); if (W >= 520 || mo % 2 === 0) el('text', { x: X(s0 + 15), y: H - 6, 'text-anchor': 'middle' }, svg).textContent = MS[mo]; }
-    ERA.forEach(function (e) {
-      var d = env[e[0]], up = [], dn = [];
-      for (var s = 0; s < 365; s++) if (d.p05[s] != null) { up.push(X(s).toFixed(1) + ',' + Y(d.p95[s]).toFixed(1)); dn.push(X(s).toFixed(1) + ',' + Y(d.p05[s]).toFixed(1)); }
-      el('path', { d: 'M' + up.join('L') + 'L' + dn.reverse().join('L') + 'Z', fill: e[1], 'fill-opacity': .5, stroke: e[1], 'stroke-width': 1 }, svg);
-    });
+    var kenar = function (d, k) { var o = []; for (var s = 0; s < 365; s++) if (d[k][s] != null) o.push(X(s).toFixed(1) + ',' + Y(d[k][s]).toFixed(1)); return o; };
+    var yeni = env[ERACIZ[1]], eski = env[ERACIZ[0]];
+    el('path', { d: 'M' + kenar(yeni, 'p95').join('L') + 'L' + kenar(yeni, 'p05').reverse().join('L') + 'Z', fill: '#e3e8e9' }, svg);
+    ['p95', 'p05'].forEach(function (k) { el('path', { d: 'M' + kenar(eski, k).join('L'), fill: 'none', stroke: '#7e8f99', 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }, svg); });
+    el('line', { x1: m.l, x2: W - m.r, y1: Y(0), y2: Y(0), 'class': 'zero' }, svg);
+    var uc = [];
     yrs.forEach(function (y) {
       if (state.years[y] === false) return;
-      var p = []; curves[y].forEach(function (v, s) { if (isFinite(v)) p.push(X(s).toFixed(1) + ',' + Y(v).toFixed(1)); });
-      el('path', { d: 'M' + p.join('L'), fill: 'none', stroke: YCOL[y] || COL.red, 'stroke-width': y === D.y1 ? 3 : 1.8, 'stroke-linejoin': 'round' }, svg);
+      var p = [], son = -1; curves[y].forEach(function (v, s) { if (isFinite(v)) { p.push(X(s).toFixed(1) + ',' + Y(v).toFixed(1)); son = s; } });
+      if (son < 0) return;
+      el('path', { d: 'M' + p.join('L'), fill: 'none', stroke: yilRenk(y), 'stroke-width': y === D.y1 ? 3.2 : 1.8, 'stroke-linejoin': 'round' }, svg);
+      uc.push({ y: y, py: Y(curves[y][son]), px: X(son) });
     });
+    // çizgi ucunda yıl adı; üst üste binmesin
+    uc.sort(function (a, b) { return a.py - b.py; }); uc.forEach(function (u, i) { u.ty = i ? Math.max(u.py, uc[i - 1].ty + 14) : u.py; });
+    var tas = uc.length ? uc[uc.length - 1].ty - (m.t + ih) : 0; if (tas > 0) uc.forEach(function (u) { u.ty -= tas; });
+    uc.forEach(function (u) { if (u.px > W - m.r - 8) el('path', { d: 'M' + (u.px + 2) + ',' + u.py + 'L' + (W - m.r + 7) + ',' + u.ty, stroke: yilRenk(u.y), 'stroke-width': 1.2, fill: 'none' }, svg); var ic = u.px <= W - m.r - 8, t = el('text', { x: ic ? u.px + 6 : W - m.r + 10, y: u.ty + (ic ? 16 : 4), 'class': 'uc' }, svg); t.textContent = u.y; t.style.fill = COL.ink; t.style.fontWeight = u.y === D.y1 ? 700 : 500; });
     var cur = el('line', { 'class': 'cur', y1: m.t, y2: m.t + ih, visibility: 'hidden' }, svg);
     host._g = { m: m, iw: iw, X: X, Y: Y, cur: cur, W: W, curves: curves, yrs: yrs, env: env };
-    $('k2').innerHTML = ERA.map(function (e) { return '<span class="k"><i class="band" style="background:' + e[1] + ';opacity:.7"></i>' + e[2] + ', %5–%95</span>'; }).join('') +
-      yrs.map(function (y) { return '<button type="button" class="k" data-y="' + y + '" aria-pressed="' + (state.years[y] !== false) + '"><i style="border-color:' + (YCOL[y] || COL.red) + ';border-top-width:' + (y === D.y1 ? 4 : 2) + 'px"></i>' + y + (y === D.y1 ? ' (şimdiye kadar)' : '') + '</button>'; }).join('');
+    $('k2').innerHTML = '<span class="k"><i class="band" style="background:#e3e8e9;box-shadow:inset 0 0 0 1px #c3ccd1"></i>2000–2022 aralığı</span><span class="k"><i style="border-top:1.5px dashed #7e8f99"></i>1950–1979 aralığı</span>' +
+      yrs.map(function (y) { return '<button type="button" class="k" data-y="' + y + '" aria-pressed="' + (state.years[y] !== false) + '"><i style="border-color:' + yilRenk(y) + ';border-top-width:' + (y === D.y1 ? 4 : 2) + 'px"></i>' + y + '</button>'; }).join('');
     show2(state.cur2, true);
   }
   function show2(s, silent) {
@@ -263,7 +271,7 @@
     var x = g.X(s); g.cur.setAttribute('x1', x); g.cur.setAttribute('x2', x); g.cur.setAttribute('visibility', 'visible');
     var md = mdParts(slotMd(s)), parts = g.yrs.map(function (y) { var v = g.curves[y][s]; return y + ': ' + (isFinite(v) ? f(v, 2, true) : '–'); });
     var e = g.env['2000-2022'];
-    $('ro2').innerHTML = '<b>' + md[1] + ' ' + MON[md[0]] + '</b> öncesi 30 gün, anomali (°C). ' + parts.join('; ') + (e.p05[s] != null ? '. 2000–2022 aralığı ' + f(e.p05[s], 1, true) + ' ile ' + f(e.p95[s], 1, true) : '');
+    $('ro2').innerHTML = '<b>' + md[1] + ' ' + MON[md[0]] + '</b> ile biten 30 gün (°C). ' + parts.join('; ') + (e.p05[s] != null ? '. 2000–2022 aralığı ' + f(e.p05[s], 1, true) + ' ile ' + f(e.p95[s], 1, true) : '');
     $('ro2').removeAttribute('aria-hidden'); if (!silent) $('ro2').setAttribute('role', 'status');
   }
 
@@ -292,7 +300,7 @@
     host._g = { m: m, iw: iw, rh: rh, ny: ny, box: box, W: W };
     var s = ''; for (var k = 0; k < 40; k++) s += lerpCol(-lim + 2 * lim * k / 39, lim).join(',') + ';';
     var cols = s.split(';').filter(Boolean).map(function (x) { return 'rgb(' + x + ')'; });
-    $('ramp').innerHTML = '<span>Normalden sapma (°C)</span><div><div class="bar" style="background:linear-gradient(90deg,' + cols.join(',') + ')"></div><div class="tk"><span>' + f(-lim, 0) + '</span><span>' + f(-lim / 2, 0) + '</span><span>0</span><span>' + f(lim / 2, 0, true) + '</span><span>' + f(lim, 0, true) + '</span></div></div><span>Boş: o yılda böyle bir gün yok veya veri yok</span>';
+    $('ramp').innerHTML = '<span>Normalden sapma (°C)</span><div><div class="bar" style="background:linear-gradient(90deg,' + cols.join(',') + ')"></div><div class="tk"><span>' + f(-lim, 0) + '</span><span>' + f(-lim / 2, 0) + '</span><span>0</span><span>' + f(lim / 2, 0, true) + '</span><span>' + f(lim, 0, true) + '</span></div></div><span>Boş: gün ya da veri yok</span>';
     showHm(state.hmY, state.hmD, true);
   }
   function showHm(y, md, silent) {
@@ -309,10 +317,9 @@
     var ys = []; for (var y = D.y0; y <= D.complete; y++) ys.push(y);
     ys.sort(function (a, b) { return D.annual[b].an - D.annual[a].an; }); D.rankYears = ys;
     var top = ys.slice(0, 10), mx = D.annual[top[0]].an;
-    $('rk').innerHTML = '<caption>' + D.y0 + '–' + D.complete + ', yıllık ortalama sıcaklık anomalisi (1991–2020’ye göre)</caption><thead><tr><th scope="col">Sıra</th><th scope="col">Yıl</th><th scope="col">Anomali</th><th scope="col">Ort. (°C)</th><th scope="col"><span class="sr">Çubuk</span></th></tr></thead><tbody>' +
+    $('rk').innerHTML = '<caption>1991–2020 normaline göre yıllık anomali, ' + D.y0 + '–' + D.complete + '</caption><thead><tr><th scope="col">Sıra</th><th scope="col">Yıl</th><th scope="col">Anomali</th><th scope="col">Ort. (°C)</th><th scope="col"><span class="sr">Çubuk</span></th></tr></thead><tbody>' +
       top.map(function (y, i) { return '<tr><td>' + (i + 1) + '</td><td>' + y + '</td><td>' + f(D.annual[y].an, 2, true) + ' °C</td><td>' + f(D.annual[y].t, 2) + '</td><td class="b"><span class="bar" style="width:' + (D.annual[y].an / mx * 100).toFixed(1) + '%"></span></td></tr>'; }).join('') + '</tbody>';
-    $('rkNot').textContent = 'Yalnızca tamamlanmış yıllar sıralanır. ' + D.y0 + '’da 1 Ocak günü hesaplanamadığından o yılın ortalaması 364 günlüktür.';
-    var h = D.head; $('rkYan').innerHTML = '<h3>' + h.y + ' nerede?</h3><p>Yıl henüz bitmedi. Aynı takvim penceresiyle (1 Ocak – ' + D.through.d + ' ' + MON[D.through.m - 1] + ') karşılaştırıldığında ' + h.y + ', ' + h.n + ' yıl içinde <b>' + ordinal(h.rank) + '</b> sırada; pencere ortalaması ' + f(h.ytd, 2) + ' °C, anomali ' + f(h.an, 2, true) + ' °C.</p><p>Son 365 günün anomalisi ' + f(D.m365[D.last], 2, true) + ' °C; tamamlanmış yıllar arasında bu değeri aşan ' + ys.filter(function (y) { return D.annual[y].an > D.m365[D.last]; }).length + ' yıl var.</p>';
+    $('rkNot').textContent = 'Yalnızca tamamlanmış yıllar. ' + D.y0 + ' ortalamasında 1 Ocak günü eksiktir.';
   }
   function tableHtml(head, rows) { return '<table><thead><tr>' + head.map(function (h) { return '<th scope="col">' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c, i) { return i ? '<td>' + c + '</td>' : '<th scope="row" style="position:static;background:none;font-weight:500;font-size:14px">' + c + '</th>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>'; }
   function tbl1() {

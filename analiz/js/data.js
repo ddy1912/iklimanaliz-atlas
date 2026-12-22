@@ -4,7 +4,8 @@ import { INDICES, GROUPS } from '../../v2/js/indices.js';
 
 export const FAMILIES = [
   { id: 'sicaklik', ad: 'Sıcaklık', dir: 'veri/indisler/', cur: 'veri/indisler/guncel/' },
-  { id: 'yagis', ad: 'Yağış', dir: 'veri/yagis/', cur: 'veri/yagis/guncel/' },
+  // yağışın yıl içi paketi yayımlanınca cur: 'veri/yagis/guncel/' yazılır; yokken istenmez (404 üretmesin)
+  { id: 'yagis', ad: 'Yağış', dir: 'veri/yagis/', cur: null },
 ];
 export const SEASONS = [
   { id: 'yil', ad: 'Yıllık', pre: '' },
@@ -29,7 +30,7 @@ export async function openData(io) {
   for (const f of FAMILIES) {
     let meta; try { meta = await io.json(f.dir + 'meta.json'); } catch (e) { continue; }
     if (meta.ncells !== cells.N || !meta.indices) continue;
-    let cur = null; try { cur = await io.json(f.cur + 'meta_cur.json'); } catch (e) { /* güncel yıl yok */ }
+    let cur = null; if (f.cur) try { cur = await io.json(f.cur + 'meta_cur.json'); } catch (e) { /* güncel yıl yok */ }
     fams.push({ ...f, meta, curMeta: cur });
   }
   return { io, cells, provOf, fams, cache: new Map(), catalog: buildCatalog(fams) };
