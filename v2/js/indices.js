@@ -16,7 +16,7 @@ export const GROUPS = [
   { ad: 'Yağış · toplamlar ve mevsimler', kodlar: ['PRCPTOT', 'PTOT', 'DJF_PTOT', 'MAM_PTOT', 'JJA_PTOT', 'SON_PTOT'], yagis: true },
   { ad: 'Yağış · gün sayıları', kodlar: ['R1mm', 'R10mm', 'R20mm', 'CWD', 'P_CDD'], yagis: true },
   { ad: 'Yağış · şiddet ve uçlar', kodlar: ['SDII', 'Rx1day', 'Rx5day', 'R95p', 'R99p', 'R95pTOT'], yagis: true },
-  { ad: 'Termal konfor (UTCI), 2025–2026', kodlar: ['h32', 'h38', 'unrelieved_nights', 'dmax_mean', 'run32_max'], termal: true },
+  { ad: 'Termal konfor (UTCI)', kodlar: ['h32', 'h38', 'unrelieved_nights', 'dmax_mean', 'run32_max'], termal: true },
 ];
 
 export const INDICES = {
@@ -78,7 +78,7 @@ export const MODES = [
   { id: 'fark', ad: 'Dönem farkı' },
 ];
 
-// ---- Termal konfor (UTCI): veri/termal/. Zaman yapısı farklıdır (2025–2026, aylık + yıllık), bu yüzden ayrı tanımlanır.
+// ---- Termal konfor (UTCI): veri/termal/. Zaman yapısı farklıdır (aylık + yıllık), bu yüzden ayrı tanımlanır.
 // jja: Yaz toplamı nasıl bulunur: 'sum' aylık toplam, 'max' aylık en büyük, 'file' yıllık dosya zaten JJA ortalaması.
 // edges: açık sınıf sınırları (9 sınıf); ay ve yıl/yaz için ayrı, böylece harita aylar arasında karşılaştırılabilir kalır.
 const T = (ad, tanim, birim, jja, aylik, yillik, uzun) => ({ ad, tanim, birim, dir: 1, ramp: 'warm', uzun: uzun || ad, termal: true, jja, edges: { ay: aylik, yil: yillik } });

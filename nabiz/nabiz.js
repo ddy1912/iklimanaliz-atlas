@@ -10,7 +10,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var NS = 'http://www.w3.org/2000/svg';
   var D = null;            // yüklenen veri
-  var state = { mode: 'daily', hm: 'day', cur1: -1, cur2: 0, hmY: 0, hmD: 0, years: { 2023: true, 2024: true, 2025: true } };
+  var state = { mode: 'daily', hm: 'day', cur1: -1, cur2: 0, hmY: 0, hmD: 0, years: {} };
 
   // ---------------------------------------------------------------- biçim
   function f(x, dp, sign) {
@@ -123,6 +123,7 @@
     var rank = 1 + all.findIndex(function (r) { return r[0] === y; }), n = all.length;
     if (y > D.complete) D.annual[y].an = an;      // bitmemiş yıl: aynı pencereye göre anomali
     D.head = { ytd: ytd, nrm: nrm, an: an, rank: rank, n: n, md1: md1, y: y };
+    if (md1 < 30 && D.complete === y - 1) return yeniYil(t, an);   // ocak: birkaç günlük ortalama yıl gibi sunulmaz
     // |fark| < 0,25 °C: yıllar arası oynaklığın (~0,6–0,7 °C) çok altında; "sıcak/soğuk" demek abartı olur
     $('baslik').textContent = Math.abs(an) < 0.25
       ? y + ' şimdiye kadar normale çok yakın (' + f(an, 2, true) + ' °C)'
@@ -130,6 +131,18 @@
     var win0 = '1 Ocak – ' + t.d + ' ' + MON[t.m - 1] + ' ' + y;
     var rk = rank === 1 ? '<b>en sıcağı</b>' : rank === n ? '<b>en soğuğu</b>' : '<b>' + rank + '. en sıcağı</b>';
     $('altBaslik').innerHTML = win0 + ' ortalaması ' + f(ytd, 2) + ' °C; aynı dönemin 1991–2020 normali ' + f(nrm, 2) + ' °C. ' + n + ' yılın ' + rk + '.';
+    guncelle(y, an);
+  }
+  // Yılın ilk 30 gününde başlık biten yılı anlatır, yeni yılın günleri ikinci cümlededir.
+  function yeniYil(t, an) {
+    var g = D.complete, a = D.annual[g].an, n = 0, sira = 1;
+    for (var yy = D.y0; yy <= g; yy++) { n++; if (D.annual[yy].t > D.annual[g].t) sira++; }
+    $('baslik').textContent = Math.abs(a) < 0.25 ? g + ' normale çok yakın geçti (' + f(a, 2, true) + ' °C)' : g + ' normalden ' + f(Math.abs(a), 2) + ' °C ' + (a >= 0 ? 'sıcak' : 'soğuk') + ' geçti';
+    $('altBaslik').innerHTML = 'Yıl ortalaması ' + f(D.annual[g].t, 2) + ' °C; 1991–2020 normali ' + f(D.baseAnnual, 2) + ' °C. ' + n + ' yılın <b>' + (sira === 1 ? 'en sıcağı' : sira === n ? 'en soğuğu' : sira + '. en sıcağı') + '</b>. '
+      + (t.d === 1 ? 'Yeni yılın ilk günü' : t.y + ' yılının ilk ' + t.d + ' günü') + ' normalden ' + f(Math.abs(an), 2) + ' °C ' + (an >= 0 ? 'sıcak' : 'soğuk') + '.';
+    guncelle(g, a);
+  }
+  function guncelle(y, an) {
     var gen = new Date(Date.parse(D.meta.generated_utc || '') + 3 * 3600e3);
     var gtxt = isFinite(gen) ? gen.getUTCDate() + ' ' + MON[gen.getUTCMonth()] + ' ' + gen.getUTCFullYear() : '';
     $('guncel').textContent = 'Her gece güncellenir, veri birkaç gün geriden gelir. Son güncelleme: ' + gtxt + '.';
@@ -157,6 +170,7 @@
   }
 
   // ---------------------------------------------------------------- 1) şu an
+  function cubuk(y) { return D.annual[y].n < 30 ? NaN : D.annual[y].an; }   // 30 günden kısa yılın çubuğu çizilmez
   function chart1() {
     var host = $('c1'), W = width(host), H = W < 520 ? 300 : 390, m = { l: 42, r: 10, t: 10, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
     host.innerHTML = ''; var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, height: H, role: 'img', 'aria-hidden': 'true' }, host);
@@ -167,7 +181,7 @@
       X = function (i) { return m.l + (i + .5) / N * iw; };
     } else {
       lo = -2.5; hi = 2.5; var ny = D.y1 - D.y0 + 1;
-      for (var y = D.y0; y <= D.y1; y++) { var a = D.annual[y].an; if (a < lo) lo = a; if (a > hi) hi = a; }
+      for (var y = D.y0; y <= D.y1; y++) { var a = cubuk(y); if (a < lo) lo = a; if (a > hi) hi = a; }
       lo = Math.floor(lo * 2) / 2 - .25; hi = Math.ceil(hi * 2) / 2 + .25;
       X = function (yr) { return m.l + (yr - D.y0 + .5) / ny * iw; };
     }
@@ -191,7 +205,8 @@
     } else {
       var bw = Math.max(2, iw / ny - (iw / ny > 6 ? 1.5 : .6));
       for (y = D.y0; y <= D.y1; y++) {
-        var v2 = D.annual[y].an, part = y > D.complete, x2 = X(y) - bw / 2;
+        var v2 = cubuk(y); if (!isFinite(v2)) continue;
+        var part = y > D.complete, x2 = X(y) - bw / 2;
         el('rect', { x: x2, width: bw, y: v2 >= 0 ? Y(v2) : Y(0), height: Math.max(.5, Math.abs(Y(v2) - Y(0))), fill: v2 >= 0 ? COL.warm : COL.cold, 'fill-opacity': part ? .45 : 1 }, svg);
       }
       for (yr = 1950; yr <= D.y1; yr += 10) { var xt = X(yr); el('line', { x1: xt, x2: xt, y1: m.t + ih, y2: m.t + ih + 4, 'class': 'axis' }, svg); el('text', { x: xt, y: H - 6, 'text-anchor': 'middle' }, svg).textContent = yr; }
@@ -231,7 +246,7 @@
   function slotMd(s) { return s < 59 ? s : s + 1; }
   function idxOf(y, md) { if (D.ystart[y] == null) return -1; if (!isLeap(y) && md === 59) return -1; var d0 = (isLeap(y) || md < 59) ? md : md - 1, i = D.ystart[y] + d0; return i <= D.last ? i : -1; }
   function yearCurve(y) { var o = []; for (var s = 0; s < 365; s++) { var i = idxOf(y, slotMd(s)); o.push(i < 0 ? NaN : D.m30[i]); } return o; }
-  function curYears() { var cy = D.y1; return [2023, 2024, 2025].filter(function (y) { return y < cy && y > cy - 4; }).concat([cy]); }
+  function curYears() { var cy = D.y1; return [cy - 3, cy - 2, cy - 1, cy].filter(function (y) { return y >= D.y0; }); }
   function chart2() {
     var host = $('c2'), W = width(host), H = W < 520 ? 320 : 400, m = { l: 42, r: 40, t: 10, b: 26 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
     host.innerHTML = ''; var svg = el('svg', { viewBox: '0 0 ' + W + ' ' + H, height: H, 'aria-hidden': 'true' }, host);

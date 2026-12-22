@@ -93,7 +93,7 @@ export function createChart(host, { height = 220, compact = false, onHover = () 
   return { update(m) { model = m; W = Math.round(host.clientWidth) || W; draw(); } };
 }
 
-// Aylık çubuk grafiği (termal göstergeler): 2025 ve 2026 yan yana, 12 ay. model: {years:[2025,2026], values:{2025:[12],2026:[12]},
+// Aylık çubuk grafiği (termal göstergeler): yıllar yan yana, 12 ay. model: {years:[2025,2026], values:{2025:[12],2026:[12]},
 // dec, unit, sel:{y,m}|null, partial:{y,m}|null, refs:[{v,text}], aria}. Aylar tıklanınca onPick({y,m}).
 const MON1 = ['O', 'Ş', 'M', 'N', 'M', 'H', 'T', 'A', 'E', 'E', 'K', 'A'];
 export function createMonthChart(host, { height = 220, onHover = () => {}, onPick = () => {} } = {}) {
@@ -104,7 +104,7 @@ export function createMonthChart(host, { height = 220, onHover = () => {}, onPic
   function draw() {
     if (!model || W < 120) return;
     const { years, values, sel, partial, dec } = model;
-    const pw = W - M.l - M.r, ph = height - M.t - M.b, gw = (pw - GAP) / 2, mw = gw / 12;
+    const pw = W - M.l - M.r, ph = height - M.t - M.b, gw = (pw - GAP * (years.length - 1)) / years.length, mw = gw / 12;
     const xm = (yi, m) => M.l + yi * (gw + GAP) + (m + .5) * mw; // m: 0..11
     let lo = 0, hi = -Infinity;
     for (const y of years) for (const v of values[y]) if (Number.isFinite(v)) { if (v > hi) hi = v; if (v < lo) lo = v; }
@@ -133,7 +133,7 @@ export function createMonthChart(host, { height = 220, onHover = () => {}, onPic
     host.innerHTML = s;
     const hit = host.querySelector('.hit'), svg = host.querySelector('svg');
     const at = ev => {
-      const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * (W / r.width) - M.l, yi = x > gw + GAP / 2 ? 1 : 0, xx = x - yi * (gw + GAP);
+      const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * (W / r.width) - M.l, yi = Math.max(0, Math.min(years.length - 1, Math.floor((x + GAP / 2) / (gw + GAP)))), xx = x - yi * (gw + GAP);
       return { y: years[yi], m: Math.max(1, Math.min(12, Math.floor(xx / mw) + 1)) };
     };
     hit.addEventListener('pointermove', ev => { hover = at(ev); onHover(hover); redraw(); });
@@ -147,8 +147,8 @@ export function createMonthChart(host, { height = 220, onHover = () => {}, onPic
     if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
       e.preventDefault();
       const idx = c => (c.y - model.years[0]) * 12 + c.m - 1, from = i => ({ y: model.years[0] + Math.floor(i / 12), m: i % 12 + 1 });
-      let i = cursor ? idx(cursor) : model.sel ? idx(model.sel) : 0;
-      i = e.key === 'Home' ? 0 : e.key === 'End' ? 23 : Math.max(0, Math.min(23, i + (e.key === 'ArrowRight' ? 1 : -1)));
+      const son = model.years.length * 12 - 1; let i = cursor ? idx(cursor) : model.sel ? idx(model.sel) : 0;
+      i = e.key === 'Home' ? 0 : e.key === 'End' ? son : Math.max(0, Math.min(son, i + (e.key === 'ArrowRight' ? 1 : -1)));
       cursor = from(i); onHover(cursor); draw();
     } else if ((e.key === 'Enter' || e.key === ' ') && cursor) { e.preventDefault(); onPick(cursor); }
   });

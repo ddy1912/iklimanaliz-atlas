@@ -51,7 +51,7 @@
 <section class="hero" aria-labelledby="baslik">
   <div class="hero-text">
     <h1 id="baslik">Türkiye’nin iklimi, 1950’den bugüne</h1>
-    <p class="lede">Türkiye’nin 7.958 hücresinde (yaklaşık 9 × 11 km) 76 yıllık sıcaklık ve yağış kaydı. Atlas herkese açık; kurumlar için bu veriden özel analiz hazırlıyoruz.</p>
+    <p class="lede">Türkiye’nin 7.958 hücresinde (yaklaşık 9 × 11 km) <span data-yil="n">76</span> yıllık sıcaklık ve yağış kaydı. Atlas herkese açık; kurumlar için bu veriden özel analiz hazırlıyoruz.</p>
     <p class="actions">
       <a class="btn" href="../">Atlası aç</a>
       <a class="textlink" href="#kurumsal">Kurumsal analiz</a>
@@ -103,13 +103,13 @@
 <section class="strip" aria-labelledby="bugun">
   <div class="wrap">
     <div class="strip-head">
-      <h2 id="bugun">1950–2025 kaydından</h2>
+      <h2 id="bugun"><span data-yil="paket">1950–2025</span> kaydından</h2>
       <p class="strip-sub" id="stripSub">ERA5-Land yeniden analizi, istasyon ölçümü değildir.</p>
     </div>
     <dl class="rows">
-      <div><dt>Türkiye’de ısınma hızı, 1981–2025</dt><dd id="r1v">…</dd><dd class="note" id="r1n"></dd></div>
+      <div><dt>Türkiye’de ısınma hızı, <span data-yil="egilim">1981–2025</span></dt><dd id="r1v">…</dd><dd class="note" id="r1n"></dd></div>
       <div><dt>Ortalaması en sıcak yıllar</dt><dd id="r2v">…</dd><dd class="note" id="r2n"></dd></div>
-      <div><dt>Isınması anlamlı hücre payı, 1981–2025</dt><dd id="r3v">…</dd><dd class="note" id="r3n"></dd></div>
+      <div><dt>Isınması anlamlı hücre payı, <span data-yil="egilim">1981–2025</span></dt><dd id="r3v">…</dd><dd class="note" id="r3n"></dd></div>
       <div class="row-pick"><dt><label for="city2">Isınma hızı, seçtiğiniz konumda</label><select id="city2"></select></dt><dd id="r4v">…</dd><dd class="note" id="r4n"></dd></div>
     </dl>
   </div>
@@ -122,17 +122,17 @@
     <ul class="mods">
       <li>
         <div class="mod-name"><a href="../">Sıcaklık</a></div>
-        <div class="mod-desc">29 gösterge, 1950–2025: ortalamalar, tropikal gece, sıcak gün, don günü, persantiller, derece-günler.</div>
+        <div class="mod-desc">29 gösterge, 1950’den bugüne: ortalamalar, tropikal gece, sıcak gün, don günü, persantiller, derece-günler.</div>
         <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg>Yayında</div>
       </li>
       <li>
         <div class="mod-name"><a href="../?g=PRCPTOT">Yağış</a></div>
-        <div class="mod-desc">17 gösterge, 1950–2025: toplamlar, ıslak ve kuvvetli yağışlı gün, kuru ve ıslak dönem, uç yağışlar.</div>
+        <div class="mod-desc">17 gösterge, 1950’den bugüne: toplamlar, ıslak ve kuvvetli yağışlı gün, kuru ve ıslak dönem, uç yağışlar.</div>
         <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg>Yayında</div>
       </li>
       <li>
         <div class="mod-name"><a href="../?g=h32">Termal konfor (UTCI)</a></div>
-        <div class="mod-desc">Isı stresi saatleri, rahatlamasız gece, en yüksek UTCI; 2025–2026.</div>
+        <div class="mod-desc">Isı stresi saatleri, rahatlamasız gece, en yüksek UTCI; 2025’ten bugüne.</div>
         <div class="mod-status"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="currentColor"/></svg>Yayında</div>
       </li>
       <li>
@@ -196,7 +196,7 @@
         <dt>Sınırlar</dt>
         <dd><a href="https://www.naturalearthdata.com/">Natural Earth</a> 1:10m. Ülke sınırı yaklaşıktır.</dd>
         <dt>Güncelleme</dt>
-        <dd id="updateNote">2026 değerleri her gün yenilenir; son veri birkaç gün geridedir.</dd>
+        <dd id="updateNote">Bu yılın değerleri her gün yenilenir; son veri birkaç gün geridedir.</dd>
       </dl>
       <p class="small">Yöntem özeti <a href="../#yontem">atlas sayfasında</a>.</p>
     </div>
@@ -241,6 +241,6 @@
   </div>
 </footer>
 
-<script type="module" src="js/anasayfa.js?v=8"></script>
+<script type="module" src="js/anasayfa.js?v=9"></script>
 </body>
 </html>

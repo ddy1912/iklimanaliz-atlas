@@ -8,9 +8,14 @@ import { fmt, sgn, fmtP, birimli, farkB } from './engine.js?v=3';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ROOT = new URL('../../', import.meta.url); // depo kökü
-const DEFAULT = { area: { type: 'il', codes: [35] }, ind: ['TMEAN'], from: 1981, to: 2025, cmp: true, A: [1961, 1990], B: [1996, 2025], season: 'yil', y26: false, mapMode: 'egilim', mapInd: 0 };
-const PRESETS = [['1950–2025', 1950, 2025], ['1981–2025', 1981, 2025], ['1991–2020 (normal)', 1991, 2020], ['Son 30 yıl', 1996, 2025], ['Son 10 yıl', 2016, 2025]];
-const Y_MIN = 1950, Y_MAX = 2025;
+let DEFAULT = { area: { type: 'il', codes: [35] }, ind: ['TMEAN'], from: 1981, to: 2025, cmp: true, A: [1961, 1990], B: [1996, 2025], season: 'yil', y26: false, mapMode: 'egilim', mapInd: 0 };
+let PRESETS = [], Y_MIN = 1950, Y_MAX = 2025;
+function yillar({ first: a, last: b }) { // paketin yılları veri/indisler/meta.json'dan
+  Y_MIN = a; Y_MAX = b; DEFAULT = { ...DEFAULT, to: b, B: [b - 29, b] };
+  PRESETS = [[`${a}–${b}`, a, b], [`1981–${b}`, 1981, b], ['1991–2020 (normal)', 1991, 2020], ['Son 30 yıl', b - 29, b], ['Son 10 yıl', b - 9, b]];
+  for (const id of ['yFrom', 'yTo', 'a0', 'a1', 'b0', 'b1']) { $(id).min = a; $(id).max = b; }
+  const c = D.fams.find(f => f.curMeta); $('y26Yil').textContent = c ? (c.curMeta.partial ? c.curMeta.year + ' yıl içini de göster' : c.curMeta.year + ' yılını da göster (ön veri)') : 'Bu yılı da göster';
+}
 
 let D, geo, iller, tabs, S, selMap, uiMode = 'il', tok = 0, timer = 0, worker = null, wid = 0, lastRun = null;
 const memo = {};
@@ -21,7 +26,7 @@ async function main() {
   try {
     [D, geo, iller] = await Promise.all([openData(io), io.json('v2/data/geo.json'), io.json('v2/data/iller.json')]);
   } catch (e) { console.error(e); $('rapor').innerHTML = '<p class="empty err">Veri dosyaları açılamadı. Sayfayı yenileyin; sorun sürerse daha sonra tekrar deneyin.</p>'; return; }
-  tabs = E.provTables(iller);
+  yillar(D.fams[0].meta.years); tabs = E.provTables(iller);
   S = E.decodeState(location.search.slice(1), DEFAULT);
   S = { ...DEFAULT, ...S };
   S.ind = S.ind.filter(id => D.catalog.byId.has(id)); if (!S.ind.length) S.ind = ['TMEAN'];
@@ -86,7 +91,7 @@ function syncInd() {
   ms.value = S.season; ms.disabled = !any;
   const lacking = S.season !== 'yil' ? S.ind.filter(id => !D.catalog.byId.get(id).seasons[S.season]).map(id => D.catalog.byId.get(id).ad) : [];
   $('mevsimNot').textContent = !any ? 'Seçili göstergeler yıllık değer verir; mevsim seçimi kapalı.' : lacking.length ? 'Mevsimli veri olmayan göstergeler yıllık değerle gösterilir: ' + lacking.join(', ') + '.' : 'Mevsim seçimi, mevsimli verisi olan göstergelere uygulanır (ortalama sıcaklıklar gibi).';
-  // 2026 yıl içi: yalnızca güncel dosyası olan göstergeler
+  // güncel yıl: yalnızca güncel dosyası olan göstergeler
   const items = S.ind.map(id => resolveIndicator(D.catalog, id, S.season)), has = items.some(it => curAvail(it));
   $('y26').disabled = !has; $('y26Lab').classList.toggle('dis', !has);
   $('y26Not').textContent = has ? curNote() : 'Seçili göstergeler için yıl içi (güncel) veri yok.';
@@ -133,9 +138,9 @@ function bind() {
   const years = () => {
     const v = id => parseInt($(id).value, 10), ok = y => Number.isInteger(y) && y >= Y_MIN && y <= Y_MAX;
     const from = v('yFrom'), to = v('yTo'); let err = '';
-    if (!ok(from) || !ok(to)) err = 'Yıllar 1950 ile 2025 arasında olmalı.'; else if (to - from < 7) err = 'Eğilim için aralık en az 8 yıl olmalı.';
+    if (!ok(from) || !ok(to)) err = `Yıllar ${Y_MIN} ile ${Y_MAX} arasında olmalı.`; else if (to - from < 7) err = 'Eğilim için aralık en az 8 yıl olmalı.';
     let A = [v('a0'), v('a1')], B = [v('b0'), v('b1')];
-    if ($('cmp').checked && !err) { if (![...A, ...B].every(ok) || A[1] < A[0] || B[1] < B[0]) err = 'A ve B dönemleri 1950–2025 arasında ve başlangıç ≤ bitiş olmalı.'; else if (A[1] - A[0] < 4 || B[1] - B[0] < 4) err = 'A ve B dönemleri en az 5 yıl olmalı (anlamlılık testi için).'; }
+    if ($('cmp').checked && !err) { if (![...A, ...B].every(ok) || A[1] < A[0] || B[1] < B[0]) err = `A ve B dönemleri ${Y_MIN}–${Y_MAX} arasında ve başlangıç ≤ bitiş olmalı.`; else if (A[1] - A[0] < 4 || B[1] - B[0] < 4) err = 'A ve B dönemleri en az 5 yıl olmalı (anlamlılık testi için).'; }
     $('yErr').hidden = !err; $('yErr').textContent = err;
     if (err) return;
     S.from = from; S.to = to; S.cmp = $('cmp').checked; if (S.cmp) { S.A = A; S.B = B; } schedule();
@@ -209,7 +214,7 @@ function ledgerRows({ it, ix, r, cur }) {
     const cr = k.cellRange;
     if (cr.cmin && cr.cmin.c !== cr.cmax.c) row('Hücreler arası aralık', `${V(cr.cmin.v)} ile ${V(cr.cmax.v)}<span class="sub">${r.from}–${r.to} ortalaması</span>`);
   }
-  if (r.cur && cur) row(`${cur.year} yıl içi, kesin değil`, `${V(r.cur.value)}<span class="sub">${cur.through.slice(8, 10).replace(/^0/, '')}.${cur.through.slice(5, 7)}.${cur.year} gününe kadar; aynı dönemin normali ${V(r.cur.normal)}, fark ${sgn(r.cur.value - r.cur.normal, d)}${esc(u)}</span>`);
+  if (r.cur && cur) row(`${cur.year}${cur.partial ? ' yıl içi' : ''}, kesin değil`, `${V(r.cur.value)}<span class="sub">${cur.through.slice(8, 10).replace(/^0/, '')}.${cur.through.slice(5, 7)}.${cur.year} gününe kadar; aynı dönemin normali ${V(r.cur.normal)}, fark ${sgn(r.cur.value - r.cur.normal, d)}${esc(u)}</span>`);
   return rows.join('');
 }
 function renderReport(run) {

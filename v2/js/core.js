@@ -180,21 +180,20 @@ export function distKm(lat1, lon1, lat2, lon2) {
 }
 
 // ---------- termal konfor (UTCI) paketi: veri/termal/ ----------
-// <k>_monthly.bin: int16 [yıl 2025,2026][ay 1–12][hücre]; <k>_annual.bin: int16 [yıl][hücre]; ölçek: meta.json.
-export const TH_Y0 = 2025, TH_NY = 2;
-export function parseThermal(cfg, ab, N) {
+// <k>_monthly.bin: int16 [yıl][ay 1–12][hücre]; <k>_annual.bin: int16 [yıl][hücre]; ölçek ve yıllar: meta.json.
+export function parseThermal(cfg, ab, N, years) {
   const mon = new Int16Array(ab.mon), ann = new Int16Array(ab.ann);
-  if (mon.length !== TH_NY * 12 * N || ann.length !== TH_NY * N) throw new Error('termal dosyası beklenen boyutta değil');
-  return { cfg, scale: cfg.scale, N, mon, ann };
+  if (mon.length !== years.n * 12 * N || ann.length !== years.n * N) throw new Error('termal dosyası beklenen boyutta değil');
+  return { cfg, scale: cfg.scale, N, mon, ann, y0: years.first };
 }
 const rawOrNaN = (d, s) => (d === MISSING ? NaN : d * s);
-export const thMonth = (t, y, m, c) => rawOrNaN(t.mon[((y - TH_Y0) * 12 + m - 1) * t.N + c], t.scale);
+export const thMonth = (t, y, m, c) => rawOrNaN(t.mon[((y - t.y0) * 12 + m - 1) * t.N + c], t.scale);
 // per: {k:'ay', y, m} | {k:'yil', y} | {k:'jja', y}. dmax_mean: yıllık dosya zaten JJA ortalamasıdır.
 export function thValue(t, per, c) {
   if (per.k === 'ay') return thMonth(t, per.y, per.m, c);
   const isDmax = t.cfg.jja === 'file';
-  if (per.k === 'yil') return isDmax ? NaN : rawOrNaN(t.ann[(per.y - TH_Y0) * t.N + c], t.scale);
-  if (isDmax) return rawOrNaN(t.ann[(per.y - TH_Y0) * t.N + c], t.scale);
+  if (per.k === 'yil') return isDmax ? NaN : rawOrNaN(t.ann[(per.y - t.y0) * t.N + c], t.scale);
+  if (isDmax) return rawOrNaN(t.ann[(per.y - t.y0) * t.N + c], t.scale);
   let s = 0, mx = -Infinity;
   for (let m = 6; m <= 8; m++) { const v = thMonth(t, per.y, m, c); if (v !== v) return NaN; s += v; if (v > mx) mx = v; }
   return t.cfg.jja === 'max' ? mx : s;

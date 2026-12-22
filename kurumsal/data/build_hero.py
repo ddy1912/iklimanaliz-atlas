@@ -2,7 +2,7 @@
 """hero.bin / hero.json üretici (uzun kayıt sürümü, 1950–2025).
 
 Girdi : ../../veri/indisler/ (cells.bin, TMEAN*, TR*; doğrulanmış 1950–2025 indis paketi),
-        ../../base.js (sınır çizgileri), ../../v2/data/iller.json (il MERKEZİ koordinatları, v2/tools/build_provinces.py)
+        ../../guncel/base.js (sınır çizgileri), ../../v2/data/iller.json (il MERKEZİ koordinatları, v2/tools/build_provinces.py)
 Çıktı : hero.bin, hero.json
 Kullanım: python3 build_hero.py   (anasayfa/data/ içinde; numpy gerekir)
 
@@ -69,7 +69,7 @@ for key, o in INDS.items():
                        'series': [None if np.isnan(v) else round(float(v), 3) for v in ser],
                        'slope1981': round(sl(1981), 3), 'slope1950': round(sl(1950), 3),
                        'warmest': [int(years[i]) for i in order], 'cells': fac}
-    print(key, 'eğim 1981–2025', round(sl(1981), 3), '1950–2025', round(sl(1950), 3), 'en sıcak', [years[i] for i in order], fac['1981-2025'])
+    print(key, 'eğim 1981 sonrası', round(sl(1981), 3), '1950 sonrası', round(sl(1950), 3), 'en sıcak', [years[i] for i in order], fac[meta['trend_periods'][1]])
 
 def dp(pts, tol):
     pts = np.asarray(pts, float); keep = np.zeros(len(pts), bool); keep[0] = keep[-1] = True
@@ -84,7 +84,7 @@ def dp(pts, tol):
             k += i+1; keep[k] = True; stack += [(i, k), (k, j)]
     return pts[keep]
 simp = lambda ring, tol: [[int(round(x*100)), int(round(y*100))] for x, y in dp(ring, tol)]
-geo = json.loads((ROOT/'base.js').read_text().split('=', 1)[1].rstrip().rstrip(';'))
+geo = json.loads((ROOT/'guncel/base.js').read_text().split('=', 1)[1].rstrip().rstrip(';'))
 outline = [simp(r, .015) for r in geo['tr'] if len(r) > 12]
 prov = [simp(r, .02) for r in geo['provinces'] if len(r) > 6]
 # il MERKEZLERİ (il ağırlık merkezleri değil): v2/data/iller.json
