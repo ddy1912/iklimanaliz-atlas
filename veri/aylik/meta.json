@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "ncells": 10617,
  "years": {
   "first": 1950,
@@ -18,7 +18,6 @@
  "file": "KOD_AA.ikz (AA = 01–12)",
  "rows": "int16 [81][hücre], IKZ2 (v2/js/paket.js): 0–75 yıllar; 76 normal; 77–78 eğim (10 yıl başına); 79–80 p ve FDR: düşük bayt p·254 (255 tanımsız), yüksek bayt 1 anlamlı, 0 değil, 2 sınanmadı. −32768 = eksik",
  "min_valid_fraction": 0.95,
- "trend_min_differing_years": 10,
  "clock": "Türkiye yerel günü (UTC+3)",
  "current": null,
  "indices": {

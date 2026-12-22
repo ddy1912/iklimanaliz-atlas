@@ -1,10 +1,10 @@
 // Aylık kip (1950–2025, takvim ayı başına): tanımlar, sabit renk sınırları ve dosya okuyucu. Yalnız “Aylık” seçilince yüklenir.
-// Veri: veri/aylik/<KOD>_<AA>.ikz; satırlar: 76 yıl, normal, 2 eğim, 2 p+FDR (bkz. veri/aylik/meta.json, METHODS.md).
+// Veri: veri/aylik/<KOD>_<AA>.ikz; satırlar: 76 yıl, normal, 2 eğim, 2 p+FDR (bkz. veri/aylik/meta.json).
 import { INDICES } from './indices.js?v=5';
 import { loadPacked, neighbours } from './paket.js?v=2';
 
 const BASE = new URL('../../veri/aylik/', import.meta.url).href;
-const V = 1; // paket yeniden üretilirse artırılır
+const V = 2; // paket yeniden üretilirse artırılır
 export const MISSING = -32768;
 
 const AD = {

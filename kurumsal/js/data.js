@@ -1,4 +1,4 @@
-// Hero verisi: hero.json + hero.bin (biçim için ../README.md)
+// Hero verisi: hero.json + hero.bin
 export const COS = Math.cos(39 * Math.PI / 180);   // boylam ölçeği (≈0,777)
 
 // Ayrışan skala (ColorBrewer RdBu, 10 sınıf). Sınırlar ham birimde (int8 × scale); `ramp(ind, indicators)` ile kurulur.
