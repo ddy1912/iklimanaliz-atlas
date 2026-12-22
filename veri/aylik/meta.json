@@ -1,0 +1,116 @@
+{
+ "version": 1,
+ "ncells": 10617,
+ "years": {
+  "first": 1950,
+  "last": 2025,
+  "n": 76
+ },
+ "normal_period": [
+  1991,
+  2020
+ ],
+ "trend_periods": [
+  "1950-2025",
+  "1981-2025"
+ ],
+ "cells": "../indisler/cells.bin",
+ "file": "KOD_AA.ikz (AA = 01–12)",
+ "rows": "int16 [81][hücre], IKZ2 (v2/js/paket.js): 0–75 yıllar; 76 normal; 77–78 eğim (10 yıl başına); 79–80 p ve FDR: düşük bayt p·254 (255 tanımsız), yüksek bayt 1 anlamlı, 0 değil, 2 sınanmadı. −32768 = eksik",
+ "min_valid_fraction": 0.95,
+ "trend_min_differing_years": 10,
+ "clock": "Türkiye yerel günü (UTC+3)",
+ "current": null,
+ "indices": {
+  "TMEAN": {
+   "unit": "°C",
+   "scale": 0.05,
+   "normal_scale": 0.01,
+   "slope_scale": 0.001
+  },
+  "TNMEAN": {
+   "unit": "°C",
+   "scale": 0.05,
+   "normal_scale": 0.01,
+   "slope_scale": 0.001
+  },
+  "TXMEAN": {
+   "unit": "°C",
+   "scale": 0.05,
+   "normal_scale": 0.01,
+   "slope_scale": 0.001
+  },
+  "DTR": {
+   "unit": "°C",
+   "scale": 0.05,
+   "normal_scale": 0.01,
+   "slope_scale": 0.001
+  },
+  "TR": {
+   "unit": "gün",
+   "scale": 1,
+   "normal_scale": 0.01,
+   "slope_scale": 0.01
+  },
+  "TX30": {
+   "unit": "gün",
+   "scale": 1,
+   "normal_scale": 0.01,
+   "slope_scale": 0.01
+  },
+  "TX35": {
+   "unit": "gün",
+   "scale": 1,
+   "normal_scale": 0.01,
+   "slope_scale": 0.01
+  },
+  "FD": {
+   "unit": "gün",
+   "scale": 1,
+   "normal_scale": 0.01,
+   "slope_scale": 0.01
+  },
+  "HDWN": {
+   "unit": "gün",
+   "scale": 1,
+   "normal_scale": 0.01,
+   "slope_scale": 0.01
+  },
+  "PTOT": {
+   "unit": "mm",
+   "scale": 0.2,
+   "normal_scale": 0.1,
+   "slope_scale": 0.02
+  },
+  "PRCPTOT": {
+   "unit": "mm",
+   "scale": 0.2,
+   "normal_scale": 0.1,
+   "slope_scale": 0.02
+  },
+  "R1mm": {
+   "unit": "gün",
+   "scale": 1,
+   "normal_scale": 0.01,
+   "slope_scale": 0.01
+  },
+  "R10mm": {
+   "unit": "gün",
+   "scale": 1,
+   "normal_scale": 0.01,
+   "slope_scale": 0.01
+  },
+  "R20mm": {
+   "unit": "gün",
+   "scale": 1,
+   "normal_scale": 0.01,
+   "slope_scale": 0.01
+  },
+  "Rx1day": {
+   "unit": "mm",
+   "scale": 0.1,
+   "normal_scale": 0.1,
+   "slope_scale": 0.02
+  }
+ }
+}

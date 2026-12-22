@@ -5,7 +5,7 @@
 - `index.html`, `css/atlas2.css`, `js/` (ES modülleri; derleme adımı yok), `vendor/` (Leaflet 1.x kopyası), `assets/relief.webp` (v1 kabartmasının Türkiye çevresine kırpılmış, küçültülmüş kopyası), `data/` (sınırlar `geo.json`, il merkezleri `iller.json`).
 - Veri: `../veri/indisler/` (`meta.json` ve `../veri/indisler/METHODS.md`). Gösterge dosyaları (her biri ≈ 1,7 MB) yalnızca seçilince yüklenir.
 - `js/core.js` DOM içermez; tarayıcıda ve Node'da aynı kod çalışır (Sen eğimi, Hamed–Rao p, alan ağırlıklı ortalama).
-- Adres: `?g=GÖSTERGE&m=yil|anomali|normal|egilim|fark&y=YIL&d=1981-2025&a=1961&b=1996&h=HÜCRE|il=iladı&nb=1`.
+- Adres: `?g=GÖSTERGE&m=yil|anomali|normal|egilim|fark&y=YIL&d=1981-2025&a=1961&b=1996&h=HÜCRE|il=iladı&nb=1`; aylık kip `&ay=1…12` (yoksa yıllık).
 
 ## Araçlar
 
@@ -21,3 +21,9 @@
 Kök atlas yıllık diziyi `<KOD>.bin` yerine bu kopyadan okur (46 göstergede toplam 74,2 → 28,1 MB; TMEAN 1.614 → 452 KB). İçerik `.bin` ile bit düzeyinde aynıdır: yıl ve komşu hücre farkı, bayt ayırma, gzip. Çözücü `v2/js/paket.js`; CRC32 tutmazsa, dosya yoksa ya da `DecompressionStream` desteklenmiyorsa özgün `.bin` yüklenir. `/analiz/` `.bin` dosyalarını okumayı sürdürür, bu yüzden `.bin` dosyaları silinmez.
 
 `.bin` dosyaları yeniden üretilirse: `node v2/tools/paketle.mjs`, ardından `node v2/tools/paketle.mjs --denetle` ve `app.js` içindeki `PAKET_V` ile `index.html` içindeki `app.js?v=` artırılır. `test_numbers.mjs` eşitliği de denetler.
+
+## Aylık kip (`veri/aylik/<KOD>_<AA>.ikz`)
+
+Dönem denetiminde “Aylık” seçilince `js/aylik.js` (tanımlar, sabit renk sınırları, okuyucu), `veri/aylik/meta.json` ve yalnız seçilen gösterge × ay dosyası yüklenir. İlk açılışta bunların hiçbiri istenmez. 15 gösterge × 12 ay; satırlar: 76 yıl, normal, iki eğim, iki p+FDR (`meta.json` `rows`). Kodlama IKZ2 (`js/paket.js` `decode2`); `.bin` yedeği yoktur, `DecompressionStream` olmayan tarayıcıda uyarı gösterilir ve yıllık görünüm açık kalır.
+
+Üretici: `tubitak-era5-drive` `ia/monthly/` (yöntem `veri/aylik/METHODS.md`). Paket yeniden üretilirse `aylik.js` içindeki `V` ve onu çağıran `aylik.js?v=` / `app.js?v=` artırılır. Aylığı olan göstergeler `app.js` `AY_KOD` ve `aylik.js` `SINIR` içinde aynı olmalıdır (`test_numbers.mjs` denetler). `meta.json` `current` alanı `"guncel/meta_ay.json"` yapılırsa güncel yılın tamamlanmış ayları yıl çubuğunun son basamağı olur; şimdi `null`.

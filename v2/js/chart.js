@@ -25,7 +25,7 @@ export function createChart(host, { height = 220, compact = false, onHover = () 
     take(normal);
     if (ex) { take(ex.value); take(ex.normal); }
     if (!model.zeroFloor) for (const t of trends) { take(t.intercept + t.slope * t.from); take(t.intercept + t.slope * t.to); }
-    if (!(hi > lo)) { lo = (Number.isFinite(lo) ? lo : 0) - 1; hi = lo + 2; }
+    if (!(hi > lo)) { lo = (Number.isFinite(lo) ? lo : 0) - (model.zeroFloor && lo < 1 ? 0 : 1); hi = lo + 2; }
     const step = niceStep((hi - lo) / 4);
     let y0 = Math.floor((lo - (hi - lo) * .04) / step) * step, y1 = Math.ceil((hi + (hi - lo) * .04) / step) * step;
     if (model.zeroFloor && y0 < 0 && lo >= 0) y0 = 0;

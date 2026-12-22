@@ -172,5 +172,43 @@ check('İzmir hücresi → İzmir', iller[prov[iz]].ad === 'İzmir', iller[prov[
   const r = spawnSync(process.execPath, [path.join(path.dirname(fileURLToPath(import.meta.url)), 'paketle.mjs'), '--denetle'], { encoding: 'utf8' });
   check('paket/*.ikz ↔ .bin tam eşitlik', r.status === 0, (r.stdout || r.stderr).trim());
 }
+// 9) aylık paket (veri/aylik/, IKZ2): bütün dosyalar açılır; 12 ay ↔ yıllık paket; tanımsız eğilim kuralı; tarayıcı p ↔ dosya p; doğrudan hesap
+{
+  const aroot = path.resolve(root, '../aylik');
+  if (existsSync(path.join(aroot, 'meta.json'))) {
+    const { gunzipSync } = await import('node:zlib'), { decode2, neighbours } = await import('../js/paket.js'), AY = await import('../js/aylik.js');
+    const am = JSON.parse(readFileSync(path.join(aroot, 'meta.json'), 'utf8')), ym = JSON.parse(readFileSync(path.join(root, '../yagis/meta.json'), 'utf8'));
+    const nb = neighbours(cells), kodlar = Object.keys(am.indices), NYa = am.years.n;
+    const app = readFileSync(path.join(root, '../../v2/js/app.js'), 'utf8'), set = app.match(/AY_KOD = new Set\(\[([^\]]+)\]/)[1].match(/\w+/g);
+    check('aylık: gösterge listesi app.js, aylik.js ve meta.json içinde aynı (15)', kodlar.length === 15 && [...set].sort().join() === [...kodlar].sort().join() && Object.keys(AY.SINIR).sort().join() === [...kodlar].sort().join());
+    const loadA = (k, m) => { const u = gunzipSync(readFileSync(path.join(aroot, `${k}_${String(m).padStart(2, '0')}.ikz`))); return AY.parseAy(am.indices[k], am, decode2(u.buffer.slice(u.byteOffset, u.byteOffset + u.length), nb), cells.N); };
+    let bayt = 0; const SAY = new Set(['TR', 'TX30', 'TX35', 'FD', 'HDWN', 'R1mm', 'R10mm', 'R20mm']), leap = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+    const gunler = (y, m) => (m === 1 && y === 1950 ? 30 : [31, leap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]);
+    const sehir = JSON.parse(readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), 'aylik_dogrudan.json'), 'utf8')); let sBad = 0, sN = 0;
+    for (const k of kodlar) {
+      const yag = !!ym.indices[k], e = yag ? ym.indices[k] : meta.indices[k];
+      const annual = new Int16Array(readFileSync(path.join(root, yag ? '../yagis' : '.', e.file)).slice().buffer);
+      const acc = new Float64Array(NYa * cells.N), w = new Float64Array(NYa); let kural = 0, fdrBad = 0;
+      for (let m = 1; m <= 12; m++) {
+        bayt += readFileSync(path.join(aroot, `${k}_${String(m).padStart(2, '0')}.ikz`)).length;
+        const ix = loadA(k, m);
+        for (let y = 0, i = 0; y < NYa; y++) { const g = k.endsWith('MEAN') || k === 'DTR' ? gunler(1950 + y, m) : 1; w[y] += g; for (let c = 0; c < cells.N; c++, i++) { const v = ix.data[i]; if (v === core.MISSING) { acc[i] = NaN; continue; } acc[i] = k === 'Rx1day' ? Math.max(acc[i], v) : acc[i] + v * g; } }
+        for (const per of am.trend_periods) { const t = ix.trend[per]; for (let c = 0; c < cells.N; c++) if ((t.p[c] === 255) !== (t.fdr[c] === 255) || (t.p[c] === 255) !== (t.slope[c] === core.MISSING)) fdrBad++; }
+        if (SAY.has(k)) for (const per of am.trend_periods) { const [a, b] = per.split('-').map(Number), t = ix.trend[per]; for (let c = 0; c < cells.N; c += 5) { const h = new Map(); let mx = 0; for (let y = a; y <= b; y++) { const v = ix.data[(y - 1950) * cells.N + c], q = (h.get(v) || 0) + 1; h.set(v, q); if (q > mx) mx = q; } if ((b - a + 1 - mx < 10) !== (t.p[c] === 255)) kural++; } }
+        for (const [ad, r] of Object.entries(sehir)) { const [, la, lo, t] = ad.split('|'), [y, mm] = t.split('-').map(Number); if (mm !== m) continue; const v = core.valueAt(ix, y - 1950, core.cellAt(cells, +lo, +la)); sN++; if (Math.abs(v - r[k]) > (SAY.has(k) ? 0 : ix.scale / 2 + 1e-6)) { sBad++; console.log('   ', ad, k, v, r[k]); } }
+      }
+      let bad = 0, mx = 0; const sc = am.indices[k].scale, ort = k.endsWith('MEAN') || k === 'DTR', pay = SAY.has(k) ? 0 : (ort || k === 'Rx1day' ? sc / 2 : 6 * sc) + e.scale / 2 + 1e-4;
+      for (let y = 0, i = 0; y < NYa; y++) for (let c = 0; c < cells.N; c++, i++) { const d = Math.abs(acc[i] / (ort ? w[y] : 1) * sc - annual[i] * e.scale); if (!(d <= pay)) bad++; if (d > mx) mx = d; }
+      check(`aylık ${k}: 12 ay = yıllık paket (${annual.length} hücre-yıl${SAY.has(k) ? ', tam eşit' : ', pay ' + pay.toFixed(3)}); eğilim alanları tutarlı`, bad === 0 && kural === 0 && fdrBad === 0, `en büyük fark ${mx.toFixed(4)}, uymayan ${bad}/${kural}/${fdrBad}`);
+    }
+    check(`aylık: dört hücre × Temmuz 2025 ve Ocak 1992, günlük dosyadan düz döngü (${sN} değer)`, sBad === 0 && sN === 120);
+    check('aylık: paket 60 MB altında', bayt < 60e6, (bayt / 1e6).toFixed(1) + ' MB');
+    for (const [k, m, per] of [['TMEAN', 7, '1981-2025'], ['TR', 7, '1950-2025'], ['PRCPTOT', 1, '1981-2025']]) {
+      const ix = loadA(k, m), t = ix.trend[per], [a, b] = per.split('-').map(Number), ts = [], dp = []; for (let y = a; y <= b; y++) ts.push(y);
+      for (let j = 0; j < list.length; j += 11) { const c = list[j]; if (t.p[c] === 255) continue; dp.push(Math.abs(core.senMK(ts, Array.from(core.cellSeries(ix, c)).slice(a - 1950)).p - t.p[c] / 254)); }
+      dp.sort((x, y) => x - y); check(`aylık ${k} ay ${m} ${per}: tarayıcı p ≈ dosya p (medyan < 0,01)`, dp[dp.length >> 1] < 0.01, `n=${dp.length} medyan ${dp[dp.length >> 1].toFixed(4)}, %95 ${dp[Math.floor(dp.length * .95)].toFixed(4)}`);
+    }
+  } else console.log('ATLANDI aylık paket (veri/aylik/ yok)');
+}
 console.log(fail ? `\n${fail} kontrol başarısız` : '\nTüm kontroller geçti');
 process.exit(fail ? 1 : 0);
