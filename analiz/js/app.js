@@ -1,9 +1,9 @@
-import * as E from './engine.js?v=3';
+import * as E from './engine.js?v=4';
 import { openData, browserIO, resolveIndicator, loadIndex, loadCur, SEASONS } from './data.js?v=3';
-import { drawChart, legendHTML } from './chart.js?v=3';
-import { createSelMap, drawResultMap } from './maps.js?v=3';
+import { drawChart, legendHTML } from './chart.js?v=4';
+import { createSelMap, drawResultMap } from './maps.js?v=4';
 import { RAMPS, divergingEdges, decimalsFor } from '../../v2/js/colors.js';
-import { fmt, sgn, fmtP, birimli, farkB } from './engine.js?v=3';
+import { fmt, sgn, fmtP, birimli, farkB } from './engine.js?v=4';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -32,7 +32,7 @@ async function main() {
   S.ind = S.ind.filter(id => D.catalog.byId.has(id)); if (!S.ind.length) S.ind = ['TMEAN'];
   uiMode = S.area ? S.area.type : 'il'; if (S.area) memo[S.area.type] = S.area;
   buildIl(); buildInd(); buildPresets(); buildSeasonOptions();
-  try { worker = new Worker(new URL('./worker.js?v=3', import.meta.url), { type: 'module' }); worker.onmessage = e => { const f = pending.get(e.data.id); if (f) { pending.delete(e.data.id); f(e.data); } }; worker.onerror = () => { worker = null; }; } catch (e) { worker = null; }
+  try { worker = new Worker(new URL('./worker.js?v=4', import.meta.url), { type: 'module' }); worker.onmessage = e => { const f = pending.get(e.data.id); if (f) { pending.delete(e.data.id); f(e.data); } }; worker.onerror = () => { worker = null; }; } catch (e) { worker = null; }
   selMap = createSelMap($('selmap'), {
     geo, cells: D.cells, provOf: D.provOf, tabs, getState: () => S,
     onProvToggle: plate => { const cur = S.area && S.area.type === 'il' ? S.area.codes.slice() : []; const i = cur.indexOf(plate); if (i >= 0) cur.splice(i, 1); else cur.push(plate); setArea({ type: 'il', codes: cur }); },
