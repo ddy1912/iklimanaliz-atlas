@@ -1,7 +1,8 @@
 // Kişiye özel analiz: DOM'suz hesap çekirdeği (tarayıcıda, Web Worker'da ve Node'da aynı kod).
 // Hücre çözme, Hamed–Rao MK, Sen eğimi ve cos(enlem) ağırlıklı alan ortalaması v2/js/core.js'ten gelir; burada tekrar yazılmaz.
 import * as core from '../../v2/js/core.js';
-export { core };
+import { YAGIS_DUZEY, YAGIS_EGILIM, ISINMA_ESKI } from '../../v2/js/uyari.js?v=1';
+export { core, YAGIS_DUZEY, YAGIS_EGILIM, ISINMA_ESKI };
 
 // ---------- biçimleme ----------
 export const fmt = (v, d = 1) => v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -196,7 +197,6 @@ export const CAVEATS = [
   'Değerler ERA5-Land hücrelerinin alan ağırlıklı ortalamasıdır, istasyon ölçümü değildir. 1979 öncesi daha belirsizdir.',
   'Eğilim: Theil–Sen eğimi, Hamed–Rao düzeltmeli Mann–Kendall. Dönem farkı: Mann–Whitney. p değerleri çoklu karşılaştırma için düzeltilmemiştir.',
 ];
-export const YAGIS_UYARI = 'ERA5-Land yağışı Meteoroloji Genel Müdürlüğü normalinden yaklaşık %23 yüksektir.';
 
 // ---------- CSV ----------
 export function buildCsv({ areaText, cellInfo, url, items, years, stamp }) {
@@ -207,6 +207,7 @@ export function buildCsv({ areaText, cellInfo, url, items, years, stamp }) {
   L.push('# Değerler: seçilen Türkiye-maskesi hücrelerinin cos(enlem) ağırlıklı yıllık ortalaması (ERA5-Land, 0,1 derece hücre değerleri; istasyon verisi değildir)');
   L.push('# Normal dönem: 1991-2020');
   for (const it of items) L.push(`# ${it.code}: ${it.name}${it.season ? ' (' + it.season + ')' : ''}; birim: ${it.unit}; alan normali: ${Number.isFinite(it.r.normal) ? it.r.normal.toFixed(3) : ''}${it.r.trend ? `; eğilim ${it.r.from}-${it.r.to}: ${it.r.trend.perDecade.toFixed(4)} /10 yıl, p=${it.r.trend.p.toPrecision(3)}` : ''}`);
+  if (items.some(i => i.fam === 'yagis')) L.push('# Uyarı: ' + YAGIS_EGILIM + ' ' + YAGIS_DUZEY);
   L.push('# Oluşturulma: ' + stamp);
   L.push('# Bağlantı: ' + url);
   L.push(['yil', ...items.map(i => i.code)].join(','));

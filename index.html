@@ -24,7 +24,7 @@
 <link rel="preload" href="kurumsal/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="kurumsal/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="v2/vendor/leaflet.css">
-<link rel="stylesheet" href="v2/css/atlas2.css?v=12">
+<link rel="stylesheet" href="v2/css/atlas2.css?v=13">
 <link rel="stylesheet" href="/menu.css?v=3">
 <script defer src="/menu.js?v=3"></script>
 </head>
@@ -158,7 +158,8 @@
         <ul class="caveats">
           <li id="uyari1"></li>
           <li class="th" hidden>UTCI ölçümle doğrulanmamıştır; Temmuz 2025’te ERA5-HEAT ürününden ortalama 0,4 °C yüksektir.</li>
-          <li class="yg" hidden>Yağış, Meteoroloji Genel Müdürlüğü normalinden yaklaşık %23 yüksektir. Çiseli günler fazla, yerel sağanaklar eksik görünebilir.</li>
+          <li id="uyariYagis" hidden></li>
+          <li id="uyariYagisEgilim" hidden></li>
           <li id="uyariEski">1979 öncesinde ERA5-Land daha belirsizdir; <span data-yil="egilim">1981–2025</span> eğilimleri daha güvenilirdir.</li>
         </ul>
       </div>
@@ -189,8 +190,9 @@
           <h3>Termal konfor (UTCI)</h3>
           <p>Saatlik UTCI, ERA5-Land ve ERA5 verisinin birleşimiyle hesaplanır. Temmuz 2025’te ERA5-HEAT ürününden ortalama 0,4 °C yüksektir. Ölçümle doğrulanmamıştır.</p>
           <h3>Sınırlılıklar</h3>
-          <p>Dağlık ve kıyı hücreleri istasyonlardan belirgin biçimde ayrılabilir. 1979 öncesi daha belirsizdir; uzun dönem değişim için <span data-yil="egilim">1981–2025</span> daha güvenilirdir.</p>
-          <p>Yağış en belirsiz alandır. ERA5-Land’in Türkiye ortalaması (1991–2020, 704 mm) Meteoroloji Genel Müdürlüğü’nün alansal normalinden (573 mm) yaklaşık %23 yüksektir. Yerel farklar çok daha büyük olabilir: Iğdır’da veri 821 mm, istasyon normali yaklaşık 266 mm. Milimetre değerleri yerine normale göre yüzde değişime bakın.</p>
+          <p>Dağlık ve kıyı hücreleri istasyonlardan belirgin biçimde ayrılabilir. Yazın en yüksek sıcaklıklar istasyonlardakinden yaklaşık 2 °C düşüktür; 30 ve 35 °C’ye ulaşan günler bu yüzden eksik sayılır. 1979 öncesi daha belirsizdir; sıcaklıkta uzun dönem değişim için <span data-yil="egilim">1981–2025</span> daha güvenilirdir.</p>
+          <p>Yağış en belirsiz alandır. ERA5-Land’in Türkiye ortalaması (1991–2020, 704 mm) yağmurölçerlere dayanan <a href="https://doi.org/10.5676/DWD_GPCC/FD_M_V2022_025">GPCC</a> verisinden (591 mm) yaklaşık %20 yüksektir; bazı illerde fark çok daha büyüktür. Eğilimin yönü de tutmaz: 1981 ile 2020 arasında ülke yağışı bu veride on yılda %0,6 azalır, GPCC’de %1,2 artar. En güvenilir bilgi, 1979 sonrasında normale göre yüzde değişimdir.</p>
+          <p>HDWN, WSDI, CSDI, derece-günler, R95p ve R99p istasyonlarla karşılaştırılmadı.</p>
         </div>
       </div>
     </div>
@@ -205,6 +207,6 @@
 </footer>
 
 <script src="v2/vendor/leaflet.js"></script>
-<script type="module" src="v2/js/app.js?v=14"></script>
+<script type="module" src="v2/js/app.js?v=15"></script>
 </body>
 </html>

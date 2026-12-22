@@ -1,5 +1,5 @@
 // Haritayı PNG olarak indirir. Harita map.js'deki ortak çizimle, renkler ve sınıflar ekrandaki katmandan gelir; burada yalnız sayfa düzeni vardır.
-const W = 2000, PAY = 64, INK = '#162e40', MUTED = '#4a5f6d', PAPER = '#fcfcfa', BOS = '#edeee9';
+const W = 2000, PAY = 64, INK = '#162e40', KIRMIZI = '#a7311d', MUTED = '#4a5f6d', PAPER = '#fcfcfa', BOS = '#edeee9';
 const SERIF = 'Newsreader, Georgia, serif', SANS = '"IBM Plex Sans", Arial, sans-serif';
 
 // Sözcükleri satırlara böler
@@ -10,7 +10,7 @@ function satirla(ctx, metin, en) {
 }
 
 export async function ciz(b, harita) {
-  const F = { baslik: '420 66px ' + SERIF, alt: '400 31px ' + SANS, birim: '600 32px ' + SANS, sayi: '500 30px ' + SANS, not: '400 28px ' + SANS };
+  const F = { baslik: '420 66px ' + SERIF, alt: '400 31px ' + SANS, dikkat: '600 31px ' + SANS, birim: '600 32px ' + SANS, sayi: '500 30px ' + SANS, not: '400 28px ' + SANS };
   // Yazı tipleri alfabe parçalarına ayrılmış: metin verilince gereken parçalar yüklenir
   const metin = Object.values(b).filter(x => typeof x === 'string').join(' ') + b.edges.join(' ');
   if (document.fonts) await Promise.all(Object.values(F).map(f => document.fonts.load(f, metin).catch(() => {})));
@@ -20,8 +20,9 @@ export async function ciz(b, harita) {
   let boy = 66; // uzun başlık önce biraz küçülür, sığmazsa ikinci satıra geçer
   while (boy > 56 && ctx.measureText(b.baslik).width > en) { boy -= 2; F.baslik = `420 ${boy}px ${SERIF}`; ctx.font = F.baslik; }
   const baslik = satirla(ctx, b.baslik, en); ctx.font = F.alt;
-  const alt = satirla(ctx, b.alt, en);
-  const yBaslik = 92, yAlt = yBaslik + (baslik.length - 1) * boy * 1.12 + 56, yHarita = Math.round((alt.length ? yAlt + (alt.length - 1) * 40 : yAlt - 56) + 34), hHarita = harita.turkeyHeight(W);
+  const alt = satirla(ctx, b.alt, en); ctx.font = F.dikkat;
+  const dikkat = b.dikkat ? satirla(ctx, b.dikkat, en) : []; // tek cümlelik veri uyarısı
+  const yBaslik = 92, yAlt = yBaslik + (baslik.length - 1) * boy * 1.12 + 56, yDikkat = yAlt + alt.length * 40 + 4, yHarita = Math.round((dikkat.length ? yDikkat + (dikkat.length - 1) * 40 : alt.length ? yAlt + (alt.length - 1) * 40 : yAlt - 56) + 34), hHarita = harita.turkeyHeight(W);
   const yLej = yHarita + hHarita + 36, yKaynak = yLej + 156;
   cv.width = W; cv.height = yKaynak + 40;
 
@@ -29,6 +30,7 @@ export async function ciz(b, harita) {
   ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
   ctx.font = F.baslik; ctx.fillStyle = INK; baslik.forEach((s, i) => ctx.fillText(s, PAY, yBaslik + i * boy * 1.12));
   ctx.font = F.alt; ctx.fillStyle = MUTED; alt.forEach((s, i) => ctx.fillText(s, PAY, yAlt + i * 40));
+  ctx.font = F.dikkat; ctx.fillStyle = KIRMIZI; dikkat.forEach((s, i) => ctx.fillText(s, PAY, yDikkat + i * 40));
 
   ctx.save(); ctx.translate(0, yHarita); harita.drawTurkey(ctx, b.katman, W); ctx.restore();
 
