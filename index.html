@@ -24,7 +24,7 @@
 <link rel="preload" href="kurumsal/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="kurumsal/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="v2/vendor/leaflet.css">
-<link rel="stylesheet" href="v2/css/atlas2.css?v=11">
+<link rel="stylesheet" href="v2/css/atlas2.css?v=12">
 <link rel="stylesheet" href="/menu.css?v=2">
 <script defer src="/menu.js?v=3"></script>
 </head>
@@ -127,6 +127,7 @@
         <label><input type="checkbox" id="kRelief" checked> Kabartma</label>
         <label><input type="checkbox" id="kIl" checked> İl sınırları</label>
         <label><input type="checkbox" id="kKent" checked> İl merkezleri</label>
+        <button type="button" class="btn" id="png" disabled>Haritayı indir (PNG)</button>
         <span class="credit"><span class="fare">Ctrl + tekerlek yakınlaştırır. </span>Sınırlar © <a href="https://www.naturalearthdata.com/">Natural Earth</a>; kabartma © <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Tilezen / Mapzen</a>; <a href="https://leafletjs.com/">Leaflet</a></span>
       </div>
       <p class="notice" id="bildirim" role="status"></p>
@@ -204,6 +205,6 @@
 </footer>
 
 <script src="v2/vendor/leaflet.js"></script>
-<script type="module" src="v2/js/app.js?v=10"></script>
+<script type="module" src="v2/js/app.js?v=12"></script>
 </body>
 </html>
