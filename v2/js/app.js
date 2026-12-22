@@ -228,6 +228,7 @@ async function getYearly(B, code, file) {
     if (!edges) {
       let vals = pooled(ix); if (!vals.length) { vals = []; for (const c of maskList) if (v[c] === v[c]) vals.push(v[c]); }
       edges = vals.length ? (diverging ? divergingEdges(vals) : sequentialEdges(vals, ind.birim === 'gün')) : [0];
+      if (pcOn() && edges[0] < -80) edges = [-80, -60, -40, -20, 0, 20, 40, 60, 80]; // yağış normalin %100'ünden fazla azalamaz
       edgeCache.set(key, edges);
     }
     const edec = decimalsFor(edges), dec = isAy() ? Math.max(edec, st.m === 'egilim' ? 2 : pcOn() || (st.m === 'yil' && ind.birim === 'gün') ? 0 : 1) : edec, cls = new Uint8Array(N); classify(v, edges, cls);
