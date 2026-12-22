@@ -13,5 +13,8 @@
     }
   });
   menu.querySelector('nav').addEventListener('click', () => toggle(false));
+  // /guncel/ (ay ay) atlasın alt görünümüdür; gece yayını menüyü işaretsiz kopyalar
+  if (!menu.querySelector('[aria-current]') && /^\/guncel\/(index\.html)?$/.test(location.pathname))
+    menu.querySelector('nav a[href="/"]').setAttribute('aria-current', 'true');
   button.hidden = false;
 })();

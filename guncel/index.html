@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sıcaklık atlası · İklimAnaliz</title>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sıcaklık, ay ay: 2025 ve 2026 · İklimAnaliz</title>
 <link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="leaflet.css"><link rel="stylesheet" href="design.css"><link rel="stylesheet" href="/menu.css">
 <script defer src="/menu.js"></script>
 </head>
@@ -8,8 +8,7 @@
   <a href="/" aria-label="İklimAnaliz ana sayfa"><img src="/kurumsal/assets/logo-light.svg" alt="İklimAnaliz" width="190" height="60"></a>
   <button type="button" hidden aria-controls="ia-links" aria-expanded="false">Menü ☰</button>
   <nav id="ia-links" aria-label="Ana gezinme">
-    <a href="/">Sıcaklık atlası</a>
-    <a href="/guncel/" aria-current="page">Güncel atlas</a>
+    <a href="/" aria-current="true">Atlas</a>
     <a href="/nabiz/">İklim nabzı</a>
     <a href="/guncel/gelecek.html">Projeksiyonlar</a>
     <a href="/analiz/">Özel analiz</a>
@@ -20,7 +19,7 @@
 </header>
 <main>
 <div class="ia-tools"><a href="#method">Yöntem</a><a href="grid.csv" id="download" download>CSV ↓</a></div>
-<div class="head"><h1>Sıcaklık atlası<span> Türkiye</span></h1><p id="question"></p></div>
+<p class="ia-ust"><a href="/">← Atlas, 1950’den bugüne</a></p><div class="head"><h1>Sıcaklık, ay ay<span> 2025 ve 2026</span></h1><p id="question"></p></div>
 <section class="filters"><label>Gösterge<select id="metric"><option value="6">Sıcak gün ve izleyen gece</option><option value="0">Tropikal gece · Tmin &gt;20 °C</option><option value="1">Sıcak gün · Tmax ≥30 °C</option><option value="2">Çok sıcak gün · Tmax ≥35 °C</option><option value="3">Don günü · Tmin &lt;0 °C</option><option value="4">Ortalama sıcaklık</option><option value="5">Günlük sıcaklık farkı</option></select></label>
 <label>Harita<select id="year"><option value="1">2026</option><option value="0">2025</option><option value="2">2026 − 2025</option></select></label>
 <label>Dönem<select id="month"></select></label></section>

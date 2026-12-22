@@ -19,3 +19,6 @@ main>.ia-tools{margin:0}
  #ia-menu nav a{display:flex;border-top:1px solid #dbe2e4;font-size:14px;white-space:normal}
 }
 @media(max-width:340px){#ia-menu nav{grid-template-columns:1fr}}
+.ia-ust{margin:10px 0 0;font:500 14px/1.4 IAHeader,Arial,sans-serif}
+.ia-ust a{display:inline-flex;align-items:center;min-height:32px;color:#98301e;text-decoration:none}
+.ia-ust a:hover{text-decoration:underline}
