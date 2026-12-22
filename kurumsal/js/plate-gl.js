@@ -31,7 +31,11 @@ export function createGL(host, hero, THREE, opts = {}) {
   canvas.setAttribute('aria-label', 'Türkiye’nin 0,1° ızgara hücrelerinden oluşan, eğik görünümlü üç boyutlu harita. Sütun yüksekliği ve rengi seçili göstergenin değerini gösterir.');
   host.prepend(canvas);
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+  // bağlam burada alınır: kurulamazsa three.js konsola hata yazmadan çağıran düz haritaya döner
+  const attrs = { antialias: true, alpha: true, depth: true, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false };
+  const context = canvas.getContext('webgl2', attrs);
+  if (!context) { canvas.remove(); throw new Error('WebGL2 bağlamı kurulamadı'); }
+  try { renderer = new THREE.WebGLRenderer({ canvas, context, ...attrs }); }
   catch (e) { canvas.remove(); throw e; }
   const { N, ix, iy, meta } = hero;
   const reduce = !!opts.reduceMotion;

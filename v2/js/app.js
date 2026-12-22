@@ -3,6 +3,7 @@ import { INDICES, GROUPS, MODES, THERMAL, THERMAL_STRESS } from './indices.js?v=
 import { RAMPS, sequentialEdges, divergingEdges, classify, decimalsFor } from './colors.js?v=5';
 import { createMap } from './map.js?v=5';
 import { createChart, createMonthChart } from './chart.js?v=5';
+import { supported as paketVar, loadPacked } from './paket.js?v=1';
 
 const HERE = new URL('../', import.meta.url); // v2/ klasörü; sayfa kökten de yüklenebilir
 const BASE = new URL('../veri/indisler/', HERE).href;
@@ -24,6 +25,12 @@ const dayTr = iso => { const [, m, d] = iso.split('-').map(Number); return d + '
 
 async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }
 async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); }
+// Yıllık dizi: önce sıkıştırılmış kopya (paket/<KOD>.ikz, bayt bayt aynı); tarayıcı desteklemiyorsa, dosya yoksa ya da sağlama tutmazsa özgün .bin
+const PAKET_V = 1;
+async function getYearly(B, code, file) {
+  if (paketVar()) { try { return await loadPacked(B + 'paket/' + code + '.ikz?v=' + PAKET_V); } catch (e) { console.warn('sıkıştırılmış dosya kullanılamadı, .bin yükleniyor:', code, e); } }
+  return getBuf(B + file);
+}
 
 (async function main() {
   let meta, cells, provOf, geo, iller;
@@ -113,7 +120,7 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
   const getIndex = code => {
     if (!cache.has(code)) {
       const e = metaOf(code), B = INDICES[code].yagis ? PBASE : BASE;
-      cache.set(code, Promise.all([getBuf(B + e.file), getBuf(B + e.normal_file), getBuf(B + e.trend_file), getCur(code)])
+      cache.set(code, Promise.all([getYearly(B, code, e.file), getBuf(B + e.normal_file), getBuf(B + e.trend_file), getCur(code)])
         .then(([data, normal, trend, cu]) => { const ix = core.parseIndex(e, rootOf(code), { data, normal, trend }, N); ix.cur = cu; return ix; })
         .catch(err => { cache.delete(code); throw err; }));
     }
@@ -221,7 +228,8 @@ async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(
   function renderLegend() {
     const L = cur, [t, s] = modeTitle(), n = L.palette.length;
     let h = `<div class="lg-title"><b>${t}</b><span>${s}</span></div><div class="lg-bar" style="grid-template-columns:repeat(${n},1fr)">` + L.palette.map(c => `<i style="background:${c}"></i>`).join('') + '</div><div class="lg-ticks">';
-    const skip = $('legend').clientWidth / n < 40 ? 2 : 1;
+    $('legend').innerHTML = h + '</div>'; // çubuğun gerçek genişliği ölçülür (masaüstünde şeridin sağ sütunu)
+    const skip = $('legend').querySelector('.lg-bar').clientWidth / n < 40 ? 2 : 1;
     L.edges.forEach((e, k) => { if (k % skip === 0 || skip === 1) h += `<span style="left:${(k + 1) / n * 100}%">${fmtEdge(e, L)}</span>`; });
     h += '</div>';
     let extra = '<span class="lg-x"><i class="miss"></i>Veri yok</span>';
