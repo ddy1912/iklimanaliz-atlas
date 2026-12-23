@@ -1,6 +1,28 @@
 {
+ "clipped": {
+  "1": {
+   "cell": 44749,
+   "province": 448
+  },
+  "3": {
+   "cell": 50711,
+   "province": 550
+  },
+  "6": {
+   "cell": 78375,
+   "province": 822
+  },
+  "12": {
+   "cell": 63063,
+   "province": 571
+  },
+  "24": {
+   "cell": 100819,
+   "province": 966
+  }
+ },
  "version": 1,
- "v": "fa5f52c7e383",
+ "v": "332f626230fa",
  "ncells": 10617,
  "nturkiye": 7958,
  "first": "1950-01",
@@ -58,5 +80,5 @@
    "iller": []
   }
  },
- "generated_utc": "2026-12-22T11:23:42Z"
+ "generated_utc": "2026-12-23T11:15:15Z"
 }
