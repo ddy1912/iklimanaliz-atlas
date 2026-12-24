@@ -3,8 +3,8 @@
  "family": "precipitation",
  "year": 2026,
  "first": "2026-01-01",
- "through": "2026-12-17",
- "days": 351,
+ "through": "2026-12-18",
+ "days": 352,
  "days_in_year": 365,
  "partial": true,
  "ncells": 10617,
@@ -21,7 +21,7 @@
   "seasonal": "DJF = December of the previous year + 1 Jan .. min(through, end of Feb); other seasons start on their first day, missing before",
   "undefined": "the normal is missing where the index is undefined in any of the 30 years (e.g. SDII before the first wet day)"
  },
- "generated_utc": "2026-12-23T10:40:21Z",
+ "generated_utc": "2026-12-24T10:49:19Z",
  "source": "ERA5-Land hourly total precipitation (doi:10.24381/cds.e2161bac), Turkiye local day UTC+3",
  "indices": {
   "PTOT": {
