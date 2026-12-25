@@ -1,0 +1,182 @@
+{
+ "version": 1,
+ "v": "cf1d6efac003",
+ "ncells": 10617,
+ "nturkiye": 7958,
+ "years": {
+  "first": 1950,
+  "last": 2025,
+  "n": 76
+ },
+ "normal_period": [
+  1991,
+  2020
+ ],
+ "comparison_period": [
+  1961,
+  1990
+ ],
+ "trend_periods": [
+  "1950-2025",
+  "1981-2025"
+ ],
+ "dogrulama": {
+  "kis_tn_istasyon": 120,
+  "kis_tn_medyan": -0.56,
+  "kis_tn_en_az": -6.88,
+  "kis_tn_en_cok": 4.63,
+  "fd_istasyon": 24,
+  "fd_fark_gun": 10.11
+ },
+ "kurallar": {
+  "en_az_don_yili": 15,
+  "tavan_payi": 0.25,
+  "fdr": 0.1
+ },
+ "missing": -32768,
+ "source": "ERA5-Land, günlük, UTC+3",
+ "cells": "../indisler/cells.bin",
+ "ham_sha256": "643e6ca4e9b83944667c534f5db735e132ff32ff2f2aa967f53a953d4208585e",
+ "indices": {
+  "GSL": {
+   "unit": "gün",
+   "scale": 1.0,
+   "slope_scale": 0.01,
+   "file": "GSL.ikz",
+   "normal_file": "GSL_normal.bin",
+   "trend_file": "GSL_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "hesaplanan": 7430,
+     "anlamli": 4350,
+     "ortanca": 2.73
+    },
+    "1981-2025": {
+     "hesaplanan": 7351,
+     "anlamli": 7127,
+     "ortanca": 9.13
+    }
+   }
+  },
+  "LSF": {
+   "unit": "DOY",
+   "scale": 1.0,
+   "slope_scale": 0.01,
+   "file": "LSF.ikz",
+   "normal_file": "LSF_normal.bin",
+   "trend_file": "LSF_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "hesaplanan": 7507,
+     "anlamli": 661,
+     "ortanca": -0.42
+    },
+    "1981-2025": {
+     "hesaplanan": 7525,
+     "anlamli": 1469,
+     "ortanca": -2.0
+    }
+   },
+   "normal_yok": 80
+  },
+  "FAF": {
+   "unit": "DOY",
+   "scale": 1.0,
+   "slope_scale": 0.01,
+   "file": "FAF.ikz",
+   "normal_file": "FAF_normal.bin",
+   "trend_file": "FAF_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "hesaplanan": 7444,
+     "anlamli": 439,
+     "ortanca": 0.83
+    },
+    "1981-2025": {
+     "hesaplanan": 7451,
+     "anlamli": 3880,
+     "ortanca": 2.68
+    }
+   },
+   "normal_yok": 84
+  },
+  "FFP": {
+   "unit": "gün",
+   "scale": 1.0,
+   "slope_scale": 0.01,
+   "file": "FFP.ikz",
+   "normal_file": "FFP_normal.bin",
+   "trend_file": "FFP_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "hesaplanan": 7790,
+     "anlamli": 1131,
+     "ortanca": 1.27
+    },
+    "1981-2025": {
+     "hesaplanan": 7791,
+     "anlamli": 6438,
+     "ortanca": 4.92
+    }
+   }
+  },
+  "GDD5": {
+   "unit": "°C·gün",
+   "scale": 0.5,
+   "slope_scale": 0.05,
+   "file": "GDD5.ikz",
+   "normal_file": "GDD5_normal.bin",
+   "trend_file": "GDD5_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "hesaplanan": 7958,
+     "anlamli": 7791,
+     "ortanca": 54.8
+    },
+    "1981-2025": {
+     "hesaplanan": 7958,
+     "anlamli": 7958,
+     "ortanca": 133.6
+    }
+   }
+  },
+  "GDD10": {
+   "unit": "°C·gün",
+   "scale": 0.5,
+   "slope_scale": 0.05,
+   "file": "GDD10.ikz",
+   "normal_file": "GDD10_normal.bin",
+   "trend_file": "GDD10_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "hesaplanan": 7958,
+     "anlamli": 7903,
+     "ortanca": 43.7
+    },
+    "1981-2025": {
+     "hesaplanan": 7958,
+     "anlamli": 7958,
+     "ortanca": 100.65
+    }
+   }
+  }
+ },
+ "continentality": {
+  "Gorczynski": {
+   "scale": 0.01,
+   "onceki_file": "Gorczynski_1961_1990.bin",
+   "normal_file": "Gorczynski_normal.bin"
+  },
+  "Conrad": {
+   "scale": 0.01,
+   "onceki_file": "Conrad_1961_1990.bin",
+   "normal_file": "Conrad_normal.bin"
+  },
+  "Kerner": {
+   "scale": 0.01,
+   "onceki_file": "Kerner_1961_1990.bin",
+   "normal_file": "Kerner_normal.bin"
+  }
+ },
+ "generated_utc": "2026-12-25T09:53:36Z"
+}

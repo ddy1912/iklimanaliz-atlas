@@ -1,0 +1,14 @@
+/* Ortak düzen ../kuraklik/kuraklik.css dosyasındadır; burada yalnız bu sayfaya özgü olanlar var. */
+.lej2{grid-column:1;padding:8px 0 12px;display:flex;flex-wrap:wrap;gap:6px 20px;align-items:flex-start;font-size:13px;color:var(--muted)}
+.lej2 .cubuk{display:flex;flex:0 1 620px;min-width:0}.lej2 .cubuk span{flex:1;min-width:0;position:relative;height:13px;margin-bottom:20px;box-shadow:inset 0 1px rgba(22,46,64,.3),inset 0 -1px rgba(22,46,64,.3)}.lej2 .cubuk span:first-child{border-left:1px solid rgba(22,46,64,.3)}.lej2 .cubuk span:last-child{border-right:1px solid rgba(22,46,64,.3)}
+.lej2 .cubuk i{position:absolute;top:15px;left:100%;transform:translateX(-50%);font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lej2 .yan{display:flex;align-items:center;gap:7px}
+.lej2 .soluk{background-image:radial-gradient(rgba(22,46,64,.62) 1.6px,transparent 1.8px);background-size:9px 7px}
+#gos{max-width:100%}
+.anahtar{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.chart{position:relative}.chart .ct{font:400 11.5px var(--sans);fill:var(--muted)}
+#karsi{margin-top:18px;max-width:620px}#karsi th{position:static;background:none}#karsi tbody th{font-weight:500}#karsi td,#karsi thead th:not(:first-child){text-align:right}#karsi tr[aria-current] th{font-weight:650;color:var(--red)}
+#tablo td:nth-child(n+2),#tablo thead th:nth-child(n+2){text-align:right}
+.tanim{margin:0;font-size:14.5px}.tanim dt{font-weight:600}.tanim dd{margin:0 0 9px;color:#2d4553}
+@media(max-width:900px){.durum #siralar{order:6}.lej2{order:5}.lej2 .cubuk{flex-basis:100%}}
+@media(max-width:420px){#gos{width:100%;flex:1}#kip,#donem{width:100%}#kip button,#donem button{flex:1}.lej2{font-size:12px}}

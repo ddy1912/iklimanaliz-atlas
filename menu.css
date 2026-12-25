@@ -11,7 +11,7 @@
 #ia-menu button{display:none;color:inherit;background:transparent;border:1px solid #9faeb4;border-radius:4px;font:inherit;padding:0 12px;min-height:44px;cursor:pointer}
 .ia-tools{display:flex;flex-wrap:wrap;gap:0 22px;justify-content:flex-end;margin:0 3%;border-bottom:1px solid #c7d1d4;font-size:14px}
 main>.ia-tools{margin:0}
-@media(max-width:1240px){
+@media(max-width:1279px){
  #ia-menu img{width:150px}
  #ia-menu button:not([hidden]){display:block}
  #ia-menu button[aria-expanded=false]:not([hidden])+nav{display:none}
