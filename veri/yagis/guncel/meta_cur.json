@@ -21,7 +21,7 @@
   "seasonal": "DJF = December of the previous year + 1 Jan .. min(through, end of Feb); other seasons start on their first day, missing before",
   "undefined": "the normal is missing where the index is undefined in any of the 30 years (e.g. SDII before the first wet day)"
  },
- "generated_utc": "2026-12-25T11:02:18Z",
+ "generated_utc": "2026-12-25T19:35:07Z",
  "source": "ERA5-Land hourly total precipitation (doi:10.24381/cds.e2161bac), Turkiye local day UTC+3",
  "indices": {
   "PTOT": {
