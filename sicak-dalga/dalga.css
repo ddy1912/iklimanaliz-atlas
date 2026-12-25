@@ -38,6 +38,10 @@
 tr.cur td{background:var(--tint)}
 select{font:500 15px var(--sans);min-height:40px;padding:0 10px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:0;max-width:100%}
 .egilim{font-size:15px;line-height:1.55;max-width:46em;color:#2d4553}
+.notm{max-width:44em}
+.notm p{margin:12px 0 0;font-size:16px;line-height:1.6;color:#2d4553}
+.notm .git{font-size:inherit;padding:0;margin:0;min-height:0;display:inline}
+.notm .kaynak{font-size:13px;color:var(--muted)}
 .method b{font-weight:600;color:var(--ink)}
 @media(max-width:860px){
   .olay{grid-template-columns:1fr}
