@@ -125,7 +125,10 @@
     D.head = { ytd: ytd, nrm: nrm, an: an, rank: rank, n: n, md1: md1, y: y };
     if (md1 < 30 && D.complete === y - 1) return yeniYil(t, an);   // ocak: birkaç günlük ortalama yıl gibi sunulmaz
     // |fark| < 0,25 °C: yıllar arası oynaklığın (~0,6–0,7 °C) çok altında; "sıcak/soğuk" demek abartı olur
-    $('baslik').textContent = Math.abs(an) < 0.25
+    if (y === D.complete) $('baslik').textContent = Math.abs(an) < 0.25   // 31 Aralık verisi geldi: yıl tamam
+      ? y + ' normale çok yakın geçti (' + f(an, 2, true) + ' °C)'
+      : y + ' normalden ' + f(Math.abs(an), 2) + ' °C ' + (an >= 0 ? 'sıcak' : 'soğuk') + ' geçti';
+    else $('baslik').textContent = Math.abs(an) < 0.25
       ? y + ' şimdiye kadar normale çok yakın (' + f(an, 2, true) + ' °C)'
       : y + ' şimdiye kadar normalden ' + f(Math.abs(an), 2) + ' °C ' + (an >= 0 ? 'sıcak' : 'soğuk');
     var win0 = '1 Ocak – ' + t.d + ' ' + MON[t.m - 1] + ' ' + y;
