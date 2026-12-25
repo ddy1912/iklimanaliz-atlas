@@ -38,7 +38,7 @@ export function createChart(host, { height = 220, compact = false, onHover = () 
     const nx0 = xs(1991) - pw / n / 2, nx1 = xs(2020) + pw / n / 2;
     s += `<defs><pattern id="hW${uid}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><line x1="0" y1="0" x2="0" y2="5" stroke="${WARM}" stroke-width="2.4"/></pattern><pattern id="hC${uid}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><line x1="0" y1="0" x2="0" y2="5" stroke="${COLD}" stroke-width="2.4"/></pattern></defs>`;
     s += `<rect x="${nx0}" y="${top}" width="${nx1 - nx0}" height="${ph}" fill="#eef2f1"/>`;
-    for (let v = y0; v <= y1 + 1e-9; v += step) { const y = ys(v); s += `<line x1="${M.l}" x2="${W - M.r}" y1="${y}" y2="${y}" stroke="#d3dcdf" stroke-width="1"/><text x="${M.l - 6}" y="${y + 4}" text-anchor="end" class="ct">${fmt(+v.toFixed(6), tdec)}</text>`; }
+    for (let v = y0; v <= y1 + 1e-9; v += step) { const y = ys(v); s += `<line x1="${M.l}" x2="${W - M.r}" y1="${y}" y2="${y}" stroke="#d3dcdf" stroke-width="1"/><text x="${M.l - 6}" y="${y + 4}" text-anchor="end" class="ct">${model.tick ? model.tick(v) : fmt(+v.toFixed(6), tdec)}</text>`; }
     const every = W < 420 ? 20 : 10;
     for (let yr = Math.ceil(years[0] / every) * every; yr <= lastYear; yr += every) s += `<text x="${xs(yr)}" y="${height - 6}" text-anchor="middle" class="ct">${yr}</text><line x1="${xs(yr)}" x2="${xs(yr)}" y1="${top + ph}" y2="${top + ph + 4}" stroke="#4a5f6d"/>`;
     // çubuklar
