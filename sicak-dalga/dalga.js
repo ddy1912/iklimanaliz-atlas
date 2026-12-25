@@ -113,7 +113,7 @@ function adres(yaz) { if (!yaz) return; const q = new URLSearchParams(); q.set('
 let altlik = null, cur = null; const yillar = new Map();
 const hazirla = () => altlik ??= (async () => {
   const buf = async u => { const r = await fetch(new URL(u, KOK)); if (!r.ok) throw new Error(u); return r; };
-  const [cb, pb, geo, iller, M, P] = await Promise.all([buf('veri/indisler/cells.bin').then(r => r.arrayBuffer()), buf('veri/indisler/province_of_cell.bin').then(r => r.arrayBuffer()), buf('v2/data/geo.json').then(r => r.json()), buf('v2/data/iller.json').then(r => r.json()), import('../v2/js/map.js?v=8'), import('../v2/js/paket.js?v=2')]);
+  const [cb, pb, geo, iller, M, P] = await Promise.all([buf('veri/indisler/cells.bin').then(r => r.arrayBuffer()), buf('veri/indisler/province_of_cell.bin').then(r => r.arrayBuffer()), buf('v2/data/geo.json').then(r => r.json()), buf('v2/data/iller.json').then(r => r.json()), import('../v2/js/map.js?v=9'), import('../v2/js/paket.js?v=2')]);
   const cells = parseCells(cb), il = parseProvinces(pb, cells.N), once = ['İstanbul', 'Ankara', 'İzmir', 'Antalya', 'Adana', 'Trabzon', 'Diyarbakır', 'Van', 'Erzurum', 'Konya', 'Samsun', 'Şanlıurfa', 'Sivas', 'Kayseri', 'Bursa', 'Muğla', 'Edirne', 'Kars'];
   const labels = iller.map(i => ({ name: i.ad, lon: i.lon, lat: i.lat, rank: once.indexOf(i.ad) + 1 || 99 })).sort((a, b) => a.rank - b.rank);
   const metin = c => `${iller[il[c]].ad}, ${f(cells.lat[c])}° K ${f(cells.lon[c])}° D: ${KATMAN[st.k].metin(cur.v[c])}`;

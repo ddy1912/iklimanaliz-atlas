@@ -1,6 +1,6 @@
 // İki harita: (1) Leaflet üzerinde alan seçim haritası, (2) sonuç haritası (tuval; yazdırmada da çıkar).
 import { pointInPoly, core } from './engine.js?v=6';
-import { RENK, ALAN, altlik, haritaAyar, yakinlik } from './altlik.js?v=3';
+import { RENK, ALAN, altlik, haritaAyar, yakinlik, kaydirma } from './altlik.js?v=4';
 
 const WATER = RENK.su, LAND = RENK.komsu, INK = '#162e40', RED = '#a7311d';
 
@@ -8,7 +8,7 @@ export function createSelMap(host, { geo, cells, provOf, tabs, getState, onProvT
   const L = window.L;
   const map = L.map(host, haritaAyar);
   const ext = L.latLngBounds(ALAN);
-  map.fitBounds(ext, { padding: [4, 4] }); map.setMinZoom(map.getZoom() - 1);
+  map.fitBounds(ext, { padding: [4, 4] }); map.setMinZoom(map.getZoom() - 1); const ilkGorunum = kaydirma(map);
   const ll = ring => ring.map(([x, y]) => [y, x]);
   const rend = L.canvas({ padding: .3 });
   altlik(L, map, geo, rend);
@@ -58,9 +58,9 @@ export function createSelMap(host, { geo, cells, provOf, tabs, getState, onProvT
       }
     },
     fit(list) {
-      if (!list.length) { map.fitBounds(ext, { padding: [4, 4] }); return; }
+      if (!list.length) { map.fitBounds(ext, { padding: [4, 4], animate: false }); ilkGorunum(); return; }
       let la0 = 99, la1 = -99, lo0 = 99, lo1 = -99; for (const c of list) { la0 = Math.min(la0, cells.lat[c]); la1 = Math.max(la1, cells.lat[c]); lo0 = Math.min(lo0, cells.lon[c]); lo1 = Math.max(lo1, cells.lon[c]); }
-      map.fitBounds([[la0 - .15, lo0 - .15], [la1 + .15, lo1 + .15]], { padding: [10, 10], maxZoom: 9 });
+      map.fitBounds([[la0 - .15, lo0 - .15], [la1 + .15, lo1 + .15]], { padding: [10, 10], maxZoom: 9, animate: false }); ilkGorunum();
     },
     invalidate() { map.invalidateSize(); },
   };

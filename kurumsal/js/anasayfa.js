@@ -167,5 +167,6 @@ function webglVar() {
   const ck = cityOrder.find(([n]) => n === 'Kırşehir') || cityOrder[0];
   select(cityCell(ck[1]), false, ck[1]);
   await mount();
+  if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();   // içerik dolunca hedef aşağı kaymış olur
   window.__home = { st, push, select, hero };
 })();

@@ -2,7 +2,7 @@ import * as core from './core.js?v=6';
 import { INDICES, GROUPS, MODES, THERMAL, THERMAL_STRESS } from './indices.js?v=8';
 import { YAGIS_DUZEY, YAGIS_EGILIM, ISINMA_ESKI } from './uyari.js?v=2';
 import { RAMPS, sequentialEdges, divergingEdges, classify, decimalsFor } from './colors.js?v=5';
-import { createMap } from './map.js?v=8';
+import { createMap } from './map.js?v=9';
 import { createChart, createMonthChart } from './chart.js?v=9';
 import { supported as paketVar, loadPacked } from './paket.js?v=2';
 
@@ -130,7 +130,7 @@ async function getYearly(B, code, file) {
     if (st.m === 'egilim') p.set('d', st.d);
     if (st.m === 'fark') { p.set('a', st.a); p.set('b', st.b); }
     if (st.il >= 0) p.set('il', provSlug[st.il]); else if (st.cell >= 0) p.set('h', st.cell);
-    history.replaceState(null, '', '?' + p);
+    history.replaceState(null, '', '?' + p + location.hash);
   }
 
   // ---- gösterge verisi (tembel) ----
@@ -576,7 +576,7 @@ async function getYearly(B, code, file) {
   $('oynat').addEventListener('click', () => {
     if (timer) { stopPlay(); return; }
     const b = $('oynat'); b.textContent = 'Durdur'; b.setAttribute('aria-pressed', 'true'); b.setAttribute('aria-label', 'Oynatmayı durdur');
-    if (st.y >= yMaxNow()) st.y = Y0 - 1;
+    if (st.y >= Y1) st.y = Y0 - 1;
     timer = setInterval(() => { if (st.y >= yMaxNow()) { stopPlay(); return; } st.y++; refresh(); }, 420);
   });
 
@@ -706,6 +706,7 @@ async function getYearly(B, code, file) {
   layerOpts();
   if (st.il >= 0) ilSel.value = st.il;
   await refresh();
+  if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();   // içerik dolunca hedef aşağı kaymış olur
   if (st.cell >= 0) mapApi.flyTo(cells.lon[st.cell], cells.lat[st.cell]);
   window.__atlas = { st, core, getTherm, getIndex, getAylik, cells, get cur() { return cur; }, refresh, selectCell, selectProvince, mapApi };
 })();

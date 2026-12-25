@@ -1,7 +1,7 @@
 // Kuraklık sayfası. Bütün sayılar ve cümleler veri/kuraklik/ paketinden üretilir (yazan: tubitak-era5-drive ia/drought/build.py).
 import * as core from '../v2/js/core.js?v=5';
 import { RAMPS } from '../v2/js/colors.js?v=5';
-import { createMap } from '../v2/js/map.js?v=8';
+import { createMap } from '../v2/js/map.js?v=9';
 import { loadPacked, supported } from '../v2/js/paket.js?v=2';
 
 const $ = id => document.getElementById(id), KOK = new URL('../', import.meta.url).href, VERI = KOK + 'veri/kuraklik/', MISS = core.MISSING;
@@ -177,9 +177,9 @@ function grafik(host, { gez, sec }) {
   iller.forEach((x, j) => $('il').add(new Option(x.ad, j)));
   $('olcek').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.k = +b.dataset.k; ayaGit(st.i); seriYukle(); } });
   $('ay').addEventListener('change', e => ayaGit(Math.floor(st.i / 12) * 12 + +e.target.value)); $('yil').addEventListener('change', e => ayaGit(+e.target.value * 12 + st.i % 12));
-  $('once').addEventListener('click', () => ayaGit(st.i - 1)); $('sonra').addEventListener('click', () => ayaGit(st.i + 1)); $('enson').addEventListener('click', () => ayaGit(SON));
+  $('once').addEventListener('click', () => ayaGit(st.i - 1)); $('sonra').addEventListener('click', () => ayaGit(st.i + 1)); $('enson').addEventListener('click', () => { ayaGit(SON); $('once').focus(); });
   $('il').addEventListener('change', e => { st.il = +e.target.value; st.c = -1; st.tik = 'il'; secimDegisti(); });
-  $('iller').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.il = +b.dataset.il; st.c = -1; secimDegisti(); } });
+  $('iller').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.il = +b.dataset.il; st.c = -1; st.tik = 'il'; secimDegisti(); } });
   document.querySelectorAll('[data-tik]').forEach(b => b.addEventListener('click', () => { st.tik = b.dataset.tik; if (st.tik === 'il') st.c = -1; else if (st.c < 0) st.c = core.cellAt(cells, iller[st.il].lon, iller[st.il].lat); if (st.c >= 0 && sira[st.c] < 0) st.c = TR[ilHuc[st.il][0]]; if (st.c >= 0) st.il = prov[st.c]; secimDegisti(); }));
   document.querySelectorAll('[data-ara]').forEach(b => b.addEventListener('click', () => { st.ara = +b.dataset.ara; esitle(); grafik1(); grafik2(); }));
   const kaynak = '# Kaynak: ERA5-Land (Copernicus), iklimanaliz.com.tr; SPI, referans ' + meta.reference.join('-'), nokta = x => (x === MISS ? '' : (x * ADIM).toFixed(2));
