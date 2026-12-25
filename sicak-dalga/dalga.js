@@ -148,9 +148,20 @@ async function png() {
 
 // ---------- listeler ----------
 const dugme = (o, yil = true) => `<button type="button" class="git" data-id="${o.id}">${aralik(o.bas, o.bit, yil)}</button>${im(o)}`;
+// Araştırma notu 1950–2025 arşivi için yazıldı. Sayılar veriden gelir; dayandığı sıralama değişirse not gizlenir (YILLIK_BAKIM.md).
+function arastirmaNotu(L, u) {
+  const h = D.O[D.no.get('2024-06-01')], top = y => D.O.filter(o => o.yil === y).reduce((t, o) => t + o.siddet, 0), [a, b] = L;
+  if (D.a.son_yil !== 2025 || a.id !== '2023-08-03' || b.id !== '2025-07-21' || !h || !u || u.tek[0] !== b.bas || D.O.some(o => o.yil !== 2025 && top(o.yil) >= top(2025))) return false;
+  const parca = D.O.filter(o => o.tek && o.tek[0] === u.tek[0]).length, gun = (Date.parse(u.tek[1]) - Date.parse(u.tek[0])) / 864e5 + 1;
+  $('notMetin').innerHTML = `<p>Yanıt, “şiddetli”den ne anladığımıza bağlı. Her günü yılın o günü için sıcak sayılan sınırla karşılaştırıp aşımları toplarsak ilk sırayı ${dugme(h)} alır: yaz başında bu kadar uzun ve yaygın sıcak alışılmış değildir. Yazın en sıcak günlerini ölçü alan yukarıdaki listede ise aynı dalga ancak ${h.sira}. sıradadır.</p>
+<p>Listenin başında ${dugme(a)} var (${f(a.siddet)}). Hemen ardından ${dugme(b)} geliyor (${f(b.siddet)}). Bu ikisinin sırası, bir dalganın nerede bittiğini nasıl belirlediğimize göre değişiyor. Biz ${aralik(u.tek[0], u.tek[1])} arasında ${parca} ayrı dalga sayıyoruz. HWMId’nin kendi eşiği bunları ${gun} günlük tek bir dalgada birleştiriyor ve ${f(u.tek[2])} puanla ilk sıraya koyuyor. Bir yılın bütün dalgalarını topladığımızda da 2025 önde: ${f(top(2025))}’ye karşı 2023’te ${f(top(2023))}.</p>
+<p>HWMId’nin iki hesabında da ilk iki sırayı 2023 ve 2025 paylaşıyor.</p>
+<p class="kaynak">Araştırma notu, 25 Aralık 2026. 1950–2025 Mayıs–Eylül dalgaları, ERA5-Land. İstasyon ölçümleriyle ayrıca sınanmadı.</p>`;
+  $('not').hidden = false; return true;
+}
 function sira() {
   const L = D.sirali.slice(0, 10), u = D.O.filter(o => o.tek && o.tek[2] > L[0].siddet).sort((a, b) => b.tek[2] - a.tek[2])[0];
-  if (u) $('siraNot').textContent = ` HWMId’nin kendi eşiğiyle bazı dalgalar birleşir: ${aralik(u.tek[0], u.tek[1])} tek dalga sayılır ve ${f(u.tek[2])} ile ilk sıraya geçer.`;
+  if (!arastirmaNotu(L, u) && u) $('siraNot').textContent = ` HWMId’nin kendi eşiğiyle bazı dalgalar birleşir: ${aralik(u.tek[0], u.tek[1])} tek dalga sayılır ve ${f(u.tek[2])} ile ilk sıraya geçer.`;
   $('sira').innerHTML = '<caption class="sr">Şiddete göre ilk on dalga</caption><thead><tr><th scope="col">Sıra</th><th scope="col" style="text-align:left">Dalga</th><th scope="col">Süre</th><th scope="col" class="dar0">En geniş alan</th><th scope="col" class="dar0">En yüksek sıcaklık</th><th scope="col">Şiddet</th><th scope="col" class="b"><span class="sr">Çubuk</span></th></tr></thead><tbody>' +
     L.map(o => `<tr data-id="${o.id}"><td>${o.sira}</td><td style="text-align:left">${dugme(o)}</td><td>${o.sure} gün</td><td class="dar0">%${f(o.alan_pay, 0)}</td><td class="dar0">${f(o.tmax)} °C, ${o.tmax_il}</td><td>${f(o.siddet)}</td><td class="b"><span class="bar" style="width:${(o.siddet / L[0].siddet * 100).toFixed(1)}%"></span></td></tr>`).join('') + '</tbody>';
 }
