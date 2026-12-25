@@ -1,5 +1,5 @@
 import { createDailyClient, cellAt } from './daily-client.mjs';
-import { ALAN, altlik, haritaAyar, yakinlik } from '../js/altlik.js?v=3';
+import { ALAN, altlik, haritaAyar, yakinlik, kaydirma } from '../js/altlik.js?v=4';
 
 // Read-only public data endpoint. Change here after a custom domain is verified.
 export const ENDPOINT = 'https://iklimanaliz-veri.dugun-albumu.workers.dev';
@@ -294,7 +294,7 @@ function start(){
     if(!window.L) fail('Harita bileşeni açılamadı.');
     const L=window.L;
     map=L.map('dailyMap',haritaAyar);yakinlik(L,map);
-    map.fitBounds(ALAN,{padding:[4,4]});map.setMinZoom(map.getZoom()-1);
+    map.fitBounds(ALAN,{padding:[4,4]});map.setMinZoom(map.getZoom()-1);kaydirma(map);
     map.createPane('dailySelection').style.zIndex=450;
     const c=coords();marker=L.rectangle([[c.lat-.05,c.lon-.05],[c.lat+.05,c.lon+.05]],{color:'#a7311d',weight:2,fillColor:'#a7311d',fillOpacity:.45,interactive:false,pane:'dailySelection'}).addTo(map);
     map.on('click',e=>{try{const c=cellAt(e.latlng.lat,e.latlng.lng);reset();setCell(c,true)}catch{tell('Bu konum arşivin dışında.',true)}});

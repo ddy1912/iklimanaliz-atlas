@@ -95,6 +95,6 @@ details{margin-top:18px}summary{cursor:pointer;padding:8px 0;font-weight:500}
  .gun thead th{width:80px}
 }
 @media(max-width:560px){.yil text.ara{display:none}}
-@media(max-width:480px){.komsular{grid-template-columns:1fr 1fr;gap:0 18px}.iller{columns:2;column-gap:18px}.komsular span,.iller span{font-size:14px}.komsular li,.iller li{font-size:16px}}
+@media(max-width:480px){.komsular{grid-template-columns:1fr 1fr;gap:0 18px}.iller{columns:2;column-gap:12px}.komsular span,.iller span{font-size:14px}.komsular li{font-size:16px}.iller li{font-size:14.5px}.iller span{font-size:13px;white-space:nowrap;padding-left:5px}}
 @media(max-width:340px){.komsular{grid-template-columns:1fr}.iller{columns:1}}
 @media print{#ia-menu,.dugme,details{display:none}}

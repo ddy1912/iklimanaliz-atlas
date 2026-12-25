@@ -1,7 +1,7 @@
 // Don ve büyüme mevsimi sayfası. Bütün sayılar ve cümleler veri/don/ paketinden üretilir (yazan: tubitak-era5-drive ia/agro/sayfa.py).
 import * as core from '../v2/js/core.js?v=5';
 import { RAMPS, divergingEdges, classify, decimalsFor } from '../v2/js/colors.js?v=5';
-import { createMap } from '../v2/js/map.js?v=8';
+import { createMap } from '../v2/js/map.js?v=9';
 import { createChart } from '../v2/js/chart.js?v=10';
 import { loadPacked, supported } from '../v2/js/paket.js?v=2';
 
@@ -109,7 +109,7 @@ const KAR = k => IND[k].tur === 'indis', TAR = k => IND[k].tur === 'tarih';
     for (const c of TR) { if (cls[c] === 255) { cls[c] = R.length; bosVar = true; } else if (egilim && !KAR(st.g) && P.fdr(st.d, c) !== 1) { sig[c] = 0; solukVar = true; } }
     harita.setLayer({ cls, palette: palet, sig });
     const kare = (r, s = '') => `<i class="kare ${s}" style="background-color:${r}"></i>`;
-    $('lej').innerHTML = `<div class="cubuk" role="img" aria-label="Renk sınırları: ${kenarYazi.join(', ')}">` + R.map((r, i) => `<span style="background:${r}">${i < kenar.length && (kenar.length < 9 || innerWidth > 500 || i % 2 === 0) ? `<i>${kenarYazi[i]}</i>` : ''}</span>`).join('') + '</div>'
+    $('lej').innerHTML = `<div class="cubuk" role="img" aria-label="Renk sınırları: ${kenarYazi.join(', ')}">` + R.map((r, i) => `<span style="background:${r}">${i < kenar.length && (innerWidth > 500 || (kenar.length < 9 && (egilim || I.tur !== 'tarih')) || i % 2 === 0) ? `<i>${kenarYazi[i]}</i>` : ''}</span>`).join('') + '</div>'
       + `<span class="yan">${lejBirim()}</span>` + (solukVar ? `<span class="yan">${kare('#d8dcdb', 'soluk')}Anlamlı değil</span>` : '') + (bosVar ? `<span class="yan">${kare(BOS)}${bosYazi().charAt(0).toLocaleUpperCase('tr') + bosYazi().slice(1)}</span>` : '');
   }
   const lejBirim = () => { const t = IND[st.g].tur; return st.kip === 'egilim' ? (KAR(st.g) ? 'İndis farkı' : `${t === 'tarih' ? 'Gün' : t === 'gün' ? 'Gün' : t} / 10 yıl${t === 'tarih' ? ' (eksi: erken)' : ''}`) : t === 'tarih' ? 'Tarih' : t === 'gün' ? 'Gün' : t === 'indis' ? 'İndis' : t; };

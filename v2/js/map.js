@@ -13,8 +13,10 @@ export function createMap(host, o) {
   L.control.zoom({ position: 'topright', zoomInTitle: 'Yakınlaştır', zoomOutTitle: 'Uzaklaştır' }).addTo(map);
   const extent = L.latLngBounds([[35.7, 25.5], [42.4, 45.15]]);
   let userMoved = false, homing = false;
-  const home = () => { homing = true; map.setMinZoom(2); map.fitBounds(extent, { padding: [8, 8] }); map.setMinZoom(map.getZoom()); homing = false; userMoved = false; };
-  home();
+  // Dokunmatik ekranda, harita ilk görünümündeyken parmak hareketi sayfayı kaydırır; yakınlaştırılınca haritayı sürükler.
+  const surukle = () => { if (matchMedia('(pointer: coarse)').matches) map.dragging[map.getZoom() > map.getMinZoom() + .05 ? 'enable' : 'disable'](); };
+  const home = () => { homing = true; map.setMinZoom(2); map.fitBounds(extent, { padding: [8, 8] }); map.setMinZoom(map.getZoom()); homing = false; userMoved = false; surukle(); };
+  map.on('zoomend resize', surukle); home(); surukle();
   const Home = L.Control.extend({ options: { position: 'topright' }, onAdd() {
     const d = L.DomUtil.create('div', 'leaflet-bar'), a = L.DomUtil.create('a', 'home', d);
     a.href = '#'; a.title = 'Türkiye’nin tamamı'; a.setAttribute('role', 'button'); a.setAttribute('aria-label', 'Türkiye’nin tamamını göster'); a.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7l6-5.5L13 7M3 6v6.5h3V9h2v3.5h3V6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
@@ -143,7 +145,8 @@ export function createMap(host, o) {
     const d = e.shiftKey && { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
     if (d) { e.preventDefault(); e.stopImmediatePropagation(); o.onNudge && o.onNudge(...d); }
   }, true);
-  host.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { const c = cellFrom(map.getCenter()); if (c >= 0) { e.preventDefault(); o.onPick(c); } } });
+  host.addEventListener('keydown', e => { if (e.target !== host) return;   // düğmeler kendi işini yapar
+    if (e.key === 'Enter' || e.key === ' ') { const c = cellFrom(map.getCenter()); if (c >= 0) { e.preventDefault(); o.onPick(c); } } });
   new ResizeObserver(() => { map.invalidateSize(); if (!userMoved) home(); paint(); }).observe(host);
 
   return {

@@ -1,7 +1,7 @@
 import * as E from './engine.js?v=6';
 import { openData, browserIO, resolveIndicator, loadIndex, loadCur, SEASONS } from './data.js?v=6';
 import { drawChart, legendHTML } from './chart.js?v=6';
-import { createSelMap, drawResultMap } from './maps.js?v=6';
+import { createSelMap, drawResultMap } from './maps.js?v=7';
 import { RAMPS, divergingEdges, decimalsFor } from '../../v2/js/colors.js';
 import { fmt, sgn, fmtP, birimli, farkB } from './engine.js?v=6';
 
@@ -29,6 +29,11 @@ async function main() {
   yillar(D.fams[0].meta.years); tabs = E.provTables(iller);
   S = E.decodeState(location.search.slice(1), DEFAULT);
   S = { ...DEFAULT, ...S };
+  { // adresteki yıllar veri aralığının dışındaysa ya da çok kısaysa varsayılana dönülür
+    const uy = (a, b, n) => a >= Y_MIN && b <= Y_MAX && b - a >= n;
+    if (!uy(S.from, S.to, 7)) { S.from = DEFAULT.from; S.to = DEFAULT.to; }
+    if (S.cmp && !(uy(...S.A, 4) && uy(...S.B, 4))) { S.A = DEFAULT.A; S.B = DEFAULT.B; }
+  }
   S.ind = S.ind.filter(id => D.catalog.byId.has(id)); if (!S.ind.length) S.ind = ['TMEAN'];
   uiMode = S.area ? S.area.type : 'il'; if (S.area) memo[S.area.type] = S.area;
   buildIl(); buildInd(); buildPresets(); buildSeasonOptions();
@@ -290,7 +295,7 @@ async function renderResMap(run, my) {
 
 // ---------- çıktı ----------
 function downloadCsv() {
-  if (!lastRun) return;
+  if (!lastRun) { $('outStatus').textContent = 'Önce alan ve gösterge seçin.'; return; }
   const { results, info } = lastRun, yrs = [...new Set(results.flatMap(x => x.r.years))].sort((a, b) => a - b);
   const items = results.map(({ it, r }) => ({ code: it.code, fam: it.fam, name: itemName(it), unit: it.unit, season: '', r: { ...r, series: yrs.map(y => { const k = r.years.indexOf(y); return k < 0 ? NaN : r.series[k]; }) } }));
   const csv = E.buildCsv({ areaText: E.describeArea(S.area, tabs), cellInfo: info, url: shareUrl(), items, years: yrs, stamp: new Date().toISOString().slice(0, 10) });

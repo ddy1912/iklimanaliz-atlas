@@ -33,7 +33,7 @@ function update(){
  by('hint').textContent=by('model').selectedOptions[0].text+' · '+by('ssp').value+' · '+by('time').value;
  by('trend').textContent=by('ssp').value+' · '+(spread?'Açıklık':'Değişim')+' (°C)';
  by('seq').innerHTML=Array.from(by('time').options,(o,i)=>'<button class="lrow" aria-pressed="'+(i===j)+'">'+o.text+'<i style="width:'+Math.abs(r[5][idx-j+i])*10+'%"></i><b>'+num(r[5][idx-j+i])+'</b></button>').join('');
- by('seq').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{by('time').selectedIndex=i;update()});
+ by('seq').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{by('time').selectedIndex=i;update();by('seq').querySelectorAll('button')[i].focus()});
  by('models').innerHTML=names.map(n=>{let v=at(coarse[n],x,y)[idx];return '<div class="lrow">'+n+'<i style="width:'+Math.abs(v)*10+'%"></i><b>'+signed(v)+'</b></div>'}).join('');
  const a=by('download');
  if(a.href.startsWith('blob:'))URL.revokeObjectURL(a.href);
