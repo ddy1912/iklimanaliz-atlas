@@ -187,9 +187,10 @@ check('İzmir hücresi → İzmir', iller[prov[iz]].ad === 'İzmir', iller[prov[
   if (existsSync(path.join(aroot, 'meta.json'))) {
     const { gunzipSync } = await import('node:zlib'), { decode2, neighbours } = await import('../js/paket.js'), AY = await import('../js/aylik.js');
     const am = JSON.parse(readFileSync(path.join(aroot, 'meta.json'), 'utf8')), ym = JSON.parse(readFileSync(path.join(root, '../yagis/meta.json'), 'utf8'));
+    const iroot = path.resolve(root, '../isi/aylik'), iam = JSON.parse(readFileSync(path.join(iroot, 'meta.json'), 'utf8')), ikod = Object.keys(iam.indices);
     const nb = neighbours(cells), kodlar = Object.keys(am.indices), NYa = am.years.n;
     const app = readFileSync(path.join(root, '../../v2/js/app.js'), 'utf8'), set = app.match(/AY_KOD = new Set\(\[([^\]]+)\]/)[1].match(/\w+/g);
-    check('aylık: gösterge listesi app.js, aylik.js ve meta.json içinde aynı (15)', kodlar.length === 15 && [...set].sort().join() === [...kodlar].sort().join() && Object.keys(AY.SINIR).sort().join() === [...kodlar].sort().join());
+    check('aylık: gösterge listesi app.js, aylik.js ve meta.json içinde aynı (15 + 5)', kodlar.length === 15 && ikod.length === 5 && [...set].sort().join() === [...kodlar, ...ikod].sort().join() && Object.keys(AY.SINIR).sort().join() === [...kodlar, ...ikod].sort().join());
     const loadA = (k, m) => { const u = gunzipSync(readFileSync(path.join(aroot, `${k}_${String(m).padStart(2, '0')}.ikz`))); return AY.parseAy(am.indices[k], am, decode2(u.buffer.slice(u.byteOffset, u.byteOffset + u.length), nb), cells.N); };
     let bayt = 0; const SAY = new Set(['TR', 'TX30', 'TX35', 'FD', 'HDWN', 'R1mm', 'R10mm', 'R20mm']), leap = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
     const gunler = (y, m) => (m === 1 && y === 1950 ? 30 : [31, leap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]);
@@ -209,6 +210,17 @@ check('İzmir hücresi → İzmir', iller[prov[iz]].ad === 'İzmir', iller[prov[
       let bad = 0, mx = 0; const sc = am.indices[k].scale, ort = k.endsWith('MEAN') || k === 'DTR', pay = SAY.has(k) ? 0 : (ort || k === 'Rx1day' ? sc / 2 : 6 * sc) + e.scale / 2 + 1e-4;
       for (let y = 0, i = 0; y < NYa; y++) for (let c = 0; c < cells.N; c++, i++) { const d = Math.abs(acc[i] / (ort ? w[y] : 1) * sc - annual[i] * e.scale); if (!(d <= pay)) bad++; if (d > mx) mx = d; }
       check(`aylık ${k}: 12 ay = yıllık paket (${annual.length} hücre-yıl${SAY.has(k) ? ', tam eşit' : ', pay ' + pay.toFixed(3)}); eğilim alanları tutarlı`, bad === 0 && kural === 0 && fdrBad === 0, `en büyük fark ${mx.toFixed(4)}, uymayan ${bad}/${kural}/${fdrBad}`);
+    }
+    for (const k of ikod) { // ısı stresi: 12 ay ↔ yıllık veri/isi (Türkiye); tek tük eksik ay arşivde de eksiktir
+      const an = new Int16Array(readFileSync(path.join(root, '../isi', k + '.bin')).slice().buffer), acc = new Float64Array(an.length), sc = iam.indices[k].scale; let bad = 0, eksik = 0, bos = 0;
+      for (let m = 1; m <= 12; m++) {
+        const u = gunzipSync(readFileSync(path.join(iroot, `${k}_${String(m).padStart(2, '0')}.ikz`))), ix = AY.parseAy(iam.indices[k], iam, decode2(u.buffer.slice(u.byteOffset, u.byteOffset + u.length), nb), cells.N);
+        const w = k === 'UTCIMAX' ? ({ 6: 30, 7: 31, 8: 31 }[m] || 0) / 92 * sc : 1;
+        for (let y = 0; y < iam.years.n; y++) for (const c of list) { const i = y * cells.N + c, v = ix.data[i]; if (v === core.MISSING) { acc[i] = NaN; eksik++; } else acc[i] = k === 'UTCISERI' ? Math.max(acc[i], v) : acc[i] + v * w; }
+        for (const c of list) if (!(ix.normal[c] >= -50)) bos++;
+      }
+      for (let y = 0; y < iam.years.n; y++) for (const c of list) { const i = y * cells.N + c, d = Math.abs(acc[i] - an[i] * (k === 'UTCIMAX' ? .01 : 1)); if (d > (k === 'UTCIMAX' ? .1 : 0)) bad++; }
+      check(`aylık ${k}: 12 ay = yıllık ısı stresi paketi`, bad === 0 && eksik < 30 && bos === 0, `uymayan ${bad}, eksik ay ${eksik}`);
     }
     check(`aylık: dört hücre × Temmuz 2025 ve Ocak 1992, günlük dosyadan düz döngü (${sN} değer)`, sBad === 0 && sN === 120);
     check('aylık: paket 60 MB altında', bayt < 60e6, (bayt / 1e6).toFixed(1) + ' MB');

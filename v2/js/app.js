@@ -1,5 +1,5 @@
 import * as core from './core.js?v=6';
-import { INDICES, GROUPS, MODES, THERMAL, THERMAL_STRESS } from './indices.js?v=9';
+import { INDICES, GROUPS, MODES, THERMAL, THERMAL_STRESS } from './indices.js?v=10';
 import { YAGIS_DUZEY, YAGIS_EGILIM, ISINMA_ESKI } from './uyari.js?v=2';
 import { RAMPS, sequentialEdges, divergingEdges, classify, decimalsFor } from './colors.js?v=5';
 import { createMap } from './map.js?v=9';
@@ -31,8 +31,8 @@ async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error
 async function getBuf(u) { const r = await fetch(u); if (!r.ok) throw new Error(u + ' ' + r.status); return r.arrayBuffer(); }
 // Yıllık dizi: önce sıkıştırılmış kopya (paket/<KOD>.ikz, bayt bayt aynı); tarayıcı desteklemiyorsa, dosya yoksa ya da sağlama tutmazsa özgün .bin
 // Aylık kip: v2/js/aylik.js ve veri/aylik/ yalnız “Aylık” seçilince yüklenir; burada yalnız hangi göstergede olduğu bilinir.
-const AY_KOD = new Set(['TMEAN', 'TXMEAN', 'TNMEAN', 'DTR', 'TR', 'TX30', 'TX35', 'FD', 'HDWN', 'PTOT', 'PRCPTOT', 'R1mm', 'R10mm', 'R20mm', 'Rx1day']);
-const ayYok = k => INDICES[k].isi ? 'güncel yılın ayları “güncel aylar” listesinde.' : /^(JJA|DJF|MAM|SON)_/.test(k) ? 'bu gösterge zaten mevsimlik.'
+const AY_KOD = new Set(['TMEAN', 'TXMEAN', 'TNMEAN', 'DTR', 'TR', 'TX30', 'TX35', 'FD', 'HDWN', 'PTOT', 'PRCPTOT', 'R1mm', 'R10mm', 'R20mm', 'Rx1day', 'UTCI32', 'UTCI38', 'UTCIGECE', 'UTCIMAX', 'UTCISERI']);
+const ayYok = k => /^(JJA|DJF|MAM|SON)_/.test(k) ? 'bu gösterge zaten mevsimlik.'
   : /^(TX|TN)[19]0p$|^R9/.test(k) ? 'persantil göstergeleri yalnız yıllık hesaplanır.'
     : /^(WSDI|CSDI|CWD|P_CDD|Rx5day)$/.test(k) ? 'ardışık gün serileri ay sınırında bölünür.'
       : k === 'SDII' ? 'kurak aylarda ıslak gün sayısı, ortalama şiddet için çok azdır.'
@@ -108,7 +108,7 @@ async function getYearly(B, code, file) {
   const curFark = (v, n, d) => `<small>${ayni() ? `aynı dönemin normali ${fmt(n, d)}; fark ` : 'normalden '}${sgn(v - n, d)}${pctTxt(v, n)}</small>`;
   const yc = () => (isAy() ? (acur ? acur.year : 0) : mcur() ? mcur().year : 0);
   const pcOn = () => st.pc && st.m === 'anomali' && isP() && IN().toplam;
-  const yMaxNow = () => (isAy() ? (acur && acur.months[isP() ? 'yagis' : 'indisler'].includes(st.ay) ? acur.year : Y1) : mcur() ? mcur().year : Y1);
+  const yMaxNow = () => (isAy() ? (acur && acur.aylar.includes(st.ay) ? acur.year : Y1) : mcur() ? mcur().year : Y1);
   const yT = y => (isAy() ? AYLAR[st.ay - 1] + ' ' + y : String(y)); // “2025” ya da “Temmuz 2025”
   const curT = () => (isAy() ? yT(yc()) + ', kesin değil' : yc() + ' (' + curSpan() + ')');
   const tdecN = () => (isP() ? IN().tdec : 2);
@@ -156,8 +156,8 @@ async function getYearly(B, code, file) {
 
   const ayCache = new Map();
   const getAylik = async (code, ay) => {
-    if (!A) A = await import('./aylik.js?v=6');
-    acur = (await A.getMeta()).cur;
+    if (!A) A = await import('./aylik.js?v=7');
+    acur = await A.guncel(code, N);
     const k = code + '|' + ay;
     if (!ayCache.has(k)) {
       if (ayCache.size > 24) ayCache.delete(ayCache.keys().next().value); // telefon belleği: en çok 25 dosya (≈ 1,7 MB)

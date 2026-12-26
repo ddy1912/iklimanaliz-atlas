@@ -1,9 +1,9 @@
 // Aylık kip (takvim ayı başına): tanımlar, sabit renk sınırları ve dosya okuyucu. Yalnız “Aylık” seçilince yüklenir.
 // Veri: veri/aylik/<KOD>_<AA>.ikz; satırlar: 76 yıl, normal, 2 eğim, 2 p+FDR (bkz. veri/aylik/meta.json).
-import { INDICES } from './indices.js?v=9';
+import { INDICES, THERMAL } from './indices.js?v=10';
 import { loadPacked, neighbours } from './paket.js?v=2';
 
-const BASE = new URL('../../veri/aylik/', import.meta.url).href;
+const BASE = new URL('../../veri/aylik/', import.meta.url).href, IBASE = new URL('../../veri/isi/aylik/', import.meta.url).href, TBASE = new URL('../../veri/termal/', import.meta.url).href;
 const V = 2; // paket yeniden üretilirse artırılır
 export const MISSING = -32768;
 
@@ -16,6 +16,9 @@ const AD = {
   PRCPTOT: ['Aylık yağış toplamı (ıslak günler)', null],
   PTOT: ['Aylık toplam yağış (tüm günler)', null],
   Rx1day: ['Ayın en yağışlı günü (Rx1day)', 'Ay içindeki en büyük günlük yağış.'],
+  UTCI32: [THERMAL.h32.ad, null], UTCI38: [THERMAL.h38.ad, null], UTCIGECE: [THERMAL.unrelieved_nights.ad, null],
+  UTCIMAX: ['Günlük en yüksek UTCI ortalaması', 'Aydaki günlük en yüksek UTCI değerlerinin ortalaması.'],
+  UTCISERI: ['Ayın en uzun kesintisiz ısı stresi (UTCI ≥ 32 °C)', 'Ay içinde başlayan, UTCI’nin ardışık saatlerde en az 32 °C kaldığı en uzun süre.'],
 };
 // Sınıf sınırları bütün aylar için aynıdır; böylece aynı renk Ocak'ta da Temmuz'da da aynı değeri gösterir.
 // Adımlar, 12 ayın 98. persantillerinden seçildi (en değişken ayda uç sınıflar dolabilir). deger: tek yönlü sınırlar; sapma/egim/fark: 0 merkezli skalanın adımı (−4…+4 adım, 9 sınır).
@@ -37,6 +40,11 @@ export const SINIR = {
   R10mm: D([1, 2, 3, 4, 6, 8, 10, 12], 1, .15, .3),
   R20mm: D([1, 2, 3, 4, 5, 6, 7, 8], .5, .05, .2),
   Rx1day: D([2, 5, 10, 15, 20, 30, 40, 60], 5, .75, 2),
+  UTCI32: D(THERMAL.h32.edges.ay, 25, 8, 15),
+  UTCI38: D(THERMAL.h38.edges.ay, 15, 8, 15),
+  UTCIGECE: D(THERMAL.unrelieved_nights.edges.ay, 2, 1, 1),
+  UTCIMAX: D(THERMAL.dmax_mean.edges.ay, 1, .25, .5),
+  UTCISERI: D(THERMAL.run32_max.edges.ay, 1, .25, .75),
 };
 const YUZDE = 20;
 const adim = s => Array.from({ length: 9 }, (_, i) => +((i - 4) * s).toFixed(6));
@@ -77,9 +85,45 @@ export function parseAy(e, meta, buf, N) {
   });
   return { meta: e, scale: e.scale, slopeScale: e.slope_scale, nY, y0: meta.years.first, N, data: a.subarray(0, nY * N), normal, nraw: nr, trend, aylik: true };
 }
+// Isı stresi (UTCI): veri/isi/aylik/ (1950–2025, üreten: tubitak-era5-drive ia/thermal/arsiv_aylik.py); güncel yılın biten ayları veri/termal/ paketinden, dosya biçimi farklıdır.
+let isiP = null;
+const getIsi = N => (isiP ||= (async () => {
+  const get = async u => { const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
+  const meta = await get(IBASE + 'meta.json'); if (meta.ncells !== N) throw new Error('ısı stresi aylık paketi uyumsuz');
+  let cur = null;
+  try {
+    const tm = await get(TBASE + 'meta.json'), year = meta.years.last + 1, yi = year - tm.years.first;
+    // ay, ertesi ayın ilk günü de gelince tamam sayılır (son günün gecesi ertesi sabahı gerektirir)
+    const son = tm.data_through_local_date, aylar = Array.from({ length: 12 }, (_, i) => i + 1).filter(m => son >= (m === 12 ? year + 1 + '-01' : year + '-' + String(m + 1).padStart(2, '0')) + '-01');
+    if (tm.ncells === N && yi >= 0 && yi < tm.years.n && aylar.length) cur = { year, aylar, yi, tm };
+  } catch (e) { console.warn('güncel ısı stresi ayları okunamadı', e); }
+  return { meta, cur };
+})().catch(e => { isiP = null; throw e; }));
+async function getAyIsi(kod, ay, N) {
+  const { meta, cur } = await getIsi(N), e = meta.indices[kod];
+  const ix = parseAy(e, meta, await loadPacked(`${IBASE}${kod}_${String(ay).padStart(2, '0')}.ikz?v=1`, nb), N);
+  ix.cur = null;
+  if (cur && cur.aylar.includes(ay)) {
+    try {
+      const f = TBASE + cur.tm.indices[e.src].monthly_file + '?v=' + cur.tm.data_through_local_date;
+      if (!curFiles.has(f)) curFiles.set(f, fetch(f).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }));
+      const d = new Int16Array(await curFiles.get(f)), i = (cur.yi * 12 + ay - 1) * N;
+      if (d.length !== cur.tm.years.n * 12 * N) throw new Error('boyut');
+      ix.cur = { year: cur.year, scale: e.src_scale, nscale: e.normal_scale, data: d.subarray(i, i + N), normal: ix.nraw };
+    } catch (err) { curFiles.clear(); console.warn('güncel ısı stresi ayı okunamadı', kod, err); }
+  }
+  return ix;
+}
+// Göstergenin güncel yılı ve biten ayları: { year, aylar } ya da null
+export async function guncel(kod, N) {
+  if (INDICES[kod].isi) return (await getIsi(N)).cur;
+  const { cur } = await getMeta(); return cur && { year: cur.year, aylar: cur.months[INDICES[kod].yagis ? 'yagis' : 'indisler'] };
+}
+
 const curFiles = new Map(); let nb = null;
 export async function getAy(kod, ay, cells) {
   const N = cells.N; nb ||= neighbours(cells);
+  if (INDICES[kod].isi) return getAyIsi(kod, ay, N);
   const { meta, cur } = await getMeta(), e = meta.indices[kod];
   if (!e) throw new Error('aylık gösterge yok: ' + kod);
   const ix = parseAy(e, meta, await loadPacked(`${BASE}${kod}_${String(ay).padStart(2, '0')}.ikz?v=${V}`, nb), N);
