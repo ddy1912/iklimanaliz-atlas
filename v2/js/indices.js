@@ -16,8 +16,8 @@ export const GROUPS = [
   { ad: 'Yağış · toplamlar ve mevsimler', kodlar: ['PRCPTOT', 'PTOT', 'DJF_PTOT', 'MAM_PTOT', 'JJA_PTOT', 'SON_PTOT'], yagis: true },
   { ad: 'Yağış · gün sayıları', kodlar: ['R1mm', 'R10mm', 'R20mm', 'CWD', 'P_CDD'], yagis: true },
   { ad: 'Yağış · şiddet ve uçlar', kodlar: ['SDII', 'Rx1day', 'Rx5day', 'R95p', 'R99p', 'R95pTOT'], yagis: true },
-  { ad: 'Isı stresi (UTCI) · yıllık', kodlar: ['UTCI32', 'UTCI38', 'UTCIGECE', 'UTCIMAX', 'UTCISERI'], isi: true },
-  { ad: 'Isı stresi (UTCI) · güncel aylar', kodlar: ['h32', 'h38', 'unrelieved_nights', 'dmax_mean', 'run32_max'], termal: true },
+  { ad: 'Isı stresi (UTCI)', kodlar: ['UTCI32', 'UTCI38', 'UTCIGECE', 'UTCIMAX', 'UTCISERI'], isi: true },
+  { ad: 'Isı stresi (UTCI) · bu yıl, süren ay dahil', kodlar: ['h32', 'h38', 'unrelieved_nights', 'dmax_mean', 'run32_max'], termal: true },
 ];
 
 export const INDICES = {
