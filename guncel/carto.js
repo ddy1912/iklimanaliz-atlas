@@ -4,8 +4,7 @@ function atlas(config){
  const map=L.map('map',{zoomSnap:.1,zoomDelta:.7,wheelPxPerZoomLevel:110,zoomAnimation:false,attributionControl:false,maxZoom:10,maxBounds:[[28,16],[47,51]],maxBoundsViscosity:1,scrollWheelZoom:false});
  const extent=L.latLngBounds([[35.7,25.5],[42.35,45.15]]);
  function home(){map.setMinZoom(2);map.fitBounds(extent,{padding:[10,12]});map.setMinZoom(map.getZoom())}
- const surukle=()=>{if(matchMedia('(pointer: coarse)').matches)map.dragging[map.getZoom()>map.getMinZoom()+.05?'enable':'disable']()};map.on('zoomend resize',surukle); // dokunmatikte ilk görünümde sayfa kayar
- home();surukle();by('reset').onclick=()=>{home();surukle()};
+ home();by('reset').onclick=home;
  L.control.scale({imperial:false,maxWidth:85}).addTo(map);
  const cv=L.DomUtil.create('canvas','climate',map.getPane('overlayPane')),ctx=cv.getContext('2d'),img=new Image(),water='#c4deea';
  const toX=x=>(x+180)/360*65536,toY=y=>(1-Math.asinh(Math.tan(y*Math.PI/180))/Math.PI)*32768;
