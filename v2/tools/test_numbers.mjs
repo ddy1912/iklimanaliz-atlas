@@ -124,6 +124,15 @@ check('İzmir hücresi → İzmir', iller[prov[iz]].ad === 'İzmir', iller[prov[
     check('termal: yanlış boyutta dosya reddedilir', thrown);
   } else console.log('ATLANDI termal dosyalar (veri/termal/ yok)');
 }
+// 6b) ısı stresi arşivi (veri/isi/): son yılı güncel termal paketle aynı, gösterge sırası ve sınırlar
+{
+  const im = JSON.parse(readFileSync(path.join(root, '../isi/meta.json'), 'utf8')), tm = JSON.parse(readFileSync(path.join(root, '../termal/meta.json'), 'utf8')), N = cells.N;
+  const o = f => new Int16Array(readFileSync(path.join(root, '..', f)).slice().buffer), son = im.years.last, ks = { UTCI32: 'h32', UTCI38: 'h38', UTCIGECE: 'unrelieved_nights', UTCIMAX: 'dmax_mean', UTCISERI: 'run32_max' };
+  check('ısı stresi: yıllar sıcaklık paketiyle aynı', im.years.first === meta.years.first && son === meta.years.last && im.ncells === N);
+  for (const k in ks) { const a = o('isi/' + k + '.bin'), t = o('termal/' + ks[k] + '_annual.bin'), i = (son - tm.years.first) * N, j = (im.years.n - 1) * N; check(`ısı stresi ${k}: ${son} güncel paketle aynı`, a.length === im.years.n * N && list.every(c => a[j + c] === t[i + c])); }
+  const a = o('isi/UTCI32.bin'), b = o('isi/UTCI38.bin'); let ok = true; for (let y = 0; y < im.years.n; y++) for (const c of list) { const p = a[y * N + c], q = b[y * N + c]; if (!(q >= 0 && q <= p && p <= 8784)) ok = false; }
+  check('ısı stresi: 0 ≤ UTCI38 ≤ UTCI32 ≤ 8784, eksik hücre yok', ok);
+}
 // 7) yağış paketi (veri/yagis/): üretici sağlık denetimleri ve tarayıcı hesabı
 {
   const yroot = path.resolve(root, '../yagis');

@@ -1,5 +1,5 @@
 import * as E from './engine.js?v=6';
-import { openData, browserIO, resolveIndicator, loadIndex, loadCur, SEASONS } from './data.js?v=6';
+import { openData, browserIO, resolveIndicator, loadIndex, loadCur, SEASONS } from './data.js?v=7';
 import { drawChart, legendHTML } from './chart.js?v=6';
 import { createSelMap, drawResultMap } from './maps.js?v=7';
 import { RAMPS, divergingEdges, decimalsFor } from '../../v2/js/colors.js';
@@ -232,7 +232,7 @@ function renderReport(run) {
   if (info.n < 5) h += `<p class="warn">Seçim yalnızca ${info.n} hücre içeriyor: sonuç tek tük hücreye dayanıyor.</p>`;
   const yagisVar = results.some(x => x.it.fam === 'yagis');
   if (yagisVar) h += `<p class="warn">${esc(E.YAGIS_EGILIM)}</p>`;
-  if (S.from < 1979 && results.some(x => x.it.fam === 'sicaklik')) h += `<p class="warn">${esc(E.ISINMA_ESKI)}</p>`;
+  if (S.from < 1979 && results.some(x => x.it.fam === 'sicaklik' || x.it.fam === 'isi')) h += `<p class="warn">${esc(E.ISINMA_ESKI)}</p>`;
   h += `<div class="summary">${paras.map(p => `<p>${esc(p)}</p>`).join('')}</div>`;
   results.forEach((x, i) => {
     const { it, r } = x;
