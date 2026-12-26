@@ -16,7 +16,8 @@ export const GROUPS = [
   { ad: 'Yağış · toplamlar ve mevsimler', kodlar: ['PRCPTOT', 'PTOT', 'DJF_PTOT', 'MAM_PTOT', 'JJA_PTOT', 'SON_PTOT'], yagis: true },
   { ad: 'Yağış · gün sayıları', kodlar: ['R1mm', 'R10mm', 'R20mm', 'CWD', 'P_CDD'], yagis: true },
   { ad: 'Yağış · şiddet ve uçlar', kodlar: ['SDII', 'Rx1day', 'Rx5day', 'R95p', 'R99p', 'R95pTOT'], yagis: true },
-  { ad: 'Termal konfor (UTCI)', kodlar: ['h32', 'h38', 'unrelieved_nights', 'dmax_mean', 'run32_max'], termal: true },
+  { ad: 'Isı stresi (UTCI) · yıllık', kodlar: ['UTCI32', 'UTCI38', 'UTCIGECE', 'UTCIMAX', 'UTCISERI'], isi: true },
+  { ad: 'Isı stresi (UTCI) · güncel aylar', kodlar: ['h32', 'h38', 'unrelieved_nights', 'dmax_mean', 'run32_max'], termal: true },
 ];
 
 export const INDICES = {
@@ -69,6 +70,16 @@ export const INDICES = {
   R99p: P('Aşırı ıslak günlerin yağışı (R99p)', 'Günlük yağışı, 1961–1990 ıslak gün yağışlarının 99. persantilini aşan günlerin yağış toplamı.', 'mm', 'cold', { toplam: true, dec: 0, tdec: 1 }),
   R95pTOT: P('Çok ıslak günlerin payı (R95pTOT)', 'R95p’nin PRCPTOT içindeki payı.', '%', 'cold', { dec: 1, decA: 1, tdec: 2 }),
 };
+
+// ---- Isı stresi (UTCI), yıllık, 1950'den bugüne: veri/isi/ (üreten: tubitak-era5-drive ia/thermal/arsiv.py). isi: true
+const U = (ad, tanim, birim) => ({ ...I(ad, tanim, birim), isi: true });
+Object.assign(INDICES, {
+  UTCI32: U('Yılda kuvvetli ısı stresi saati (UTCI ≥ 32 °C)', 'Saatlik UTCI’nin en az 32 °C olduğu saat sayısı (kuvvetli ısı stresi ve üstü).', 'saat'),
+  UTCI38: U('Yılda çok kuvvetli ısı stresi saati (UTCI ≥ 38 °C)', 'Saatlik UTCI’nin en az 38 °C olduğu saat sayısı (çok kuvvetli ısı stresi ve üstü).', 'saat'),
+  UTCIGECE: U('Yılda rahatlamasız gece', 'Gündüz (saat 09–18) en az bir saat UTCI 32 °C’ye ulaşan günü izleyen gecede (21–05) UTCI’nin 26 °C’nin altına indiği saat sayısı 3’ten azsa o gece rahatlamasızdır.', 'gece'),
+  UTCIMAX: U('Yazın günlük en yüksek UTCI ortalaması', 'Haziran–Ağustos günlük en yüksek UTCI değerlerinin ortalaması.', '°C'),
+  UTCISERI: U('Yılın en uzun kesintisiz ısı stresi (UTCI ≥ 32 °C)', 'Yıl içinde UTCI’nin ardışık saatlerde en az 32 °C kaldığı en uzun süre.', 'saat'),
+});
 
 // Açık istasyon verisiyle karşılaştırmanın kısa sonucu (tubitak-era5-drive ia/validation/sonuc/*_gostergeler.csv); gösterge tanımının sonuna eklenir
 const NOT = {

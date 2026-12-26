@@ -1,6 +1,6 @@
 // Aylık kip (takvim ayı başına): tanımlar, sabit renk sınırları ve dosya okuyucu. Yalnız “Aylık” seçilince yüklenir.
 // Veri: veri/aylik/<KOD>_<AA>.ikz; satırlar: 76 yıl, normal, 2 eğim, 2 p+FDR (bkz. veri/aylik/meta.json).
-import { INDICES } from './indices.js?v=8';
+import { INDICES } from './indices.js?v=9';
 import { loadPacked, neighbours } from './paket.js?v=2';
 
 const BASE = new URL('../../veri/aylik/', import.meta.url).href;

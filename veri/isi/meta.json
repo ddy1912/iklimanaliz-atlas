@@ -1,0 +1,143 @@
+{
+ "version": 1,
+ "ncells": 10617,
+ "grid": {
+  "lat0": 42.5,
+  "lon0": 25.0,
+  "step": 0.1,
+  "nlat": 71,
+  "nlon": 201,
+  "note": "lat = 42.5 - 0.1*iy, lon = 25.0 + 0.1*ix; cell order = row-major over land cells, same as atlas grid.csv"
+ },
+ "years": {
+  "first": 1950,
+  "last": 2025,
+  "n": 76
+ },
+ "normal_period": [
+  1991,
+  2020
+ ],
+ "files": {
+  "cells.bin": "ASCII IKC1, uint32 N, then uint8 iy[N], uint8 ix[N], uint8 turkiye_mask[N] (1 = inside Turkiye, lakes excluded)",
+  "IDX.bin": "int16 little-endian, shape [year][cell] (year-major), value = int16 * scale, -32768 = missing; years first..last",
+  "IDX_normal.bin": "int16 little-endian [cell], 1991-2020 mean, same scale as IDX.bin; anomaly = value - normal",
+  "IDX_trend.bin": "for each period in trend_periods, in order: int16 slope per decade [cell] (* slope_scale, -32768 missing); uint8 p [cell] (p = v/254, 255 = undefined); uint8 fdr [cell] (1 significant, 0 not, 255 not tested)"
+ },
+ "trend_periods": [
+  "1950-2025",
+  "1981-2025"
+ ],
+ "trend_method": "Theil-Sen slope per decade; Hamed & Rao (1998) modified Mann-Kendall p-value; Benjamini-Hochberg FDR alpha=0.10 over Turkiye-mask cells",
+ "family": "thermal",
+ "clock": "Turkiye local day (UTC+3)",
+ "source": "ERA5-Land + ERA5 hybrid hourly UTCI 0.1 deg, method v1.0 (variant H4); grid-cell values, not station observations",
+ "note": "1 January 1950 is missing (reanalysis starts at 01 UTC); 1 January 2025 is missing in the production product. Neither affects heat-stress counts.",
+ "indices": {
+  "UTCI32": {
+   "group": "thermal",
+   "group_tr": "Is\u0131 stresi (UTCI)",
+   "unit": "hours",
+   "label": "Annual hours with UTCI >= 32 degC (strong heat stress or worse)",
+   "scale": 1,
+   "slope_scale": 0.01,
+   "file": "UTCI32.bin",
+   "normal_file": "UTCI32_normal.bin",
+   "trend_file": "UTCI32_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.09686588889681591,
+     "n_cells_tested_in_mask": 7952
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.09904073304413785,
+     "n_cells_tested_in_mask": 7951
+    }
+   }
+  },
+  "UTCI38": {
+   "group": "thermal",
+   "group_tr": "Is\u0131 stresi (UTCI)",
+   "unit": "hours",
+   "label": "Annual hours with UTCI >= 38 degC (very strong heat stress or worse)",
+   "scale": 1,
+   "slope_scale": 0.01,
+   "file": "UTCI38.bin",
+   "normal_file": "UTCI38_normal.bin",
+   "trend_file": "UTCI38_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.07051683664275887,
+     "n_cells_tested_in_mask": 6511
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.08316401883705482,
+     "n_cells_tested_in_mask": 6484
+    }
+   }
+  },
+  "UTCIGECE": {
+   "group": "thermal",
+   "group_tr": "Is\u0131 stresi (UTCI)",
+   "unit": "days",
+   "label": "Days with UTCI >= 32 degC at local 09-18 followed by fewer than 3 hours with UTCI < 26 degC in the night (21-05)",
+   "scale": 1,
+   "slope_scale": 0.001,
+   "file": "UTCIGECE.bin",
+   "normal_file": "UTCIGECE_normal.bin",
+   "trend_file": "UTCIGECE_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.0019424316998923885,
+     "n_cells_tested_in_mask": 1364
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.038909078909072026,
+     "n_cells_tested_in_mask": 1357
+    }
+   }
+  },
+  "UTCIMAX": {
+   "group": "thermal",
+   "group_tr": "Is\u0131 stresi (UTCI)",
+   "unit": "degC",
+   "label": "June-August mean of daily maximum UTCI",
+   "scale": 0.01,
+   "slope_scale": 0.001,
+   "file": "UTCIMAX.bin",
+   "normal_file": "UTCIMAX_normal.bin",
+   "trend_file": "UTCIMAX_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.09883372168375537,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.029840979314948113,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  },
+  "UTCISERI": {
+   "group": "thermal",
+   "group_tr": "Is\u0131 stresi (UTCI)",
+   "unit": "hours",
+   "label": "Longest run of consecutive hours with UTCI >= 32 degC in the year",
+   "scale": 1,
+   "slope_scale": 0.01,
+   "file": "UTCISERI.bin",
+   "normal_file": "UTCISERI_normal.bin",
+   "trend_file": "UTCISERI_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.08703849574834388,
+     "n_cells_tested_in_mask": 7952
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.09368374969713056,
+     "n_cells_tested_in_mask": 7951
+    }
+   }
+  }
+ }
+}
