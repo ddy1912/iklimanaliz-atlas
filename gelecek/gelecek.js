@@ -10,7 +10,7 @@ const slug = s => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u
 const getJSON = async (u, o) => { const r = await fetch(u, o); if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); };
 function indir(ad, satir) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + satir.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' })); a.download = ad; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
 
-const DIV = RAMPS.div, DP = RAMPS.divP, W = RAMPS.warm, SIC = [.5, 1, 1.5, 2, 3, 4, 5, 6], GUN = [1, 5, 10, 20, 30, 45, 60, 80];
+const DIV = RAMPS.div, DP = RAMPS.divP, W = RAMPS.warm, SIC = [1, 1.5, 2, 2.5, 3, 4, 5, 6], GUN = [1, 5, 10, 20, 30, 45, 60, 80];
 // tur: sic (°C), gun (gün/yıl), mm. ad: listede; konu/art/az: cümlede
 const G = {
   TAS: { ad: 'Yıllık ortalama sıcaklık', tur: 'sic', grup: 'Sıcaklık' }, TASJJA: { ad: 'Yaz sıcaklığı (HAZ–AĞU)', tur: 'sic', grup: 'Sıcaklık' }, TASDJF: { ad: 'Kış sıcaklığı (ARA–ŞUB)', tur: 'sic', grup: 'Sıcaklık' },
