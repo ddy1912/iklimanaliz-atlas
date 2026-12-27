@@ -25,8 +25,8 @@ const ozetle = a => { const s = sirala(a); return { o: yuzdelik(s, .5), a: yuzde
 const uyum = (a, o) => { let n = 0; for (const v of a) if (Math.sign(v) === Math.sign(o)) n++; return n; };
 
 (async function main() {
-  let meta, geo, iller, seri;
-  try { if (!supported()) throw new Error('DecompressionStream yok'); meta = await getJSON(VERI + 'meta.json', { cache: 'no-cache' }); [geo, iller, seri] = await Promise.all([getJSON(KOK + 'v2/data/geo.json'), getJSON(KOK + 'v2/data/iller.json'), loadPacked(VERI + 'seri.ikz?v=' + meta.sha['seri.ikz']).then(b => new Int16Array(b))]); }
+  let meta, geo, iller, seri, era;
+  try { if (!supported()) throw new Error('DecompressionStream yok'); meta = await getJSON(VERI + 'meta.json', { cache: 'no-cache' }); [geo, iller, seri, era] = await Promise.all([getJSON(KOK + 'v2/data/geo.json'), getJSON(KOK + 'v2/data/iller.json'), loadPacked(VERI + 'seri.ikz?v=' + meta.sha['seri.ikz']).then(b => new Int16Array(b)), loadPacked(VERI + 'era5.ikz?v=' + meta.sha['era5.ikz']).then(b => new Int16Array(b))]); }
   catch (e) { console.error(e); $('ozet').textContent = ''; $('bildirim').textContent = 'Projeksiyon verisi açılamadı. Sayfayı yenileyin; tarayıcınız eskiyse güncelleyin.'; return; }
   const N = meta.hucre, S = meta.senaryolar, M = Object.keys(meta.modeller), NM = M.length, KOD = Object.keys(meta.gostergeler), DON = meta.donemler, REF = meta.referans.join('–'), dAd = d => DON[d].join('–');
   const cells = { N, step: .25, lat: Float64Array.from(meta.iy, y => 34.125 + .25 * y), lon: Float64Array.from(meta.ix, x => 24.125 + .25 * x), mask: new Uint8Array(N).fill(1) }, izgara = new Map(meta.iy.map((y, c) => [y * 100 + meta.ix[c], c]));
@@ -41,6 +41,7 @@ const uyum = (a, o) => { let n = 0; for (const v of a) if (Math.sign(v) === Math
   let A = null; const olcek = () => meta.gostergeler[st.g], sat = (s, m, r) => ((s * NM + m) * 5 + r) * N;
   const hucreM = (s, d, c) => M.map((_, m) => A[sat(s, m, d) + c] * olcek()), alanM = (s, d, w) => M.map((_, m) => { const o = sat(s, m, d); let t = 0, n = 0; for (const [c, v] of w) { t += A[o + c] * v; n += v; } return t / n * olcek(); });
   const yerM = (s, d) => (st.c >= 0 ? hucreM(s, d, st.c) : alanM(s, d, st.il >= 0 ? ilA[st.il] : trA)), yerAd = () => (st.c >= 0 ? `${iller[st.il].ad} ilinde bir hücre` : st.il >= 0 ? iller[st.il].ad : 'Türkiye');
+  const eraY = () => { const o = KOD.indexOf(st.g) * N; if (st.c >= 0) return era[o + st.c] * olcek(); let t = 0, n = 0; for (const [c, v] of st.il >= 0 ? ilA[st.il] : trA) { t += era[o + c] * v; n += v; } return t / n * olcek(); };
   const g = () => G[st.g], tam = (v, isaret) => (isaret ? isa(v, g().d) : f(v, g().d)) + ' ' + g().birim, onda = () => (g().tur === 'gun' ? 1 : g().d);
 
   // ---- harita ----
@@ -70,7 +71,7 @@ const uyum = (a, o) => { let n = 0; for (const v of a) if (Math.sign(v) === Math
     $('yDeger').textContent = tam(z.o, 1); $('yAralik').textContent = `${yerAd()}, ${dAd(st.d)}. Modellerin çoğu ${isa(z.a, k.d)} ile ${isa(z.u, k.d)} arasında.`;
     $('yNokta').innerHTML = `<svg viewBox="0 0 ${w} ${h}"><line x1="10" x2="${w - 10}" y1="26" y2="26" stroke="#a4b4bc"/><line x1="${X(0)}" x2="${X(0)}" y1="10" y2="40" stroke="#162e40"/><text x="${X(0)}" y="54" text-anchor="${X(0) < 40 ? 'start' : X(0) > w - 40 ? 'end' : 'middle'}">değişim yok</text>` + m.map((v, i) => `<circle cx="${X(v).toFixed(1)}" cy="26" r="5.5" fill="${meta.modeller[M[i]].yuksek_ecs ? 'none' : SEN[S[st.s]][2]}" fill-opacity=".6" stroke="${SEN[S[st.s]][2]}" stroke-width="1.4"><title>${M[i]}: ${tam(v, 1)}</title></circle>`).join('') + `<line x1="${X(z.o)}" x2="${X(z.o)}" y1="12" y2="40" stroke="#a7311d" stroke-width="2.5"/></svg>`;
     $('yNokta').setAttribute('aria-label', `${NM} modelin değişimi: ` + m.map((v, i) => `${M[i]} ${tam(v, 1)}`).join(', '));
-    $('yNot').textContent = `Her nokta bir model, kırmızı çizgi ortanca. ${NM} modelin ${n} tanesi aynı yönde.` + (k.tur !== 'sic' ? ` Modellerde ${REF} ortalaması yılda ${f(r, onda())} ${k.birim}.`.replace('yılda', st.g === 'PTOT' || k.tur === 'gun' ? 'yılda' : 'bu mevsimde') : '');
+    $('yNot').textContent = `Her nokta bir model, kırmızı çizgi ortanca. ${NM} modelin ${n} tanesi aynı yönde.` + ` ${REF} ortalaması modellerde ${f(r, onda())}, atlasta (ERA5-Land) ${f(eraY(), onda())} ${k.birim}.`;
   }
   function tablo() {
     const k = g(); $('h-tablo').textContent = `${yerAd()}: senaryolar ve dönemler`; $('p-tablo').textContent = `${k.ad}, ${REF} ortalamasından fark. Büyük sayı ${NM} modelin ortancası, altındaki aralık modellerin ortadaki %80’i.`;
@@ -121,11 +122,13 @@ const uyum = (a, o) => { let n = 0; for (const v of a) if (Math.sign(v) === Math
   $('png').addEventListener('click', async () => { $('png').disabled = true; try { const k = g(); await (await import('../v2/js/png.js?v=3')).indir({ baslik: `${k.ad}: ${dAd(st.d)}`, alt: `${SEN[S[st.s]][0]} (${SEN[S[st.s]][1]}). ${REF} ortalamasından fark, ${NM} modelin ortancası.`, dikkat: '', birim: k.birim, palette: k.renk.slice(0, k.e.length + 1), edges: k.e.map(x => isa(x, x % 1 ? 1 : 0)), katman: { cls: cls.slice(), palette: k.renk, sig: sig.slice() }, bos: '', soluk: sig.includes(0) ? 'Yön belirsiz' : '', uyari: 'Senaryoya bağlıdır, tahmin değildir.', kaynak: 'NASA NEX-GDDP-CMIP6 v2.0 · iklimanaliz.com.tr · Sınırlar: Natural Earth', dosya: `iklimanaliz_projeksiyon_${st.g}_${S[st.s]}_${DON[st.d].join('-')}.png` }, harita); } catch (e) { console.error(e); $('bildirim').textContent = 'Görsel hazırlanamadı. Yeniden deneyin.'; } $('png').disabled = false; });
 
   $('cizgiler').innerHTML = S.map(s => `<li><i style="background:${SEN[s][2]}"></i>${SEN[s][0]}, ${SEN[s][1]}</li>`).join('');
+  const esikMetni = () => { const tr = k => { const o = KOD.indexOf(k), s = S.indexOf('ssp245'), ol = meta.gostergeler[k], T0 = (o * S.length + s) * NM, m = M.map((_, j) => { let t = 0; for (let y = 0; y < 30; y++) t += seri[(T0 + j) * NY + y]; return t / 30 * ol; }); let t = 0, n = 0; for (const [c, v] of trA) { t += era[o * N + c] * v; n += v; } return [ozetle(m).o, t / n * ol]; };
+    const [a, b] = tr('TX35'), [c, d] = tr('PTOT'); return `Bu yüzden iki yerdeki mutlak değerler tutmaz, burada değişim okunur. Fark en çok 35 °C üstü günlerde önemlidir: 1991–2020’de Türkiye ortalaması modellerde yılda ${f(a, 1)}, atlasta ${f(b, 1)} gündür. Başlangıç değeri değişince aynı ısınmanın getirdiği gün artışı da değişir; gün sayılarındaki artışı kesin sayı değil, büyüklük olarak okuyun. Yıllık yağışta ortalamalar ${f(c)} ve ${f(d)} mm’dir.`; };
   const yuk = M.filter(m => meta.modeller[m].yuksek_ecs);
   $('okuMetin').innerHTML = ['Bu sayfa hava tahmini değildir. Dünyanın sera gazı salımı dört ayrı yol izlerse iklimin nasıl değişebileceğini gösterir. Senaryolara olasılık atanmamıştır.',
     `Her modelin geleceği kendi ${REF} ortalamasıyla karşılaştırılır; sonra ${NM} modelin ortancası alınır. “Modellerin çoğu” dediğimiz aralık 10. ile 90. yüzdelik arasıdır, güven aralığı değildir. Haritada soluk ve noktalı hücrelerde modellerin %80’i aynı yönde birleşmez.`,
     `Açık daire ile gösterilen ${yuk.length} model (${yuk.join(', ')}) karbondioksit artışına diğerlerinden daha güçlü ısınarak yanıt verir. Çıkarılmadılar, yalnız işaretlendiler.`,
-    `Veri 0,25° (yaklaşık 25 km) ızgarada istatistiksel ölçek küçültmedir; vadi, kıyı ve şehir etkisini göstermez. Geçmişe göre düzeltildiği gözlem seti atlastaki ERA5-Land’den farklıdır. Bu yüzden buradaki mutlak değerler atlasla karşılaştırılmaz, değişim okunur. Gün sayılarında bu fark değişimi de bir ölçüde etkiler.`,
+    `Veri 0,25° (yaklaşık 25 km) ızgarada istatistiksel ölçek küçültmedir; vadi, kıyı ve şehir etkisini göstermez. Geçmişe göre düzeltildiği gözlem seti atlastaki ERA5-Land’den farklıdır. ${esikMetni()}`,
     `${REF} ortalaması 1991–2014 tarihsel koşu ile aynı senaryonun 2015–2020 yıllarının birleşimidir. Kış, aynı takvim yılının ocak, şubat ve aralık aylarıdır.`].map(x => `<p>${x}</p>`).join('');
   $('sinif').innerHTML = M.map(m => `<li><span>${m}</span><span>${f(meta.modeller[m].ecs, 1)} °C</span></li>`).join('') + '<li class="uzun">Sağdaki sayı, karbondioksit iki katına çıktığında modelin uzun dönemde verdiği küresel ısınmadır (<a href="https://doi.org/10.1029/2019GL085782">Zelinka vd. 2020</a>).</li>';
   await gosterge();
