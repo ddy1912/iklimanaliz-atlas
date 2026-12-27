@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Türkiye’nin gelecek iklimi: 15 modelle il il projeksiyonlar · İklimAnaliz</title>
+<meta name="description" content="Türkiye’de sıcaklık, tropikal gece, don ve yağış yüzyıl sonuna kadar nasıl değişebilir? 15 iklim modeli, dört senaryo, 0,25° harita, il değerleri ve CSV.">
+<meta name="theme-color" content="#fcfcfa">
+<link rel="canonical" href="https://iklimanaliz.com.tr/gelecek/">
+<link rel="icon" href="/favicon.ico?v=anomali1" sizes="32x32">
+<link rel="icon" href="/favicon.svg?v=anomali1" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=anomali1">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:site_name" content="İklimAnaliz">
+<meta property="og:title" content="Türkiye’nin gelecek iklimi: 15 modelle il il projeksiyonlar">
+<meta property="og:description" content="Türkiye’de sıcaklık, tropikal gece, don ve yağış yüzyıl sonuna kadar nasıl değişebilir? 15 iklim modeli, dört senaryo, 0,25° harita, il değerleri ve CSV.">
+<meta property="og:url" content="https://iklimanaliz.com.tr/gelecek/">
+<meta property="og:image" content="https://iklimanaliz.com.tr/kurumsal/assets/og-atlas.jpg?v=anomali1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Türkiye haritası: 2025 sıcaklığının 1991–2020 normalinden farkı">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../kurumsal/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../kurumsal/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../v2/vendor/leaflet.css">
+<link rel="stylesheet" href="gelecek.css?v=1">
+<link rel="stylesheet" href="/menu.css?v=4">
+<script defer src="/menu.js?v=3"></script>
+</head>
+<body>
+<a class="skip" href="#tablo">Tabloya geç</a>
+<header id="ia-menu">
+  <a href="/" aria-label="İklimAnaliz ana sayfa"><img src="/kurumsal/assets/logo-light.svg?v=anomali1" alt="İklimAnaliz" width="190" height="60"></a>
+  <button type="button" hidden aria-controls="ia-links" aria-expanded="false">Menü ☰</button>
+  <nav id="ia-links" aria-label="Ana gezinme">
+    <a href="/">Atlas</a>
+    <a href="/il/">İller</a>
+    <a href="/nabiz/">İklim nabzı</a><a href="/ozet/">Aylık özet</a><a href="/kuraklik/">Kuraklık</a><a href="/don/">Don</a><a href="/sicak-dalga/">Sıcak dalgalar</a>
+    <a href="/gelecek/" aria-current="page">Projeksiyonlar</a>
+    <a href="/analiz/">Özel analiz</a>
+    <a href="/kurumsal/">Kurumsal</a>
+    <a href="/kurumsal/#kim">Hakkında</a>
+    <a href="/kurumsal/#iletisim">İletişim</a>
+  </nav>
+</header>
+
+<main id="icerik">
+  <p id="bildirim" role="alert"></p>
+  <section class="ust" aria-label="Projeksiyon haritası">
+    <div class="durum">
+      <h1 id="baslik">Türkiye’nin gelecek iklimi</h1>
+      <p id="ozet" role="status">Veri yükleniyor…</p>
+      <div class="yer">
+        <div class="tools"><select id="il" aria-label="Yer"></select><div class="seg" role="group" aria-label="Haritaya tıklayınca seçilen"><button type="button" data-tik="il" aria-pressed="true">İl</button><button type="button" data-tik="hucre" aria-pressed="false">Hücre</button></div></div>
+        <p class="buyuk" id="yDeger"></p><p class="aralik" id="yAralik"></p>
+        <div class="nokta" id="yNokta" role="img"></div>
+        <p class="not" id="yNot"></p>
+      </div>
+    </div>
+    <div class="ayar">
+      <div class="grup"><select id="gosterge" aria-label="Gösterge"></select></div>
+      <div class="grup"><div class="seg" id="senaryo" role="group" aria-label="Salım senaryosu"></div></div>
+      <div class="grup"><div class="seg" id="donem" role="group" aria-label="Dönem"></div></div>
+      <button type="button" id="png" disabled>PNG indir</button>
+    </div>
+    <div id="map" role="application" aria-label="Projeksiyon haritası. Ok tuşları haritayı kaydırır, Enter ortadaki yeri seçer; iller listeden de seçilir."></div>
+    <ul class="lej" id="lej" aria-label="Renkler"></ul>
+  </section>
+
+  <div class="col">
+    <section class="blk" id="tablo" aria-labelledby="h-tablo">
+      <div class="blk-h"><div><h2 id="h-tablo">Senaryolar ve dönemler</h2><p id="p-tablo"></p></div>
+        <div class="tools"><button type="button" id="csvYer">CSV indir</button></div></div>
+      <div class="ozetTablo" id="t1" tabindex="0" role="region" aria-labelledby="h-tablo"></div>
+    </section>
+    <section class="blk" id="seri" aria-labelledby="h-seri">
+      <div class="blk-h"><div><h2 id="h-seri">Türkiye ortalaması, 2100’e kadar</h2><p id="p-seri"></p></div>
+        <div class="tools"><button type="button" id="csvSeri">CSV indir</button></div></div>
+      <div class="readout" id="ro" aria-hidden="true"></div>
+      <div class="chart" id="c1" tabindex="0" role="group"></div>
+      <ul class="cizgiler" id="cizgiler"></ul>
+    </section>
+  </div>
+
+  <section class="oku" aria-labelledby="h-oku"><div class="col"><h2 id="h-oku">Nasıl okunur</h2><div class="iki"><div id="okuMetin"></div><ul class="sinif" id="sinif"></ul></div></div></section>
+</main>
+
+<footer class="foot">
+  <div class="col">
+    <p>İklimAnaliz · Doç. Dr. Doğukan Doğu Yavaşlı</p>
+    <p>Veri: NASA NEX-GDDP-CMIP6 v2.0 (<a href="https://doi.org/10.1038/s41597-022-01393-4">Thrasher vd. 2022</a>) ve CMIP6 model grupları. Sıcaklık ürünleri CC BY-SA 4.0, yağış ürünleri CC BY 4.0.</p>
+  </div>
+</footer>
+<noscript><p class="col">Bu sayfa JavaScript gerektirir.</p></noscript>
+<script src="../v2/vendor/leaflet.js" defer></script>
+<script type="module" src="gelecek.js?v=1"></script>
+</body>
+</html>

@@ -36,9 +36,10 @@ export function createMap(host, o) {
     if (!provPaths.has(i)) { const p = new Path2D(); geo.provinces.forEach((ring, r) => { if (geo.prov_of_ring[r] === i) { ring.forEach(([x, y], k) => p[k ? 'lineTo' : 'moveTo'](toX(x), toY(y))); p.closePath(); } }); provPaths.set(i, p); }
     return provPaths.get(i);
   };
-  // hücre dikdörtgenleri (dünya px, zoom 8)
+  // hücre dikdörtgenleri (dünya px, zoom 8). cells.step (derece) ve cells.at(lon, lat) başka bir ızgara için verilir; yoksa 0,1° atlas ızgarası
+  const YR = (cells.step || .1) / 2, at = cells.at || ((lon, lat) => cellAt(cells, lon, lat));
   const N = cells.N, X0 = new Float64Array(N), Y0 = new Float64Array(N), CW = new Float64Array(N), CH = new Float64Array(N);
-  for (let c = 0; c < N; c++) { const lo = cells.lon[c], la = cells.lat[c]; X0[c] = toX(lo - .05); Y0[c] = toY(la + .05); CW[c] = toX(lo + .05) - X0[c]; CH[c] = toY(la - .05) - Y0[c]; }
+  for (let c = 0; c < N; c++) { const lo = cells.lon[c], la = cells.lat[c]; X0[c] = toX(lo - YR); Y0[c] = toY(la + YR); CW[c] = toX(lo + YR) - X0[c]; CH[c] = toY(la - YR) - Y0[c]; }
 
   const st = { layer: null, sel: -1, selProv: -1, opts: { relief: true, provinces: true, cities: true }, focused: false };
   let raf = 0;
@@ -126,7 +127,7 @@ export function createMap(host, o) {
 
   // etkileşim
   const tip = L.DomUtil.create('div', 'maptip', host); tip.hidden = true;
-  const cellFrom = ll => { const c = cellAt(cells, ll.lng, ll.lat); return usable(c) ? c : -1; };
+  const cellFrom = ll => { const c = at(ll.lng, ll.lat); return usable(c) ? c : -1; };
   map.on('mousemove', e => {
     const c = cellFrom(e.latlng);
     if (c < 0) { tip.hidden = true; return; }
