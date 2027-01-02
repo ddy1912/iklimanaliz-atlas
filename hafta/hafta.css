@@ -1,0 +1,13 @@
+/* Ortak düzen ../kuraklik/kuraklik.css dosyasındadır; burada yalnız bu sayfaya özgü olanlar var. */
+.hafta{padding-top:26px;padding-bottom:36px}.hafta h1{margin:0 0 8px}.hafta h2{margin:34px 0 8px}
+.tarih{display:flex;align-items:center;gap:10px;margin:0 0 18px;color:#2d4553;font-variant-numeric:tabular-nums}#tarih{min-width:13.5em;text-align:center}
+.iki2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px 40px;align-items:start}
+.harita svg{display:block;width:100%;height:auto}.harita path{stroke:#fff;stroke-width:.7;cursor:pointer}.harita path.sec{stroke:#162e40;stroke-width:2}
+.lej3{display:flex;flex-wrap:wrap;gap:5px 16px;margin:10px 0 0;font-size:13px;color:var(--muted)}.lej3 span{display:flex;align-items:center;gap:6px}.lej3 i{width:18px;height:12px;border:1px solid rgba(22,46,64,.35)}
+.yer{margin:0}.yer select{font:600 18px var(--sans);max-width:100%}
+.yanit{font:400 clamp(23px,2.5vw,31px)/1.28 var(--serif);margin:14px 0 12px;text-wrap:balance}
+.chart svg{display:block;width:100%}.chart text{font:400 12px var(--sans);fill:var(--muted)}.chart .d{font-weight:600;fill:var(--ink)}
+.uc{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:0 34px}.uc li{border-bottom:1px solid var(--rule-soft)}
+.uc button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:none;padding:0;min-height:44px;text-align:left;white-space:normal;font-weight:400}.uc b{font-weight:600}.uc span{color:var(--muted);text-align:right}
+.dip{margin:22px 0 0}.metin{max-width:70ch}
+@media(max-width:860px){.iki2{grid-template-columns:minmax(0,1fr)}}
