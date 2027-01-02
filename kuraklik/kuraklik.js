@@ -4,10 +4,10 @@ import { RAMPS } from '../v2/js/colors.js?v=5';
 import { createMap } from '../v2/js/map.js?v=9';
 import { loadPacked, supported } from '../v2/js/paket.js?v=2';
 
-const $ = id => document.getElementById(id), KOK = new URL('../', import.meta.url).href, VERI = KOK + 'veri/kuraklik/', MISS = core.MISSING;
+const $ = id => document.getElementById(id), KOK = new URL('../', import.meta.url).href, SPEI = new URLSearchParams(location.search).get('g') === 'spei', VERI = KOK + (SPEI ? 'veri/kuraklik-spei/' : 'veri/kuraklik/'), AD = SPEI ? 'SPEI' : 'SPI', MISS = core.MISSING;
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const D = RAMPS.divP, RENK = [D[1], D[2], D[3], '#f4f4ee', D[6], D[7], D[8]], BOS = '#bcc4c5';
-const SINIF = ['aşırı kurak', 'şiddetli kurak', 'orta kurak', 'normale yakın', 'orta yağışlı', 'çok yağışlı', 'aşırı yağışlı'];
+const SINIF = ['aşırı kurak', 'şiddetli kurak', 'orta kurak', 'normale yakın', ...(SPEI ? ['orta nemli', 'çok nemli', 'aşırı nemli'] : ['orta yağışlı', 'çok yağışlı', 'aşırı yağışlı'])];
 const GUVEN = 1979; // ay ay kuraklık bu yıldan sonra GPCC ile belirgin biçimde daha iyi uyuşur (tubitak-era5-drive ia/validation/sonuc/spi_gpcc.csv)
 const f = (v, d = 0) => v.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−');
 const buyuk = s => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1), slug = s => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z]+/g, '-');
@@ -113,18 +113,18 @@ function grafik(host, { gez, sec }) {
   const T = () => tur[st.k];
   function durum() {
     const kurak = T().kurak[st.i], gec = T().gecerli[st.i], ay = ayAd(st.i);
-    if (kurak == null) { $('baslik').textContent = ay; $('ozet').textContent = erken() ? `Seri ${ayAd(0)} ayında başladığı için ${st.k} aylık yağış henüz hesaplanamıyor.` : 'Bu ay bütün ülke kuru mevsimde.'; }
+    if (kurak == null) { $('baslik').textContent = ay; $('ozet').textContent = erken() ? `Seri ${ayAd(0)} ayında başladığı için ${st.k} aylık değer henüz hesaplanamıyor.` : 'Bu ay bütün ülke kuru mevsimde.'; }
     else {
       $('baslik').textContent = `${ay}: ` + (kurak === 0 ? 'Türkiye’de kurak alan yok denecek kadar az' : (gec < 99.5 ? 'değerlendirilen alanın ' : 'Türkiye’nin ') + `${yuzde(kurak)} kurak`);
       const s = T().siddetli[st.i];
-      $('ozet').textContent = `${donem(st.i)} yağışı, aynı ${st.k === 1 ? 'ayın' : 'ayların'} ${meta.reference.join('–')} değerleriyle karşılaştırıldı.` + (s >= 1 ? ` Alanın ${yuzde(s)} şiddetli ya da aşırı kurak.` : '') + (gec < 99.5 ? ` Bu dönem zaten kuru geçen yerler (alanın ${yuzde(100 - gec)}) hesaba katılmadı.` : '');
+      $('ozet').textContent = `${donem(st.i)} ${SPEI ? 'döneminde yağış ile buharlaşma talebinin farkı' : 'yağışı'}, aynı ${st.k === 1 ? 'ayın' : 'ayların'} ${meta.reference.join('–')} değerleriyle karşılaştırıldı.` + (s >= 1 ? ` Alanın ${yuzde(s)} şiddetli ya da aşırı kurak.` : '') + (gec < 99.5 ? ` Bu dönem zaten kuru geçen yerler (alanın ${yuzde(100 - gec)}) hesaba katılmadı.` : '');
     }
     const L = iller.map((x, j) => ({ j, ad: x.ad, q: iller_(st.k, j)[st.i] })).filter(x => x.q !== MISS).sort((a, b) => a.q - b.q || a.ad.localeCompare(b.ad, 'tr')), kr = L.filter(x => x.q <= -E[0]), say = 10;
     $('ilBas').hidden = !L.length; $('ilBas').textContent = kr.length ? `Kurak iller: ${kr.length}` : 'Kurak il yok'; const G = kr.length ? kr.slice(0, say) : L.slice(0, 3);
     $('iller').innerHTML = G.map(x => `<li><button type="button" data-il="${x.j}">${kare(RENK[sinif(x.q)])}<span>${x.ad}</span><span>${SINIF[sinif(x.q)]}, ${spi(x.q)}</span></button></li>`).join('');
     $('not').textContent = !L.length ? '' : (kr.length > say ? `${kr.length - say} kurak il daha var; tamamı aşağıdaki tabloda. ` : kr.length ? '' : 'Listede en düşük değerli üç il var. ') + (st.i === SON ? 'Son ayların verisi ön üründür, sonradan az değişebilir.' : st.i < (GUVEN - Y0) * 12 ? '1979 öncesinin yağış verisi daha belirsizdir.' : '');
-    $('tablo').querySelector('.tscroll').innerHTML = `<table><thead><tr><th scope="col">İl</th><th scope="col">SPI</th><th scope="col">Durum</th></tr></thead><tbody>` + [...L, ...iller.map((x, j) => ({ j, ad: x.ad })).filter(x => !L.some(y => y.j === x.j))].map(x => `<tr><td>${x.ad}</td><td>${x.q == null ? '–' : spi(x.q)}</td><td>${x.q == null ? bosYazi() : SINIF[sinif(x.q)]}</td></tr>`).join('') + '</tbody></table>';
-    $('p-tr').textContent = `Son ${st.k} ayın yağışına göre kurak alanın payı. Koyu renkler şiddetli ve aşırı kurak alanı gösterir.`;
+    $('tablo').querySelector('.tscroll').innerHTML = `<table><thead><tr><th scope="col">İl</th><th scope="col">${AD}</th><th scope="col">Durum</th></tr></thead><tbody>` + [...L, ...iller.map((x, j) => ({ j, ad: x.ad })).filter(x => !L.some(y => y.j === x.j))].map(x => `<tr><td>${x.ad}</td><td>${x.q == null ? '–' : spi(x.q)}</td><td>${x.q == null ? bosYazi() : SINIF[sinif(x.q)]}</td></tr>`).join('') + '</tbody></table>';
+    $('p-tr').textContent = `Son ${st.k} ayın ${SPEI ? 'yağış ve buharlaşma dengesine' : 'yağışına'} göre kurak alanın payı. Koyu renkler şiddetli ve aşırı kurak alanı gösterir.`;
   }
   const oku2 = i => { const t = T(), k = t.kurak[i]; $('ro2').innerHTML = `<b>${ayAd(i)}</b> · ` + (k == null ? 'değer yok' : `kurak %${f(k, 1)}, bunun içinde şiddetli %${f(t.siddetli[i], 1)}, aşırı %${f(t.asiri[i], 1)}`); };
   let S = null, sAd = '';
@@ -156,10 +156,10 @@ function grafik(host, { gez, sec }) {
     if (no !== sNo) return; S = s; const ad = iller[st.il].ad; sAd = c >= 0 ? `${slugs[st.il]}_${cells.lat[c].toFixed(1)}K_${cells.lon[c].toFixed(1)}D` : slugs[st.il];
     $('h-seri').textContent = c >= 0 ? `${ad} ilinde seçilen hücre` : ad;
     let en = -1; for (let i = k - 1; i < n; i++) if (S[i] !== MISS && (en < 0 || S[i] < S[en])) en = i;
-    $('p-seri').textContent = (c >= 0 ? `${f(cells.lat[c], 1)}° K, ${f(cells.lon[c], 1)}° D. ` : '') + `Son ${k} ayın yağış durumu, ${Y0}’den bugüne. ` + (S[en] * ADIM <= -meta.limit ? `Ölçeğin alt sınırına (${f(-meta.limit)}) en son ${donem(S.lastIndexOf(S[en]))} döneminde indi.` : `${Y0}’den bu yana en kurak dönem: ${donem(en)} (${spi(S[en])}).`);
+    $('p-seri').textContent = (c >= 0 ? `${f(cells.lat[c], 1)}° K, ${f(cells.lon[c], 1)}° D. ` : '') + `Son ${k} ayın ${SPEI ? 'yağış ve buharlaşma dengesi' : 'yağış durumu'}, ${Y0}’den bugüne. ` + (S[en] * ADIM <= -meta.limit ? `Ölçeğin alt sınırına (${f(-meta.limit)}) en son ${donem(S.lastIndexOf(S[en]))} döneminde indi.` : `${Y0}’den bu yana en kurak dönem: ${donem(en)} (${spi(S[en])}).`);
     $('c1').setAttribute('aria-label', `${$('h-seri').textContent}, aylık kuraklık grafiği. Sol ve sağ ok bir ay, yukarı ve aşağı ok bir yıl kaydırır; Enter o ayı haritada açar.`); grafik1();
   }
-  function adres() { const p = new URLSearchParams({ k: st.k }); if (st.i !== SON) p.set('t', iso(st.i)); if (st.c >= 0) p.set('h', st.c); else p.set('il', slugs[st.il]); history.replaceState(null, '', '?' + p); }
+  function adres() { const p = new URLSearchParams({ ...(SPEI && { g: 'spei' }), k: st.k }); if (st.i !== SON) p.set('t', iso(st.i)); if (st.c >= 0) p.set('h', st.c); else p.set('il', slugs[st.il]); history.replaceState(null, '', '?' + p); SPEI ? p.delete('g') : p.set('g', 'spei'); $(SPEI ? 'gSpi' : 'gSpei').href = '?' + p; }
   function esitle() {
     document.querySelectorAll('#olcek button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.k === st.k)));
     document.querySelectorAll('[data-tik]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tik === st.tik)));
@@ -171,6 +171,7 @@ function grafik(host, { gez, sec }) {
   function secimDegisti() { esitle(); harita.setSelected(st.c, st.c >= 0 ? -1 : st.il); if (st.c >= 0) harita.flyTo(cells.lon[st.c], cells.lat[st.c]); return seriYukle(); }
 
   // ---- denetimler ----
+  $(SPEI ? 'gSpei' : 'gSpi').setAttribute('aria-current', 'true'); if (SPEI) $('etOlcek').textContent = 'Dönem';
   $('olcek').innerHTML = meta.scales.map(k => `<button type="button" data-k="${k}">${k} ay</button>`).join('');
   $('ay').innerHTML = AYLAR.map((a, m) => `<option value="${m}">${a}</option>`).join('');
   for (let y = Math.floor(SON / 12); y >= 0; y--) $('yil').add(new Option(Y0 + y, y));
@@ -182,24 +183,28 @@ function grafik(host, { gez, sec }) {
   $('iller').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.il = +b.dataset.il; st.c = -1; st.tik = 'il'; secimDegisti(); } });
   document.querySelectorAll('[data-tik]').forEach(b => b.addEventListener('click', () => { st.tik = b.dataset.tik; if (st.tik === 'il') st.c = -1; else if (st.c < 0) st.c = core.cellAt(cells, iller[st.il].lon, iller[st.il].lat); if (st.c >= 0 && sira[st.c] < 0) st.c = TR[ilHuc[st.il][0]]; if (st.c >= 0) st.il = prov[st.c]; secimDegisti(); }));
   document.querySelectorAll('[data-ara]').forEach(b => b.addEventListener('click', () => { st.ara = +b.dataset.ara; esitle(); grafik1(); grafik2(); }));
-  const kaynak = '# Kaynak: ERA5-Land (Copernicus), iklimanaliz.com.tr; SPI, referans ' + meta.reference.join('-'), nokta = x => (x === MISS ? '' : (x * ADIM).toFixed(2));
-  $('csvSeri').addEventListener('click', () => S && indir(`iklimanaliz_kuraklik_${sAd}_${st.k}ay.csv`, [kaynak, 'ay,spi_' + st.k, ...Array.from(S, (x, i) => iso(i) + ',' + nokta(x))]));
-  $('csvTr').addEventListener('click', () => { const t = T(), b = x => (x == null ? '' : x); indir(`iklimanaliz_kurak_alan_${st.k}ay.csv`, [kaynak, 'ay,kurak_yuzde,siddetli_yuzde,asiri_yuzde,degerlendirilen_alan_yuzde', ...t.kurak.map((x, i) => [iso(i), b(x), b(t.siddetli[i]), b(t.asiri[i]), t.gecerli[i]].join(','))]); });
-  $('csvIl').addEventListener('click', () => indir(`iklimanaliz_kuraklik_iller_${st.k}ay_${iso(st.i)}.csv`, [kaynak, 'il,spi_' + st.k + ',durum', ...iller.map((x, j) => { const v = iller_(st.k, j)[st.i]; return [x.ad, nokta(v), v === MISS ? '' : SINIF[sinif(v)]].join(','); })]));
+  const kaynak = '# Kaynak: ERA5-Land (Copernicus), iklimanaliz.com.tr; ' + AD + ', referans ' + meta.reference.join('-'), nokta = x => (x === MISS ? '' : (x * ADIM).toFixed(2));
+  $('csvSeri').addEventListener('click', () => S && indir(`iklimanaliz_${SPEI ? 'spei_' : ''}kuraklik_${sAd}_${st.k}ay.csv`, [kaynak, `ay,${AD.toLowerCase()}_` + st.k, ...Array.from(S, (x, i) => iso(i) + ',' + nokta(x))]));
+  $('csvTr').addEventListener('click', () => { const t = T(), b = x => (x == null ? '' : x); indir(`iklimanaliz_${SPEI ? 'spei_' : ''}kurak_alan_${st.k}ay.csv`, [kaynak, 'ay,kurak_yuzde,siddetli_yuzde,asiri_yuzde,degerlendirilen_alan_yuzde', ...t.kurak.map((x, i) => [iso(i), b(x), b(t.siddetli[i]), b(t.asiri[i]), t.gecerli[i]].join(','))]); });
+  $('csvIl').addEventListener('click', () => indir(`iklimanaliz_${SPEI ? 'spei_' : ''}kuraklik_iller_${st.k}ay_${iso(st.i)}.csv`, [kaynak, `il,${AD.toLowerCase()}_` + st.k + ',durum', ...iller.map((x, j) => { const v = iller_(st.k, j)[st.i]; return [x.ad, nokta(v), v === MISS ? '' : SINIF[sinif(v)]].join(','); })]));
   $('png').addEventListener('click', async () => {
     $('png').disabled = true; const k = T().kurak[st.i];
     try {
-      await (await import('../v2/js/png.js?v=3')).indir({ baslik: `Kuraklık durumu, son ${st.k} ay: ${donem(st.i)}`, alt: `Yağışın ${meta.reference.join('–')} dönemine göre durumu (SPI). ` + (k ? `Alanın ${yuzde(k)} kurak.` : 'Kurak alan yok denecek kadar az.'), dikkat: st.i < (GUVEN - Y0) * 12 ? '1979 öncesinin yağış verisi daha belirsizdir.' : '', birim: 'SPI', palette: RENK, edges: [...C.map(x => -x).reverse(), ...C].map(x => f(x, 1)), katman: { cls: cls.slice(), palette: palet }, bos: bosVar ? buyuk(bosYazi()) : '', bosRenk: BOS, soluk: '',
-        uyari: 'Eksi değerler kurak, artı değerler yağışlı.', kaynak: 'ERA5-Land, Copernicus · iklimanaliz.com.tr · Sınırlar: Natural Earth', dosya: `iklimanaliz_kuraklik_${st.k}ay_${iso(st.i)}.png` }, harita);
+      await (await import('../v2/js/png.js?v=3')).indir({ baslik: `Kuraklık durumu, son ${st.k} ay: ${donem(st.i)}`, alt: `${SPEI ? 'Yağış eksi buharlaşma talebinin' : 'Yağışın'} ${meta.reference.join('–')} dönemine göre durumu (${AD}). ` + (k ? `Alanın ${yuzde(k)} kurak.` : 'Kurak alan yok denecek kadar az.'), dikkat: st.i < (GUVEN - Y0) * 12 ? '1979 öncesinin yağış verisi daha belirsizdir.' : '', birim: AD, palette: RENK, edges: [...C.map(x => -x).reverse(), ...C].map(x => f(x, 1)), katman: { cls: cls.slice(), palette: palet }, bos: bosVar ? buyuk(bosYazi()) : '', bosRenk: BOS, soluk: '',
+        uyari: 'Eksi değerler kurak, artı değerler ' + (SPEI ? 'nemli.' : 'yağışlı.'), kaynak: 'ERA5-Land, Copernicus · iklimanaliz.com.tr · Sınırlar: Natural Earth', dosya: `iklimanaliz_${SPEI ? 'spei_' : ''}kuraklik_${st.k}ay_${iso(st.i)}.png` }, harita);
     } catch (e) { console.error(e); $('bildirim').textContent = 'Görsel hazırlanamadı. Yeniden deneyin.'; }
     $('png').disabled = false;
   });
 
-  $('okuMetin').innerHTML = [`Harita, son 1, 3, 6, 12 ya da 24 ayda düşen yağışın o yer ve o mevsim için ne kadar olağan dışı olduğunu gösterir. Eksi değer olağandan kuru, artı değer olağandan yağışlı demektir. Kısa dönemler tarım, uzun dönemler su kaynakları için daha anlamlıdır.`,
+  $('okuMetin').innerHTML = (SPEI ? [`Harita, son 1, 3, 6, 12 ya da 24 ayda düşen yağıştan havanın buharlaşma talebi çıkarıldığında kalan farkın, o yer ve o mevsim için ne kadar olağan dışı olduğunu gösterir. Eksi değer olağandan kuru, artı değer olağandan nemli demektir.`,
+    'Yağış normal olsa bile sıcak, güneşli, rüzgârlı ya da kuru havalı bir dönem burada kurak görünebilir. Yalnız yağışa bakan haritayla farkı budur.',
+    'Buharlaşma talebi gerçekleşen buharlaşma değildir: iyi sulanan bir çimin kaybedeceği sudur. Toprak kuruysa gerçek kayıp daha azdır, bu yüzden uzun süreli eğilimler kuraklaşmayı olduğundan büyük gösterebilir.',
+    'Veri, istasyon ölçümü değil ERA5-Land yeniden analizidir.',
+    'Yöntem: Standartlaştırılmış Yağış-Evapotranspirasyon İndisi, SPEI (<a href="https://doi.org/10.1175/2009JCLI2909.1">Vicente-Serrano vd. 2010</a>, <a href="https://doi.org/10.1002/joc.3887">Beguería vd. 2014</a>); talep FAO-56 Penman-Monteith ile günlük hesaplandı.'] : [`Harita, son 1, 3, 6, 12 ya da 24 ayda düşen yağışın o yer ve o mevsim için ne kadar olağan dışı olduğunu gösterir. Eksi değer olağandan kuru, artı değer olağandan yağışlı demektir. Kısa dönemler tarım, uzun dönemler su kaynakları için daha anlamlıdır.`,
     `Zaten çok az yağış düşen mevsimlerde birkaç milimetrelik fark büyük görünür; ${meta.reference.join('–')} ortalaması ayda ${meta.dry_mm_per_month} mm’nin altında kalan dönemler bu yüzden gri bırakıldı.`,
-    'Hesap yalnız yağışa bakar, sıcağın artırdığı buharlaşmayı içermez.',
+    'Bu hesap yalnız yağışa bakar. Sıcağın artırdığı buharlaşma talebi için yukarıdan “Yağış ve buharlaşma” seçilebilir.',
     'Yağış, istasyon ölçümü değil ERA5-Land yeniden analizidir.',
-    'Yöntem: Standartlaştırılmış Yağış İndisi, SPI (McKee vd. 1993; sıfır yağış için <a href="https://doi.org/10.1002/joc.4267">Stagge vd. 2015</a>).'].map(x => `<p>${x}</p>`).join('');
+    'Yöntem: Standartlaştırılmış Yağış İndisi, SPI (McKee vd. 1993; sıfır yağış için <a href="https://doi.org/10.1002/joc.4267">Stagge vd. 2015</a>).']).map(x => `<p>${x}</p>`).join('');
   const ar = (a, b) => `${f(a, 1)} ile ${f(b, 1)}`; $('sinif').innerHTML = [`${f(-C[2], 1)} ve altı`, ar(-C[2], -C[1]), ar(-C[1], -C[0]), ar(-C[0], C[0]), ar(C[0], C[1]), ar(C[1], C[2]), `${f(C[2], 1)} ve üstü`].map((a, i) => `<li>${kare(RENK[i])}<span>${buyuk(SINIF[i])}</span><span>${a}</span></li>`).join('');
   $('c2').setAttribute('aria-label', 'Türkiye’de kurak alanın payı, aylık. Sol ve sağ ok bir ay, yukarı ve aşağı ok bir yıl kaydırır; Enter o ayı haritada açar.');
   await Promise.all([ayaGit(st.i), secimDegisti()]);
