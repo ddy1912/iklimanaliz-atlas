@@ -1,0 +1,58 @@
+{
+ "version": 1,
+ "ncells": 10617,
+ "grid": {
+  "lat0": 42.5,
+  "lon0": 25.0,
+  "step": 0.1,
+  "nlat": 71,
+  "nlon": 201,
+  "note": "lat = 42.5 - 0.1*iy, lon = 25.0 + 0.1*ix; cell order = row-major over land cells, same as atlas grid.csv"
+ },
+ "years": {
+  "first": 1950,
+  "last": 2025,
+  "n": 76
+ },
+ "normal_period": [
+  1991,
+  2020
+ ],
+ "files": {
+  "cells.bin": "ASCII IKC1, uint32 N, then uint8 iy[N], uint8 ix[N], uint8 turkiye_mask[N] (1 = inside Turkiye, lakes excluded)",
+  "IDX.bin": "int16 little-endian, shape [year][cell] (year-major), value = int16 * scale, -32768 = missing; years first..last",
+  "IDX_normal.bin": "int16 little-endian [cell], 1991-2020 mean, same scale as IDX.bin; anomaly = value - normal",
+  "IDX_trend.bin": "for each period in trend_periods, in order: int16 slope per decade [cell] (* slope_scale, -32768 missing); uint8 p [cell] (p = v/254, 255 = undefined); uint8 fdr [cell] (1 significant, 0 not, 255 not tested)"
+ },
+ "trend_periods": [
+  "1950-2025",
+  "1981-2025"
+ ],
+ "trend_method": "Theil-Sen slope per decade; Hamed & Rao (1998) modified Mann-Kendall p-value; Benjamini-Hochberg FDR alpha=0.10 over Turkiye-mask cells",
+ "family": "water",
+ "clock": "Turkiye local day (UTC+3)",
+ "source": "ERA5-Land; FAO-56 ET0 (ia/et0/METHODS.md); grid-cell values, not station observations",
+ "note": "Cells outside Turkiye are empty.",
+ "indices": {
+  "ET0": {
+   "group": "water",
+   "unit": "mm",
+   "label": "Annual FAO-56 Penman-Monteith reference evapotranspiration",
+   "scale": 0.1,
+   "slope_scale": 0.01,
+   "file": "ET0.bin",
+   "normal_file": "ET0_normal.bin",
+   "trend_file": "ET0_trend.bin",
+   "trend": {
+    "1950-2025": {
+     "p_crit_fdr": 0.07964980767627394,
+     "n_cells_tested_in_mask": 7958
+    },
+    "1981-2025": {
+     "p_crit_fdr": 0.08871692977388368,
+     "n_cells_tested_in_mask": 7958
+    }
+   }
+  }
+ }
+}

@@ -1,5 +1,5 @@
 import * as core from './core.js?v=6';
-import { INDICES, GROUPS, MODES, THERMAL, THERMAL_STRESS } from './indices.js?v=10';
+import { INDICES, GROUPS, MODES, THERMAL, THERMAL_STRESS } from './indices.js?v=11';
 import { YAGIS_DUZEY, YAGIS_EGILIM, ISINMA_ESKI } from './uyari.js?v=2';
 import { RAMPS, sequentialEdges, divergingEdges, classify, decimalsFor } from './colors.js?v=5';
 import { createMap } from './map.js?v=9';
@@ -10,6 +10,7 @@ const HERE = new URL('../', import.meta.url); // v2/ klasörü; sayfa kökten de
 const BASE = new URL('../veri/indisler/', HERE).href;
 const TBASE = new URL('../veri/termal/', HERE).href;
 const IBASE = new URL('../veri/isi/', HERE).href;
+const WBASE = new URL('../veri/su/', HERE).href;
 const PBASE = new URL('../veri/yagis/', HERE).href;
 const PCT_MIN = 10; // normalin yüzdesi: normali bu değerin (mm) altında olan hücreler boş bırakılır
 const $ = id => document.getElementById(id);
@@ -57,8 +58,10 @@ async function getYearly(B, code, file) {
   let imeta = null; // ısı stresi (UTCI) yıllık arşivi (veri/isi/): yoksa ya da uyumsuzsa göstergeleri gizlenir
   try { imeta = await getJSON(IBASE + 'meta.json'); if (imeta.ncells !== cells.N || imeta.years.n !== meta.years.n || imeta.years.first !== meta.years.first) { console.warn('ısı stresi paketi uyumsuz'); imeta = null; } } catch (e) { console.warn('ısı stresi meta yok', e); }
   const kodu = k => (INDICES[k].kod || k); // gösterilen ETCCDI kodu (P_CDD → CDD)
-  const metaOf = k => (INDICES[k] && INDICES[k].yagis ? pmeta && pmeta.indices[k] : INDICES[k] && INDICES[k].isi ? imeta && imeta.indices[k] : meta.indices[k]);
-  const rootOf = k => (INDICES[k].yagis ? pmeta : INDICES[k].isi ? imeta : meta);
+  let wmeta = null; // buharlaşma talebi (veri/su/): yoksa ya da uyumsuzsa göstergesi gizlenir
+  try { wmeta = await getJSON(WBASE + 'meta.json'); if (wmeta.ncells !== cells.N || wmeta.years.n !== meta.years.n || wmeta.years.first !== meta.years.first) { console.warn('buharlaşma paketi uyumsuz'); wmeta = null; } } catch (e) { console.warn('buharlaşma meta yok', e); }
+  const metaOf = k => (INDICES[k] && INDICES[k].su ? wmeta && wmeta.indices[k] : INDICES[k] && INDICES[k].yagis ? pmeta && pmeta.indices[k] : INDICES[k] && INDICES[k].isi ? imeta && imeta.indices[k] : meta.indices[k]);
+  const rootOf = k => (INDICES[k].su ? wmeta : INDICES[k].yagis ? pmeta : INDICES[k].isi ? imeta : meta);
   const N = cells.N, Y0 = meta.years.first, Y1 = meta.years.last, NY = meta.years.n;
   // Bütün yıllar meta dosyalarından okunur; paket yenilenince arayüzde yıl değiştirmek gerekmez.
   const PERIODS = meta.trend_periods, aralik = p => p.replace('-', '–'), ARA = Y0 + '–' + Y1; // ['1950-2025', '1981-2025']
@@ -103,7 +106,7 @@ async function getYearly(B, code, file) {
   const isAy = () => st.ay > 0 && AY_KOD.has(st.g);
   const IN = () => (isAy() && A ? A.IND[st.g] : INDICES[st.g]); // geçerli kipin gösterge tanımı
   // güncel yıl: seçili göstergenin ailesine göre (sıcaklık ya da yağış)
-  const mcur = () => (isI() ? null : isP() ? ycur : scur), tamYil = () => { const m = mcur(); return !!m && !m.partial; }; // tamYil: yıl bitti, pakete henüz katılmadı
+  const mcur = () => (isI() || INDICES[st.g].su ? null : isP() ? ycur : scur), tamYil = () => { const m = mcur(); return !!m && !m.partial; }; // tamYil: yıl bitti, pakete henüz katılmadı
   const curSpan = () => (tamYil() ? 'ön veri' : '1 Oca–' + dayTr(mcur().through)), ayni = () => (!isAy() && tamYil() ? '' : 'aynı dönemin ');
   const curFark = (v, n, d) => `<small>${ayni() ? `aynı dönemin normali ${fmt(n, d)}; fark ` : 'normalden '}${sgn(v - n, d)}${pctTxt(v, n)}</small>`;
   const yc = () => (isAy() ? (acur ? acur.year : 0) : mcur() ? mcur().year : 0);
@@ -139,14 +142,14 @@ async function getYearly(B, code, file) {
   // ---- gösterge verisi (tembel) ----
   const cache = new Map();
   const getCur = code => { // güncel yıl dosyaları isteğe bağlıdır: hata olursa atlas yalnız paketle çalışır
-    const m = INDICES[code].yagis ? ycur : INDICES[code].isi ? null : scur, e = m && m.indices[code]; if (!e) return Promise.resolve(null);
+    const m = INDICES[code].su ? null : INDICES[code].yagis ? ycur : INDICES[code].isi ? null : scur, e = m && m.indices[code]; if (!e) return Promise.resolve(null);
     const v = '?v=' + encodeURIComponent(m.generated_utc || m.through);
     return Promise.all([getBuf(m.kok + code + '_cur.bin' + v), getBuf(m.kok + code + '_cur_normal.bin' + v)])
       .then(([data, normal]) => core.parseCur(m, e, { data, normal }, N)).catch(err => { console.warn('güncel yıl dosyası yok', code, err); return null; });
   };
   const getIndex = code => {
     if (!cache.has(code)) {
-      const e = metaOf(code), B = INDICES[code].yagis ? PBASE : INDICES[code].isi ? IBASE : BASE;
+      const e = metaOf(code), B = INDICES[code].su ? WBASE : INDICES[code].yagis ? PBASE : INDICES[code].isi ? IBASE : BASE;
       cache.set(code, Promise.all([getYearly(B, code, e.file), getBuf(B + e.normal_file), getBuf(B + e.trend_file), getCur(code)])
         .then(([data, normal, trend, cu]) => { const ix = core.parseIndex(e, rootOf(code), { data, normal, trend }, N); ix.cur = cu; return ix; })
         .catch(err => { cache.delete(code); throw err; }));
@@ -156,7 +159,7 @@ async function getYearly(B, code, file) {
 
   const ayCache = new Map();
   const getAylik = async (code, ay) => {
-    if (!A) A = await import('./aylik.js?v=7');
+    if (!A) A = await import('./aylik.js?v=8');
     acur = await A.guncel(code, N);
     const k = code + '|' + ay;
     if (!ayCache.has(k)) {
@@ -250,7 +253,7 @@ async function getYearly(B, code, file) {
 
   // ---- yazılar ----
   const modeTitle = () => {
-    const ind = IN(), u = ind.birim, yon = isP() ? 'Mavi-yeşil ıslak, kahverengi kurak yöndür.' : ind.dir < 0 || st.m !== 'anomali' ? 'Kırmızı ısınma yönüdür.' : '';
+    const ind = IN(), u = ind.birim, yon = ind.su ? 'Kahverengi: talep arttı; mavi-yeşil: azaldı.' : isP() ? 'Mavi-yeşil ıslak, kahverengi kurak yöndür.' : ind.dir < 0 || st.m !== 'anomali' ? 'Kırmızı ısınma yönüdür.' : '';
     if (isTh()) { const per = thPer(); return [ind.ad + ', ' + thName(per), u + (thPart(per) ? ' · ' + thPartTxt(per) : '')]; }
     if (isAy()) {
       const ay = AYLAR[st.ay - 1], cu = isCur(st.y);
@@ -274,7 +277,7 @@ async function getYearly(B, code, file) {
   };
   // Haritanın başlığında ve PNG'de görünen tek cümle; aynı uyarı o sırada yan panelde yazılmaz
   const degisim = () => st.m === 'egilim' || st.m === 'fark';
-  const haritaUyari = () => (isTh() ? '' : isP() ? (degisim() ? YAGIS_EGILIM : '') : st.m === 'egilim' && st.d === PERIODS[0] && st.g !== 'DTR' ? ISINMA_ESKI : '');
+  const haritaUyari = () => (isTh() || INDICES[st.g].su ? '' : isP() ? (degisim() ? YAGIS_EGILIM : '') : st.m === 'egilim' && st.d === PERIODS[0] && st.g !== 'DTR' ? ISINMA_ESKI : '');
   function renderLegend() {
     const L = cur, [t, s] = modeTitle(), n = L.palette.length, dk = haritaUyari();
     let h = `<div class="lg-title"><b>${t}</b><span>${s}</span>${dk ? `<strong>${dk}</strong>` : ''}</div><div class="lg-bar" style="grid-template-columns:repeat(${n},1fr)">` + L.palette.map(c => `<i style="background:${c}"></i>`).join('') + '</div><div class="lg-ticks">';
@@ -433,7 +436,7 @@ async function getYearly(B, code, file) {
   const row = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
   const chartKey = (ind, part) => {
     const u = ind.dir > 0, ust = u ? 'üstü' : 'altı', alt = u ? 'altı' : 'üstü', P = ind.yagis;
-    return [['k-norm', '1991–2020 normali'], [P ? 'k-wet' : 'k-warm', 'normalin ' + ust + (P ? ' (ıslak)' : u ? '' : ' (sıcak)')], [P ? 'k-dry' : 'k-cold', 'normalin ' + alt + (P ? ' (kurak)' : u ? '' : ' (soğuk)')],
+    return [['k-norm', '1991–2020 normali'], [P ? 'k-wet' : 'k-warm', 'normalin ' + ust + (ind.su ? '' : P ? ' (ıslak)' : u ? '' : ' (sıcak)')], [P ? 'k-dry' : 'k-cold', 'normalin ' + alt + (ind.su ? '' : P ? ' (kurak)' : u ? '' : ' (soğuk)')],
       ['k-run', '10 yıllık ortalama'], ['k-t2', 'eğilim ' + aralik(PERIODS[1])], ['k-t1', 'eğilim ' + aralik(PERIODS[0])]].concat(part ? [['k-part', isAy() ? curT() : yc() + (tamYil() ? ', ön veri' : ', yıl içi')]] : [])
       .map(([c, t]) => `<span class="ki"><span class="k ${c}"></span>${t}</span>`).join('');
   };
@@ -546,7 +549,7 @@ async function getYearly(B, code, file) {
     $('yil').max = yMaxNow();
     $('altYuzde').hidden = !(P && IN().toplam && st.m === 'anomali');
     document.querySelectorAll('#altYuzde button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.pc === '1') === st.pc));
-    $('uyariYagis').hidden = !P; $('uyariYagisEgilim').hidden = !P || degisim();
+    $('uyariYagis').hidden = !P || !!INDICES[st.g].su; $('uyariYagisEgilim').hidden = !P || !!INDICES[st.g].su || degisim();
     $('curBilgi').hidden = th || ayM || !isCur(st.y) || !(st.m === 'yil' || st.m === 'anomali');
     if (!$('curBilgi').hidden) $('curBilgi').textContent = tamYil() ? `${st.y} verisi ön veridir, kesin değildir.` : `${st.y} verisi ${curSpan()} dönemini kapsar ve kesin değildir; anomali aynı dönemin normaline göredir.`;
     if (th) syncTermControls();
@@ -557,7 +560,7 @@ async function getYearly(B, code, file) {
     $('yilOut').classList.toggle('cur', isCur(st.y)); document.querySelector('.yearrow').classList.toggle('cur', isCur(st.y));
     $('tanim').innerHTML = `<b>${IN().ad}</b> ${th ? '' : `<span class="code">${kodu(st.g).replace('_', ' ')}</span> `}· ${IN().tanim} Birim: ${IN().birim}.${IN().not ? ' ' + IN().not : ''}${ayVar || th ? '' : ` <span id="donemNot">Aylık yok: ${ayYok(st.g)}</span>`}`;
     const nm = IN().ad + (ayM ? ', ' + AYLAR[st.ay - 1] : '');
-    document.title = nm + (th ? ' · Termal konfor, ' + THARA + ' · İklimAnaliz' : ` · Türkiye ${P ? 'yağış' : isI() ? 'ısı stresi' : 'sıcaklık'} atlası, ${ARA} · İklimAnaliz`);
+    document.title = nm + (th ? ' · Termal konfor, ' + THARA + ' · İklimAnaliz' : ` · Türkiye ${INDICES[st.g].su ? 'buharlaşma' : P ? 'yağış' : isI() ? 'ısı stresi' : 'sıcaklık'} atlası, ${ARA} · İklimAnaliz`);
   }
 
   selG.addEventListener('change', () => { st.g = selG.value; stopPlay(); refresh(); });
