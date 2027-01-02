@@ -16,6 +16,7 @@ export const GROUPS = [
   { ad: 'Yağış · toplamlar ve mevsimler', kodlar: ['PRCPTOT', 'PTOT', 'DJF_PTOT', 'MAM_PTOT', 'JJA_PTOT', 'SON_PTOT'], yagis: true },
   { ad: 'Yağış · gün sayıları', kodlar: ['R1mm', 'R10mm', 'R20mm', 'CWD', 'P_CDD'], yagis: true },
   { ad: 'Yağış · şiddet ve uçlar', kodlar: ['SDII', 'Rx1day', 'Rx5day', 'R95p', 'R99p', 'R95pTOT'], yagis: true },
+  { ad: 'Buharlaşma talebi', kodlar: ['ET0'], yagis: true },
   { ad: 'Isı stresi (UTCI)', kodlar: ['UTCI32', 'UTCI38', 'UTCIGECE', 'UTCIMAX', 'UTCISERI'], isi: true },
   { ad: 'Isı stresi (UTCI) · bu yıl, süren ay dahil', kodlar: ['h32', 'h38', 'unrelieved_nights', 'dmax_mean', 'run32_max'], termal: true },
 ];
@@ -80,6 +81,9 @@ Object.assign(INDICES, {
   UTCIMAX: U('Yazın günlük en yüksek UTCI ortalaması', 'Haziran–Ağustos günlük en yüksek UTCI değerlerinin ortalaması.', '°C'),
   UTCISERI: U('Yılın en uzun kesintisiz ısı stresi (UTCI ≥ 32 °C)', 'Yıl içinde UTCI’nin ardışık saatlerde en az 32 °C kaldığı en uzun süre.', 'saat'),
 });
+
+// ---- Buharlaşma talebi, yıllık: veri/su/ (üreten: tubitak-era5-drive ia/et0/iklim.py). su: true; renkler yağış ailesinden (kahverengi = kurutucu yön)
+INDICES.ET0 = { ...P('Yıllık buharlaşma talebi', 'İyi sulanan bir çim yüzeyinin yılda buharlaştırıp terleyeceği su (FAO-56 Penman-Monteith; sıcaklık, nem, rüzgâr ve güneşlenmeden). Gerçekleşen buharlaşma değildir; toprak kuruysa gerçek kayıp daha azdır.', 'mm', 'dry', { dir: -1, dec: 0, tdec: 1 }), su: true };
 
 // Açık istasyon verisiyle karşılaştırmanın kısa sonucu (tubitak-era5-drive ia/validation/sonuc/*_gostergeler.csv); gösterge tanımının sonuna eklenir
 const NOT = {
