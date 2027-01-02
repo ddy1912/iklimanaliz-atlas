@@ -1,0 +1,20 @@
+/* Ortak düzen ../kuraklik/kuraklik.css dosyasındadır; burada yalnız bu sayfaya özgü olanlar var. */
+.dogum{padding-top:26px;padding-bottom:36px}
+.dogum h1{margin:0 0 14px}
+.soru{display:flex;flex-wrap:wrap;gap:8px 12px;font:400 20px/1.7 var(--serif)}
+.soru select{font:600 20px var(--serif);padding:2px 10px;min-height:44px;border:0;border-bottom:2px solid var(--ink);background:none;max-width:100%}
+.yanit{font:400 clamp(25px,3.6vw,40px)/1.25 var(--serif);max-width:25em;margin:26px 0 30px;text-wrap:balance}
+.kiyas{border-collapse:collapse;width:100%;max-width:820px;font-variant-numeric:tabular-nums}
+.kiyas caption{text-align:left;color:var(--muted);font-size:13.5px;padding-bottom:6px}
+.kiyas th,.kiyas td{padding:0 10px 0 0;height:48px;border-bottom:1px solid var(--rule-soft);text-align:right;font-weight:400}
+.kiyas thead th{height:auto;padding-bottom:6px;color:var(--muted);font-size:13.5px;vertical-align:bottom;border-color:var(--ink)}
+.kiyas th:first-child{text-align:left}.kiyas td{font-size:18px}
+.kiyas tbody button{border:0;background:none;padding:0;min-height:44px;text-align:left;white-space:normal;text-decoration:underline;text-decoration-color:var(--rule-soft);text-underline-offset:4px}
+.kiyas tbody button:hover:not(:disabled){background:none;text-decoration-color:currentColor}
+.kiyas tr[aria-current] button{font-weight:650;text-decoration-color:var(--red);text-decoration-thickness:2px;background:none;color:var(--ink)}
+.dogum section{margin-top:30px}.dogum h2{margin:0 0 2px}
+.chart svg{display:block;width:100%}.chart text{font:400 12px var(--sans);fill:var(--muted)}.chart .d{font-weight:600;fill:var(--ink)}
+.dip{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:22px 0 0}
+.metin{max-width:70ch}
+@media(max-width:520px){.kiyas td{font-size:16px}.kiyas th,.kiyas td{padding-right:6px}.soru{font-size:18px}.soru select{font-size:18px}}
+.kiyas th{background:none;position:static}
