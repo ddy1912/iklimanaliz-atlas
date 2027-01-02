@@ -24,7 +24,7 @@
 <link rel="preload" href="../kurumsal/fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../kurumsal/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../v2/vendor/leaflet.css">
-<link rel="stylesheet" href="kuraklik.css?v=3">
+<link rel="stylesheet" href="kuraklik.css?v=4">
 <link rel="stylesheet" href="/menu.css?v=4">
 <script defer src="/menu.js?v=3"></script>
 </head>
@@ -56,6 +56,7 @@
       <p class="not" id="not"></p>
     </div>
     <div class="ayar">
+      <div class="grup"><span class="et" id="etGos">Neye göre</span><div class="seg" role="group" aria-labelledby="etGos"><a id="gSpi" href="?">Yağış</a><a id="gSpei" href="?g=spei">Yağış ve buharlaşma</a></div></div>
       <div class="grup"><span class="et" id="etOlcek">Yağış dönemi</span><div class="seg" id="olcek" role="group" aria-labelledby="etOlcek"></div></div>
       <div class="grup">
         <button type="button" class="ok" id="once" aria-label="Önceki ay">‹</button>
@@ -114,6 +115,6 @@
 </footer>
 <noscript><p class="col">Bu sayfa JavaScript gerektirir. Türkiye serisi <a href="../veri/kuraklik/turkiye.json">veri/kuraklik/turkiye.json</a> dosyasındadır.</p></noscript>
 <script src="../v2/vendor/leaflet.js" defer></script>
-<script type="module" src="kuraklik.js?v=5"></script>
+<script type="module" src="kuraklik.js?v=6"></script>
 </body>
 </html>
